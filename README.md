@@ -79,6 +79,8 @@ python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-packa
 
 [Historical private-derived details removed; see current project documentation.]
 
+[Historical private-derived details removed; see current project documentation.]
+
 To validate and refresh the static catalog file from the official card browser, run:
 
 ```sh
