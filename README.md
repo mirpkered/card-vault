@@ -75,6 +75,20 @@ python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-packa
 
 [Historical private-derived details removed; see current project documentation.]
 
+## Final Fantasy TCG catalog
+
+[Historical private-derived details removed; see current project documentation.]
+
+[Historical private-derived details removed; see current project documentation.]
+
+To refresh the catalog file from the official card browser, run:
+
+```sh
+npm run catalog:fftcg:memories-of-life
+```
+
+The importer filters the official browser to Memories of Life's 118 standard records, validates the per-rarity counts, namespaced identities, and official image hosts, then writes `public/fftcg-memories-of-life.json`. It stops without writing if the source structure or expected counts change. Source references: [Square Enix card browser](https://fftcg.square-enix-games.com/na/card-browser) and [Memories of Life product announcement](https://fftcg.square-enix-games.com/na/news/new-product-information-memories-of-life-booster-set).
+
 ## Validate
 
 ```sh
