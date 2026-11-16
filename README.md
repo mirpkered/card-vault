@@ -1,6 +1,6 @@
 # Collect Everything
 
-Collect Everything is a local-first, image-focused collection manager for Cards, Media, and Misc collections. It runs as a standalone React + TypeScript + Vite PWA, is designed for iPhone portrait use, and remains usable on desktop. Kayou Naruto and Super Rare Games card collections are included. An empty **SNL DVDs** media collection is created without inventing titles, images, or quantities; add DVD titles as you reconcile your collection.
+Collect Everything is a local-first, image-focused collection manager for Cards, Media, and Misc collections. It runs as a standalone React + TypeScript + Vite PWA, is designed for iPhone portrait use, and remains usable on desktop. Kayou Naruto and Super Rare Games card collections are included, with a Square Enix sourced catalog for Final Fantasy TCG releases. An empty **SNL DVDs** media collection is created without inventing titles, images, or quantities; add DVD titles as you reconcile your collection.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ The app persists its vault in IndexedDB in the current browser. No account is re
 
 ## GitHub Pages
 
-The `.github/workflows/deploy.yml` workflow builds and publishes the `main` branch to GitHub Pages. The live app is [Collect Everything](https://mirpkered.github.io/card-vault/). The Pages build was verified after deployment. The repository URL remains `card-vault` for stability; its Vite base path matches that URL.
+The `.github/workflows/deploy.yml` workflow builds and publishes the `main` branch to GitHub Pages. The repository URL remains `card-vault` for stability; its Vite base path matches that URL. The shared private-sync app is served from [the Collect Everything Cloudflare Worker](https://collect-everything-private-sync.mirpkered.workers.dev/); use that address when signing in or opening the same collection on another browser.
 
 On iPhone, open the app in Safari and use **Share → Add to Home Screen**. The Pages address remains local-only: browser storage is isolated by site, and this public repository never receives catalog quantities or access tokens. Private sync runs from the separate Cloudflare Worker address described below.
 
@@ -37,15 +37,13 @@ The sync foundation serves the Vite app and `/api/*` from one Cloudflare Worker 
 
 After you explicitly create the first private backup, subsequent edits sync automatically after a short pause. GitHub commits keep the previous snapshot under `backups/` and in repository history. Every write checks the current snapshot revision and advances the branch without force; if another device saves first, the local changes stay in IndexedDB and the app opens a record-by-record review. Records that exist on only one side are retained. No record is silently deleted or overwritten during merge.
 
-### Remaining account setup
+### Private sync status
 
-The sync app is deployed on [collect-everything-private-sync.mirpkered.workers.dev](https://collect-everything-private-sync.mirpkered.workers.dev/). Private sign-in is not active until the GitHub App client secret and session encryption key are added. The GitHub App **Collect Everything Private Sync** is enabled for Device Flow and expiring user tokens, with **Contents: Read and write** plus required **Metadata: Read**, and is installed only on the private [`collect-everything-data` repository](https://github.com/mirpkered/collect-everything-data). The data repository is still empty; no collection data has been uploaded.
+The sync app is deployed on [collect-everything-private-sync.mirpkered.workers.dev](https://collect-everything-private-sync.mirpkered.workers.dev/), and its health endpoint currently reports it is configured. The GitHub App **Collect Everything Private Sync** uses Device Flow and expiring user tokens, with **Contents: Read and write** plus required **Metadata: Read**, and is installed only on the private [`collect-everything-data` repository](https://github.com/mirpkered/collect-everything-data). The Worker holds its client secret and session encryption key; these values must stay out of the public repository.
 
-To activate sync:
+To deploy a future Worker update, push the code and manually run **Deploy private sync app** in GitHub Actions. The workflow reads `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets and runs the build before deployment. That token is scoped to the Collect Everything Worker only.
 
-1. The app code is deployed. For future code changes, use the manual **Deploy private sync app** GitHub Actions workflow. It reads `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets and only runs when manually started. The token is named **Collect Everything Worker Deploy**, set to **Individual Workers → Editor** for `collect-everything-private-sync` only, and expires after one year; it cannot edit the Resale Tracker Worker. The Cloudflare account ID is in `worker/wrangler.jsonc`.
-2. In GitHub App **Collect Everything Private Sync → Credentials**, create a client secret. Add `GITHUB_APP_CLIENT_SECRET` and `SESSION_ENCRYPTION_KEY` as Worker secrets in Cloudflare under **Workers & Pages → collect-everything-private-sync → Settings → Variables and Secrets**. The non-secret Client ID is already configured in `worker/wrangler.jsonc`. Generate a 32-byte encryption key locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Enter secret values directly into Cloudflare; never put them in GitHub Pages, chat, or a committed `.dev.vars` file. `worker/.dev.vars` is ignored by Git for local development; use `worker/.dev.vars.example` as the local template.
-3. Open the Worker URL, sign in, import a JSON backup from the Pages browser if needed, then choose **Save first private backup**. Other browsers can sign in at that Worker URL and load the shared vault. If you install it on iPhone, add the Worker URL to the Home Screen and sign in inside the installed app.
+Sign in at the Worker URL from each browser. If the private repository has no snapshot yet, the app will offer **Save first private backup** after you review the local vault. On iPhone, open the Worker URL in Safari and use **Share → Add to Home Screen**.
 
 [Historical private-derived details removed; see current project documentation.]
 
@@ -81,13 +79,13 @@ python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-packa
 
 [Historical private-derived details removed; see current project documentation.]
 
-To refresh the catalog file from the official card browser, run:
+To validate and refresh the static catalog file from the official card browser, run:
 
 ```sh
-npm run catalog:fftcg:memories-of-life
+npm run catalog:fftcg
 ```
 
-The importer filters the official browser to Memories of Life's 118 standard records, validates the per-rarity counts, namespaced identities, and official image hosts, then writes `public/fftcg-memories-of-life.json`. It stops without writing if the source structure or expected counts change. Source references: [Square Enix card browser](https://fftcg.square-enix-games.com/na/card-browser) and [Memories of Life product announcement](https://fftcg.square-enix-games.com/na/news/new-product-information-memories-of-life-booster-set).
+The importer reads the official filter list and complete card-browser response, verifies the expected release names, validates per-set totals and image hosts, then writes `public/fftcg-catalog.json`. It stops without writing if the official set list or response structure changes. Source reference: [Square Enix card browser](https://fftcg.square-enix-games.com/na/card-browser).
 
 ## Validate
 
