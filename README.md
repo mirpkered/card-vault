@@ -47,7 +47,19 @@ python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" 
 
 [Historical private-derived details removed; see current project documentation.]
 
-The three Kayou source inventory notes were not part of the provided files, so the NREA02/NREA03 sets remain empty. No canonical Naruto cards or quantities have been added.
+## Naruto catalog and provisional inventory
+
+[Historical private-derived details removed; see current project documentation.]
+
+[Historical private-derived details removed; see current project documentation.]
+
+The inventory converter reads the JSON and CSV members of the user-supplied ZIP, checks every card ID, status, quantity, rarity position, set total, and CSV/JSON match, then writes a schema-v2 backup under `private-data/` for the app's **Import** control:
+
+```sh
+python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-package.zip" private-data/card-vault-naruto-import.json
+```
+
+[Historical private-derived details removed; see current project documentation.]
 
 ## Validate
 
