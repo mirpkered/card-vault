@@ -1,6 +1,6 @@
-# Card Vault
+# Collect Everything
 
-Card Vault is a local-first, image-focused trading card collection tracker. This v0.1 foundation is a standalone React + TypeScript + Vite PWA. It is designed for iPhone portrait use and remains usable on desktop.
+Collect Everything is a local-first, image-focused collection manager. Version 0.1 currently supports trading-card collections and runs as a standalone React + TypeScript + Vite PWA. It is designed for iPhone portrait use and remains usable on desktop. SNL DVD tracking is not implemented yet; the data model and interface need a general collectible-item layer before DVDs are added.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ The app persists its vault in IndexedDB in the current browser. No account is re
 
 ## GitHub Pages
 
-The `.github/workflows/deploy.yml` workflow builds and publishes the `main` branch to GitHub Pages. The live app is [Card Vault](https://mirpkered.github.io/card-vault/). The Pages build was verified after deployment. Its Vite base path is set for a repository named `card-vault`; change `base` in `vite.config.ts` and the workflow setting if the repository name differs.
+The `.github/workflows/deploy.yml` workflow builds and publishes the `main` branch to GitHub Pages. The live app is [Collect Everything](https://mirpkered.github.io/card-vault/). The Pages build was verified after deployment. The repository URL remains `card-vault` for stability; its Vite base path matches that URL.
 
 On iPhone, open the app in Safari and use **Share → Add to Home Screen**. Use **Import** in the app to load a JSON backup from Files. Catalog and inventory data stay in that browser’s IndexedDB and are not uploaded to the public repository. Private GitHub synchronization is not connected.
 
