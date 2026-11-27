@@ -29,6 +29,11 @@
 @media(max-width:720px){.card-grid.gallery-view .card-image{height:205px}.gallery-view .tile-versions button{min-height:36px;padding-inline:9px}}
 @media(max-width:380px){.card-grid.gallery-view .card-image{height:186px}}
 
+.taxonomy-filter{display:inline-flex;align-items:center;gap:7px;color:#8e978a;font:8px var(--mono);letter-spacing:.4px}
+.taxonomy-filter select{max-width:160px;min-height:32px;border:1px solid #363d37;border-radius:6px;background:#171b19;color:#dce2d8;padding:0 8px;font:10px var(--font-body);color-scheme:dark}
+.taxonomy-filter select:focus-visible{outline:2px solid #c4eb76;outline-offset:2px}
+@media(max-width:520px){.taxonomy-filter{flex:1 1 42%;min-width:0}.taxonomy-filter select{flex:1;min-width:0;max-width:none}}
+
 
 /* Compact home tiles keep top-level collections easy to scan and open. */
 .collection-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}

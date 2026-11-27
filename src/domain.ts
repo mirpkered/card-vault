@@ -11,10 +11,10 @@ export type Catalog = {
 export type Publisher = { id: string; name: string };
 export type Franchise = { id: string; publisherId: string; name: string };
 export type CollectionCategory = 'cards' | 'media' | 'misc';
-export type Series = { id: string; franchiseId?: string; name: string; category?: CollectionCategory };
+export type Series = { id: string; franchiseId?: string; name: string; category?: CollectionCategory; releaseYear?: number; platform?: string; collectionType?: string };
 export type SourceCompletionIndicator = 'complete' | 'incomplete' | 'unmarked';
 export type CardSet = { id: string; seriesId: string; name: string; releaseNumber?: string; expectedCardCount?: number; rarityScheme?: string[]; tracked: boolean; archived?: boolean; sourceCompletionIndicator?: SourceCompletionIndicator; sourceRow?: number };
-export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string };
+export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string };
 export type CardVariant = {
   id: string;
   cardId: string;
@@ -28,7 +28,7 @@ export type Ownership = { cardId: string; variantId?: string; personal: number; 
 export type Acquisition = { id: string; cardId: string; quantity: number; status: 'incoming' | 'received'; acquiredAt?: string; note?: string };
 export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog };
 
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_SCHEMA_VERSION = 7;
 export const SRG_SERIES_ID = 'series:srg-switch';
 export const SRG_SET_ID = 'set:srg-switch:nintendo-switch-releases';
 export const emptyCatalog = (): Catalog => ({ publishers: [], franchises: [], series: [], sets: [], cards: [], variants: [], ownership: [], acquisitions: [] });
@@ -184,6 +184,9 @@ export function validateCatalog(catalog: Catalog): string[] {
   for (const item of catalog.series) {
     if (item.franchiseId && !has('franchises', item.franchiseId)) errors.push(`Series ${item.id} references missing franchise ${item.franchiseId}.`);
     if (!isCollectionCategory(item.category)) errors.push(`Series ${item.id} must use Cards, Media, or Misc as its category.`);
+    if (item.releaseYear !== undefined && (!Number.isInteger(item.releaseYear) || item.releaseYear < 1900 || item.releaseYear > 2200)) errors.push(`Series ${item.id} has an invalid release year.`);
+    if (item.platform !== undefined && (typeof item.platform !== 'string' || !item.platform.trim())) errors.push(`Series ${item.id} has an invalid platform.`);
+    if (item.collectionType !== undefined && (typeof item.collectionType !== 'string' || !item.collectionType.trim())) errors.push(`Series ${item.id} has an invalid collection type.`);
   }
   for (const item of catalog.sets) if (!has('series', item.seriesId)) errors.push(`Set ${item.id} references missing series ${item.seriesId}.`);
   for (const item of catalog.sets) if (typeof item.tracked !== 'boolean') errors.push(`Set ${item.id} must record whether it is tracked.`);
@@ -191,6 +194,8 @@ export function validateCatalog(catalog: Catalog): string[] {
   for (const item of catalog.sets) if (item.expectedCardCount !== undefined && (requiredCardsBySet.get(item.id) ?? 0) !== item.expectedCardCount) errors.push(`Set ${item.id} must define exactly ${item.expectedCardCount} required cards.`);
   for (const item of catalog.cards) if (!has('sets', item.setId)) errors.push(`Card ${item.id} references missing set ${item.setId}.`);
   for (const item of catalog.cards) {
+    if (item.character !== undefined && (typeof item.character !== 'string' || !item.character.trim())) errors.push(`Card ${item.id} has an invalid character.`);
+    if (item.sport !== undefined && (typeof item.sport !== 'string' || !item.sport.trim())) errors.push(`Card ${item.id} has an invalid sport.`);
     if (item.releaseName !== undefined && typeof item.releaseName !== 'string') errors.push(`Card ${item.id} has an invalid release name.`);
     if (item.releaseSourceCompletionIndicator !== undefined && !['complete', 'incomplete', 'unmarked'].includes(item.releaseSourceCompletionIndicator)) errors.push(`Card ${item.id} has an invalid release completion marker.`);
     if (item.releaseSourceRow !== undefined && (!Number.isInteger(item.releaseSourceRow) || item.releaseSourceRow < 1)) errors.push(`Card ${item.id} has an invalid release source row.`);
@@ -235,6 +240,12 @@ export function migrateVault(value: unknown): VaultData {
   if (source.schemaVersion === 5 && source.catalog) {
     const catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(source.catalog));
     const migrated = { ...source, catalog, schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: source.updatedAt ?? new Date().toISOString() } as VaultData;
+    const errors = validateCatalog(migrated.catalog);
+    if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
+    return migrated;
+  }
+  if (source.schemaVersion === 6 && source.catalog) {
+    const migrated = { ...source, schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: source.updatedAt ?? new Date().toISOString() } as VaultData;
     const errors = validateCatalog(migrated.catalog);
     if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
     return migrated;
@@ -300,9 +311,13 @@ export function findConflicts(local: VaultData, remote: VaultData): string[] {
   return conflicts;
 }
 
-export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = ''): CardDefinition[] {
+export type CardFilterFacets = { character?: string; sport?: string };
+export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}): CardDefinition[] {
   const normalized = query.trim().toLowerCase();
-  return cards.filter((card) => (filter === 'all' || cardStatus(card.id, inventory) === filter) && (!normalized || `${card.name} ${card.number} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''}`.toLowerCase().includes(normalized)));
+  return cards.filter((card) => (filter === 'all' || cardStatus(card.id, inventory) === filter)
+    && (!normalized || `${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''}`.toLowerCase().includes(normalized))
+    && (!facets.character || card.character === facets.character)
+    && (!facets.sport || card.sport === facets.sport));
 }
 
 export function validateInventoryRows(rows: Record<string, string>[], cards: CardDefinition[], variants: CardVariant[] = []): { updates: Ownership[]; errors: string[] } {

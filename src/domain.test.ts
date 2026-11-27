@@ -71,6 +71,16 @@ describe('collection domain', () => {
     expect(filterCards(cards, inventory, 'missing', 'nar')).toEqual([cards[1]]);
     expect(filterCards(cards, inventory, 'owned', 'sas')).toEqual([]);
   });
+  it('composes character and sport facets with text and ownership filters', () => {
+    const sports = [
+      { ...cards[0], character: 'Mario', sport: 'Soccer' },
+      { ...cards[1], character: 'Luigi', sport: 'Baseball' },
+      { ...cards[2], character: 'Mario', sport: 'Tennis' },
+    ];
+    expect(filterCards(sports, inventory, 'duplicate', 'soc', { character: 'Mario', sport: 'Soccer' })).toEqual([sports[0]]);
+    expect(filterCards(sports, inventory, 'missing', '', { character: 'Luigi', sport: 'Baseball' })).toEqual([sports[1]]);
+    expect(filterCards(sports, inventory, 'missing', '', { character: 'Mario', sport: 'Soccer' })).toEqual([]);
+  });
   it('validates references and ownership quantities', () => {
     const catalog = emptyVault().catalog;
     expect(validateCatalog(catalog)).toEqual([]);
@@ -122,7 +132,7 @@ describe('collection domain', () => {
     const legacyCard = { ...cards[0], setId: 'set:legacy' };
     const legacyCatalog = { ...current.catalog, sets: [...current.catalog.sets, { id: 'set:legacy', seriesId: 'series:kayou-naruto', name: 'legacy' }], cards: [legacyCard], ownership: [{ cardId: legacyCard.id, owned: 2, incoming: 0, updatedAt: '2026-01-01' }] };
     const old = { ...current, schemaVersion: 1, catalog: legacyCatalog };
-    expect(migrateVault(old).schemaVersion).toBe(6);
+    expect(migrateVault(old).schemaVersion).toBe(7);
     expect(migrateVault(old).catalog.ownership[0]).toMatchObject({ personal: 2, duplicates: 0, incoming: 0 });
     expect(() => migrateVault({ schemaVersion: 99 })).toThrow('Unsupported');
   });
@@ -132,19 +142,32 @@ describe('collection domain', () => {
     old.catalog.series = old.catalog.series.filter((series) => series.id !== 'series:media:snl-dvds').map(({ category: _category, ...series }) => series);
     old.catalog.sets = old.catalog.sets.filter((set) => set.id !== 'set:media:snl-dvds:collection');
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.schemaVersion).toBe(7);
     expect(migrated.catalog.series.filter((series) => series.category === 'cards')).toHaveLength(2);
     expect(migrated.catalog.series.find((series) => series.id === 'series:media:snl-dvds')).toMatchObject({ name: 'SNL DVDs', category: 'media' });
     expect(migrated.catalog.sets.find((set) => set.id === 'set:media:snl-dvds:collection')).toMatchObject({ seriesId: 'series:media:snl-dvds', name: 'DVD collection' });
     expect(migrated.catalog.cards).toHaveLength(old.catalog.cards.length);
     expect(validateCatalog(migrated.catalog)).toEqual([]);
   });
+  it('migrates schema 6 to 7 without changing catalog, ownership, or collection settings', () => {
+    const previous = emptyVault();
+    previous.schemaVersion = 6;
+    previous.catalog.series[0].releaseYear = 2017;
+    const cardId = `${previous.catalog.sets[0].id}:custom`;
+    previous.catalog.cards.push({ id: cardId, setId: previous.catalog.sets[0].id, number: 'custom', name: 'Preserved' });
+    previous.catalog.ownership.push({ cardId, personal: 2, duplicates: 1, incoming: 0, updatedAt: 'manual' });
+    const migrated = migrateVault(JSON.parse(JSON.stringify(previous)));
+    expect(migrated.schemaVersion).toBe(7);
+    expect(migrated.catalog.series[0].releaseYear).toBe(2017);
+    expect(migrated.catalog.ownership).toEqual(previous.catalog.ownership);
+    expect(migrated.catalog.sets).toEqual(previous.catalog.sets);
+  });
   it('migrates schema 3 sets to tracked by default and preserves explicit hidden states', () => {
     const old = emptyVault();
     old.schemaVersion = 3;
     Object.assign(old.catalog, { sets: old.catalog.sets.map(({ tracked: _tracked, ...set }, index) => index === 0 ? set : { ...set, tracked: false }) });
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.schemaVersion).toBe(7);
     expect(migrated.catalog.sets[0].tracked).toBe(true);
     expect(migrated.catalog.sets[1].tracked).toBe(false);
   });
@@ -167,7 +190,7 @@ describe('collection domain', () => {
     old.catalog.acquisitions.push({ id: 'acquisition:srg:one', cardId: ownedId, quantity: 3, status: 'incoming', acquiredAt: '2026-01-01' });
 
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.schemaVersion).toBe(7);
     expect(migrated.catalog.sets.filter((set) => set.seriesId === 'series:srg-switch' && !set.archived)).toEqual([
       expect.objectContaining({ id: SRG_SET_ID, name: 'Nintendo Switch releases', tracked: true }),
     ]);
@@ -209,7 +232,7 @@ describe('collection domain', () => {
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
     const bonusId = fullArtBonusCardId(cardId);
     const bonusCard = migrated.catalog.cards.find((card) => card.id === bonusId)!;
-    expect(migrated.schemaVersion).toBe(6);
+    expect(migrated.schemaVersion).toBe(7);
     expect(bonusCard).toMatchObject({ id: bonusId, setId, number: '7-001C', name: 'Example Hero', countsTowardSetCompletion: false, relatedCardId: cardId, bonusLabel: 'Full Art' });
     expect(migrated.catalog.variants.find((variant) => variant.id === fullArtId)).toMatchObject({ cardId: bonusId, name: 'Full Art' });
     expect(migrated.catalog.ownership.find((item) => item.variantId === fullArtId)).toMatchObject({ cardId: bonusId, personal: 1, duplicates: 2, incoming: 3 });

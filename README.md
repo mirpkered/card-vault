@@ -1,6 +1,6 @@
 # Collect Everything
 
-Collect Everything is a local-first, image-focused collection manager for Cards, Media, and Misc collections. It runs as a standalone React + TypeScript + Vite PWA, is designed for iPhone portrait use, and remains usable on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, and Union Arena card catalogs are included. An empty **SNL DVDs** media collection is created without inventing titles, images, or quantities; add DVD titles as you reconcile your collection.
+Collect Everything is a local-first, image-focused collection manager for Cards, Media, and Misc collections. It runs as a standalone React + TypeScript + Vite PWA, is designed for iPhone portrait use, and remains usable on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Union Arena, and Mario Sports Superstars catalogs are included. An empty **SNL DVDs** media collection is created without inventing titles, images, or quantities; add DVD titles as you reconcile your collection.
 
 ## Run locally
 
@@ -88,6 +88,16 @@ npm run catalog:fftcg
 ```
 
 The importer reads the official filter list and complete card-browser response, verifies the expected release names, validates per-set totals and image hosts, then writes `public/fftcg-catalog.json`. It stops without writing if the official set list or response structure changes. Source reference: [Square Enix card browser](https://fftcg.square-enix-games.com/na/card-browser).
+
+## Mario Sports Superstars amiibo cards
+
+[Historical private-derived details removed; see current project documentation.]
+
+Each card includes its character, sport, official number, a stable set-namespaced ID, and a verified original image URL. The source scans are from [Super Mario Wiki’s image category](https://www.mariowiki.com/Category:Mario_Sports_Superstars_images), and each URL has an individual file page for attribution. All 90 pages label the scans **Fair use scan**. Nintendo retains the underlying rights; public accessibility is not a redistribution license. Therefore, this repository stores links and image metadata only. It does not contain copied card artwork. The app uses its existing bounded browser cache for remote images viewed by the user.
+
+[Historical private-derived details removed; see current project documentation.]
+
+To refresh the machine-readable manifest, `npm run catalog:mario-sports-superstars` reads the MarioWiki category and MediaWiki image metadata, cross-checks each official card number against amiibo life, then fetches each original image URL sequentially with a descriptive user agent and a short pause. It verifies the response MIME type, image signature, source dimensions and license label, and unique SHA-256 hashes before writing `public/mario-sports-superstars-catalog.json`. It does not save image bytes. The manifest stores card-to-file-page mappings, original URLs, image sizes and hashes, source URLs, and the fair-use notice.
 
 ## Union Arena English catalog
 
