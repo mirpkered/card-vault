@@ -173,10 +173,10 @@ const catalog = {
   publisher: { id: 'publisher:nintendo', name: 'Nintendo' },
   franchise: { id: 'franchise:mario', publisherId: 'publisher:nintendo', name: 'Mario' },
   series: {
-    id: 'series:amiibo:mario-sports-superstars', franchiseId: 'franchise:mario', name: 'Mario Sports Superstars',
+    id: 'series:amiibo-mario-sports-superstars-cards', franchiseId: 'franchise:mario', name: 'Mario Sports Superstars',
     category: 'cards', releaseYear: 2017, platform: 'Nintendo 3DS', collectionType: 'Nintendo amiibo cards',
   },
-  set: { id: 'set:amiibo:mario-sports-superstars', seriesId: 'series:amiibo:mario-sports-superstars', name: 'Mario Sports Superstars cards', cardCount: 90, trackedByDefault: true },
+  set: { id: 'set:amiibo:mario-sports-superstars', seriesId: 'series:amiibo-mario-sports-superstars-cards', name: 'Mario Sports Superstars', cardCount: 90, trackedByDefault: true },
   characters: CHARACTER_ORDER,
   sports: SPORT_ORDER,
   cards,

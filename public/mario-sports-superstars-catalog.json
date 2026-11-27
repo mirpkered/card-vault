@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Super Mario Wiki card image category + amiibo life card numbering",
-  "cataloguedAt": "2026-11-27T22:31:36.415Z",
+  "cataloguedAt": "2026-11-27T22:50:15.586Z",
   "categoryUrl": "https://www.mariowiki.com/Category:Mario_Sports_Superstars_images",
   "numberingSourceUrl": "https://amiibo.life/amiibo/mario-sports-superstars",
   "publisher": {
@@ -14,7 +14,7 @@
     "name": "Mario"
   },
   "series": {
-    "id": "series:amiibo:mario-sports-superstars",
+    "id": "series:amiibo-mario-sports-superstars-cards",
     "franchiseId": "franchise:mario",
     "name": "Mario Sports Superstars",
     "category": "cards",
@@ -24,8 +24,8 @@
   },
   "set": {
     "id": "set:amiibo:mario-sports-superstars",
-    "seriesId": "series:amiibo:mario-sports-superstars",
-    "name": "Mario Sports Superstars cards",
+    "seriesId": "series:amiibo-mario-sports-superstars-cards",
+    "name": "Mario Sports Superstars",
     "cardCount": 90,
     "trackedByDefault": true
   },
