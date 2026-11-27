@@ -1,16 +1,17 @@
-import { validateCatalog, type CardDefinition, type CardVariant, type VaultData } from './domain';
+import { validateCatalog, type CardDefinition, type CardVariant, type Series, type VaultData } from './domain';
 
 const SOURCE = 'Super Mario Wiki card image category + amiibo life card numbering';
 const CATEGORY_URL = 'https://www.mariowiki.com/Category:Mario_Sports_Superstars_images';
 const NUMBERING_URL = 'https://amiibo.life/amiibo/mario-sports-superstars';
 const SET_ID = 'set:amiibo:mario-sports-superstars';
-const SERIES_ID = 'series:amiibo:mario-sports-superstars';
+const SERIES_ID = 'series:amiibo-mario-sports-superstars-cards';
 const CHARACTER_ORDER = [
   'Mario', 'Luigi', 'Peach', 'Daisy', 'Yoshi', 'Wario', 'Waluigi', 'Donkey Kong', 'Diddy Kong',
   'Bowser', 'Bowser Jr.', 'Boo', 'Baby Mario', 'Baby Luigi', 'Birdo', 'Rosalina', 'Metal Mario', 'Pink Gold Peach',
 ];
 const SPORT_ORDER = ['Soccer', 'Baseball', 'Tennis', 'Golf', 'Horse Racing'];
-const SET_NAME = 'Mario Sports Superstars cards';
+const SET_NAME = 'Mario Sports Superstars';
+const NUMBERING_NOTE = 'Official card number and character/sport assignment cross-checked against amiibo life and Super Mario Wiki.';
 const PUBLISHER = { id: 'publisher:nintendo', name: 'Nintendo' } as const;
 const FRANCHISE = { id: 'franchise:mario', publisherId: PUBLISHER.id, name: 'Mario' } as const;
 const SERIES = {
@@ -54,14 +55,30 @@ export type MarioSportsCatalogUpdatePlan = {
   cardsToAdd: number;
   imagesToAdd: number;
   ownershipToSeed: number;
+  metadataToUpdate: number;
   conflicts: string[];
   hasChanges: boolean;
 };
 
-export function marioSportsCardId(number: string) { return `${SET_ID}:${number}`; }
+export function marioSportsCardId(number: string) { return `card:${SET_ID}:${Number(number)}`; }
 export function marioSportsImageVariantId(cardId: string) { return `${cardId}:mariowiki`; }
 
 function sameRecord(actual: unknown, expected: unknown) { return JSON.stringify(actual) === JSON.stringify(expected); }
+function normalizedCardNumber(number: string) {
+  const numeric = Number(number);
+  return Number.isInteger(numeric) && numeric >= 1 && numeric <= 90 ? String(numeric).padStart(3, '0') : null;
+}
+function isLegacyGeneratedName(name: string, character: string, sport: string) {
+  return name === `${character} - ${sport}` || name === `${character} · ${sport}`;
+}
+function needsNumberingNote(note: string | undefined) {
+  return !note || /index is not confirmed as printed card numbering/i.test(note);
+}
+function seriesMetadataMatches(series: Partial<Series> | undefined) {
+  return !!series && series.franchiseId === SERIES.franchiseId && series.name === SERIES.name
+    && series.category === SERIES.category && series.releaseYear === SERIES.releaseYear
+    && series.platform === SERIES.platform && series.collectionType === SERIES.collectionType;
+}
 function isSafeImageUrl(value: string, hostname: string) {
   try {
     const url = new URL(value);
@@ -116,14 +133,17 @@ export function parseMarioSportsCatalogUpdate(value: unknown): MarioSportsCatalo
 
 export function planMarioSportsCatalogUpdate(vault: VaultData, update: MarioSportsCatalogUpdate): MarioSportsCatalogUpdatePlan {
   const conflicts: string[] = [];
-  const expectedParents = [
-    ['publishers', PUBLISHER, 'Publisher'],
-    ['franchises', FRANCHISE, 'Franchise'],
-    ['series', SERIES, 'Series'],
-  ] as const;
-  for (const [collection, expected, label] of expectedParents) {
-    const existing = vault.catalog[collection].find((record) => record.id === expected.id);
-    if (existing && !sameRecord(existing, expected)) conflicts.push(`${label} ${expected.id} already has different identity details.`);
+  const existingPublisher = vault.catalog.publishers.find((record) => record.id === PUBLISHER.id);
+  if (existingPublisher && !sameRecord(existingPublisher, PUBLISHER)) conflicts.push(`Publisher ${PUBLISHER.id} already has different identity details.`);
+  const existingFranchise = vault.catalog.franchises.find((record) => record.id === FRANCHISE.id);
+  if (existingFranchise && !sameRecord(existingFranchise, FRANCHISE)) conflicts.push(`Franchise ${FRANCHISE.id} already has different identity details.`);
+  const existingSeries = vault.catalog.series.find((record) => record.id === SERIES_ID);
+  if (existingSeries) {
+    const compatibleLegacyName = existingSeries.name === 'Mario Sports Superstars amiibo Cards';
+    if (existingSeries.franchiseId !== SERIES.franchiseId || existingSeries.category !== 'cards'
+      || (existingSeries.name !== SERIES.name && !compatibleLegacyName)) {
+      conflicts.push(`Series ${SERIES_ID} already has different identity details.`);
+    }
   }
 
   const existingSet = vault.catalog.sets.find((set) => set.id === update.set.id);
@@ -138,15 +158,19 @@ export function planMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpor
   let cardsToAdd = 0;
   let imagesToAdd = 0;
   let ownershipToSeed = 0;
+  let metadataToUpdate = 0;
+  if (existingSeries && !seriesMetadataMatches(existingSeries)) metadataToUpdate++;
   for (const entry of update.cards) {
     const id = marioSportsCardId(entry.number);
     const current = existingCards.get(id);
     if (!current) cardsToAdd++;
-    else if (current.setId !== SET_ID || current.number !== entry.number
+    else if (current.setId !== SET_ID || normalizedCardNumber(current.number) !== entry.number
       || (current.character !== undefined && current.character !== entry.character)
       || (current.sport !== undefined && current.sport !== entry.sport)) {
       conflicts.push(`Card ${id} already has different identity details.`);
     }
+    else if (current.number !== entry.number || current.character !== entry.character || current.sport !== entry.sport
+      || isLegacyGeneratedName(current.name, entry.character, entry.sport) || needsNumberingNote(current.sourceNote)) metadataToUpdate++;
 
     const variantId = marioSportsImageVariantId(id);
     const existingVariant = existingVariants.get(variantId);
@@ -157,9 +181,9 @@ export function planMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpor
   }
 
   const setCount = existingSet ? 0 : 1;
-  const hasChanges = setCount + cardsToAdd + imagesToAdd + ownershipToSeed > 0
+  const hasChanges = setCount + cardsToAdd + imagesToAdd + ownershipToSeed + metadataToUpdate > 0
     || existingSet?.expectedCardCount !== update.set.cardCount;
-  return { setCount, cardsToAdd, imagesToAdd, ownershipToSeed, conflicts, hasChanges };
+  return { setCount, cardsToAdd, imagesToAdd, ownershipToSeed, metadataToUpdate, conflicts, hasChanges };
 }
 
 export function applyMarioSportsCatalogUpdate(vault: VaultData, update: MarioSportsCatalogUpdate): VaultData {
@@ -175,7 +199,7 @@ export function applyMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpo
   const ownership = [...vault.catalog.ownership];
   publishers.set(PUBLISHER.id, publishers.get(PUBLISHER.id) ?? PUBLISHER);
   franchises.set(FRANCHISE.id, franchises.get(FRANCHISE.id) ?? FRANCHISE);
-  series.set(SERIES.id, series.get(SERIES.id) ?? SERIES);
+  series.set(SERIES.id, { ...(series.get(SERIES.id) ?? {}), ...SERIES });
 
   const currentSet = sets.get(SET_ID);
   sets.set(SET_ID, {
@@ -190,14 +214,17 @@ export function applyMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpo
     const currentCard = cards.get(id);
     const expectedCard: CardDefinition = {
       id, setId: SET_ID, number: entry.number, name: entry.character,
-      character: entry.character, sport: entry.sport, category: entry.sport,
+      character: entry.character, sport: entry.sport, sourceNote: NUMBERING_NOTE,
     };
+    const legacyNumber = currentCard ? normalizedCardNumber(currentCard.number) : null;
+    const generatedName = currentCard ? isLegacyGeneratedName(currentCard.name, entry.character, entry.sport) : false;
     cards.set(id, currentCard ? {
       ...currentCard,
+      number: legacyNumber === entry.number ? entry.number : currentCard.number,
       character: currentCard.character ?? entry.character,
       sport: currentCard.sport ?? entry.sport,
-      category: currentCard.category ?? entry.sport,
-      name: currentCard.name.trim() ? currentCard.name : entry.character,
+      name: currentCard.name.trim() && !generatedName ? currentCard.name : entry.character,
+      sourceNote: needsNumberingNote(currentCard.sourceNote) ? NUMBERING_NOTE : currentCard.sourceNote,
     } : expectedCard);
 
     const variantId = marioSportsImageVariantId(id);

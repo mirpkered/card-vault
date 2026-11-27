@@ -36,8 +36,40 @@ describe('Mario Sports Superstars catalog import', () => {
   });
 
   it('uses set-namespaced card IDs so card 001 cannot collide with a different set', () => {
-    expect(marioSportsCardId('001')).toBe('set:amiibo:mario-sports-superstars:001');
+    expect(marioSportsCardId('001')).toBe('card:set:amiibo:mario-sports-superstars:1');
     expect(marioSportsCardId('001')).not.toBe('set:kayou-naruto-nrea02:001');
+  });
+
+  it('reconciles the existing 90-card Mario catalog in place and preserves its set visibility', () => {
+    const update = parseMarioSportsCatalogUpdate(snapshot);
+    const vault = emptyVault();
+    vault.catalog.series.push({
+      id: 'series:amiibo-mario-sports-superstars-cards', franchiseId: 'franchise:mario',
+      name: 'Mario Sports Superstars amiibo Cards', category: 'cards',
+    });
+    vault.catalog.sets.push({
+      id: 'set:amiibo:mario-sports-superstars', seriesId: 'series:amiibo-mario-sports-superstars-cards',
+      name: 'Mario Sports Superstars', expectedCardCount: 90, tracked: false,
+    });
+    vault.catalog.cards = update.cards.map((entry) => ({
+      id: marioSportsCardId(entry.number), setId: 'set:amiibo:mario-sports-superstars',
+      number: String(Number(entry.number)), name: `${entry.character} - ${entry.sport}`,
+    }));
+
+    expect(planMarioSportsCatalogUpdate(vault, update)).toMatchObject({
+      setCount: 0, cardsToAdd: 0, imagesToAdd: 90, ownershipToSeed: 90, metadataToUpdate: 91, conflicts: [], hasChanges: true,
+    });
+    const imported = applyMarioSportsCatalogUpdate(vault, update);
+    const cards = imported.catalog.cards.filter((card) => card.setId === update.set.id);
+    expect(cards).toHaveLength(90);
+    expect(cards[0]).toMatchObject({ id: marioSportsCardId('001'), number: '001', name: 'Mario', character: 'Mario', sport: 'Soccer' });
+    expect(imported.catalog.sets.find((set) => set.id === update.set.id)?.tracked).toBe(false);
+    expect(imported.catalog.series.find((series) => series.id === update.series.id)).toMatchObject({
+      name: 'Mario Sports Superstars', releaseYear: 2017, platform: 'Nintendo 3DS', collectionType: 'Nintendo amiibo cards',
+    });
+    expect(imported.catalog.ownership.filter((item) => cards.some((card) => card.id === item.cardId))).toHaveLength(90);
+    expect(completion(cards, imported.catalog.ownership)).toEqual({ owned: 90, total: 90, percent: 100 });
+    expect(validateCatalog(imported.catalog)).toEqual([]);
   });
 
   it('adds one tracked set, 90 exact images, and all 90 confirmed owned quantities', () => {
@@ -49,7 +81,7 @@ describe('Mario Sports Superstars catalog import', () => {
     expect(sortCardsByNumber([...cards].reverse()).map((card) => card.number)).toEqual(update.cards.map((card) => card.number));
     const ownership = imported.catalog.ownership.filter((item) => cards.some((card) => card.id === item.cardId));
     expect(cards).toHaveLength(90);
-    expect(imported.catalog.variants.filter((variant) => variant.cardId.startsWith(`${update.set.id}:`))).toHaveLength(90);
+    expect(imported.catalog.variants.filter((variant) => cards.some((card) => card.id === variant.cardId))).toHaveLength(90);
     expect(imported.catalog.sets.find((set) => set.id === update.set.id)).toMatchObject({ tracked: true, expectedCardCount: 90 });
     expect(imported.catalog.publishers).toContainEqual(update.publisher);
     expect(imported.catalog.franchises).toContainEqual(update.franchise);
@@ -82,7 +114,7 @@ describe('Mario Sports Superstars catalog import', () => {
     expect(second.catalog.ownership.find((item) => item.cardId === marioSportsCardId('001'))).toMatchObject({ personal: 0, duplicates: 0, duplicatesKnown: true });
     expect(second.catalog.ownership.find((item) => item.cardId === marioSportsCardId('002'))).toMatchObject({ personal: 3, duplicates: 2 });
     expect(second.catalog.variants).toContainEqual(personalImage);
-    expect(second.catalog.ownership.filter((item) => item.cardId.startsWith(`${update.set.id}:`))).toHaveLength(90);
+    expect(second.catalog.ownership.filter((item) => item.cardId.startsWith(`card:${update.set.id}:`))).toHaveLength(90);
   });
 
   it('preserves an existing zero inventory row and seeds only cards without a row', () => {
