@@ -170,8 +170,10 @@ def import_workbook(source: Path) -> tuple[dict, dict]:
     }]
     card_records = []
     ownership_records = []
+    legacy_ownership_records = []
     marker_mismatches = []
     unmarked = []
+    duplicate_only_cards = []
     totals = Counter()
     source_note_count = 0
     for release in releases:
@@ -183,13 +185,13 @@ def import_workbook(source: Path) -> tuple[dict, dict]:
         by_number = {slot["number"]: slot for slot in slots}
         if len(slots) != 6 or len(by_number) != 6 or set(by_number) != set(EXPECTED):
             raise ValueError(f"{release['title']} (row {release['row']}) must have exactly Title and cards 1–5.")
-        physically_complete = all(slot["personal"] + slot["duplicates"] > 0 for slot in slots)
+        physically_complete = all(slot["personal"] > 0 for slot in slots)
         if release["indicator"] == "complete" and not physically_complete:
-            marker_mismatches.append({"title": release["title"], "row": release["row"], "missing": [slot["number"] for slot in slots if slot["personal"] + slot["duplicates"] == 0]})
+            marker_mismatches.append({"title": release["title"], "row": release["row"], "missing": [slot["number"] for slot in slots if slot["personal"] == 0]})
         if release["indicator"] == "incomplete" and physically_complete:
             marker_mismatches.append({"title": release["title"], "row": release["row"], "missing": []})
         if release["indicator"] == "unmarked":
-            unmarked.append({"title": release["title"], "row": release["row"], "missing": [slot["number"] for slot in slots if slot["personal"] + slot["duplicates"] == 0]})
+            unmarked.append({"title": release["title"], "row": release["row"], "missing": [slot["number"] for slot in slots if slot["personal"] == 0]})
         for slot in slots:
             # Preserve the existing per-release namespaced IDs so importing into
             # older vaults can reconcile quantities without changing identity.
@@ -212,14 +214,21 @@ def import_workbook(source: Path) -> tuple[dict, dict]:
             card_records.append(card)
             ownership_records.append({
                 "cardId": card_id,
+                "owned": slot["personal"] > 0,
+                "updatedAt": datetime.now(timezone.utc).isoformat(),
+            })
+            legacy_ownership_records.append({
+                "cardId": card_id,
                 "personal": slot["personal"],
                 "duplicates": slot["duplicates"],
                 "incoming": 0,
                 "updatedAt": datetime.now(timezone.utc).isoformat(),
             })
+            if slot["personal"] == 0 and slot["duplicates"] > 0:
+                duplicate_only_cards.append(card_id)
             totals["personal"] += slot["personal"]
             totals["duplicates"] += slot["duplicates"]
-            totals["uniqueOwned"] += int(slot["personal"] + slot["duplicates"] > 0)
+            totals["uniqueOwned"] += int(slot["personal"] > 0)
             totals["duplicateCards"] += int(slot["duplicates"] > 0)
 
     catalog = {
@@ -234,10 +243,22 @@ def import_workbook(source: Path) -> tuple[dict, dict]:
         "cards": card_records,
         "variants": [],
         "ownership": ownership_records,
-        "acquisitions": [],
     }
-    backup = {"schemaVersion": 6, "updatedAt": datetime.now(timezone.utc).isoformat(), "catalog": catalog}
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    backup = {
+        "schemaVersion": 8,
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "catalog": catalog,
+        "ownershipMigrationBackups": [{
+            "id": f"ownership-migration:workbook:{source_hash}",
+            "sourceSchemaVersion": 7,
+            "migratedAt": datetime.now(timezone.utc).isoformat(),
+            "ownershipRecords": legacy_ownership_records,
+            "acquisitionRecords": [],
+            "ambiguousDuplicateOnlyCardIds": sorted(set(duplicate_only_cards)),
+            "conflictingHoloCardIds": [],
+        }],
+    }
     report = {
         "source": source.name,
         "sha256": source_hash,
@@ -249,6 +270,7 @@ def import_workbook(source: Path) -> tuple[dict, dict]:
         "dupeQuantity": totals["duplicates"],
         "uniqueOwnedDefinitions": totals["uniqueOwned"],
         "duplicateCardDefinitions": totals["duplicateCards"],
+        "ambiguousDuplicateOnlyCardDefinitions": len(set(duplicate_only_cards)),
         "sourceNotesPreserved": source_note_count,
         "markerMismatches": marker_mismatches,
         "unmarkedReleases": unmarked,

@@ -45,7 +45,6 @@ export type UnionArenaCatalogUpdatePlan = {
   optionalCardsToAdd: number;
   variantsToAdd: number;
   imagesToAdd: number;
-  ownershipToNormalize: number;
   conflicts: string[];
   hasChanges: boolean;
 };
@@ -162,7 +161,6 @@ export function planUnionArenaCatalogUpdate(vault: VaultData, update: UnionArena
   let optionalCardsToAdd = 0;
   let variantsToAdd = 0;
   let imagesToAdd = 0;
-  let ownershipToNormalize = 0;
   const checkParent = <T extends { id: string }>(records: T[], expected: T, label: string) => {
     const existing = records.find((record) => record.id === expected.id);
     if (existing && !sameRecord(existing, expected)) conflicts.push(`${label} ${expected.id} already exists with different details.`);
@@ -206,19 +204,9 @@ export function planUnionArenaCatalogUpdate(vault: VaultData, update: UnionArena
       }
     }
   }
-  const baseIds = new Set(update.cards.map((card) => unionArenaCardId(card.setId, card.number)));
-  const normalIds = new Set([...baseIds].map((id) => unionArenaVariantId(id, 'normal')));
-  const explicitNormalOwnership = new Set(vault.catalog.ownership.filter((item) => item.variantId && normalIds.has(item.variantId)).map((item) => item.variantId));
-  for (const item of vault.catalog.ownership) {
-    if (!item.variantId && baseIds.has(item.cardId)) {
-      const normalId = unionArenaVariantId(item.cardId, 'normal');
-      if (explicitNormalOwnership.has(normalId)) conflicts.push(`Card ${item.cardId} has both legacy and Normal-version quantities; review before importing.`);
-      else ownershipToNormalize++;
-    }
-  }
-  const hasChanges = setsToAdd + cardsToAdd + variantsToAdd + imagesToAdd + ownershipToNormalize > 0
+  const hasChanges = setsToAdd + cardsToAdd + variantsToAdd + imagesToAdd > 0
     || update.sets.some((sourceSet) => existingSets.get(sourceSet.id)?.expectedCardCount !== sourceSet.cardCount);
-  return { setsToAdd, cardsToAdd, optionalCardsToAdd, variantsToAdd, imagesToAdd, ownershipToNormalize, conflicts, hasChanges };
+  return { setsToAdd, cardsToAdd, optionalCardsToAdd, variantsToAdd, imagesToAdd, conflicts, hasChanges };
 }
 
 export function applyUnionArenaCatalogUpdate(vault: VaultData, update: UnionArenaCatalogUpdate): VaultData {
@@ -274,15 +262,13 @@ export function applyUnionArenaCatalogUpdate(vault: VaultData, update: UnionAren
     }
   }
 
-  const ownership = vault.catalog.ownership.map((item) => !item.variantId && update.cards.some((entry) => unionArenaCardId(entry.setId, entry.number) === item.cardId)
-    ? { ...item, variantId: unionArenaVariantId(item.cardId, 'normal') }
-    : item);
   const next: VaultData = {
     schemaVersion: vault.schemaVersion, updatedAt: new Date().toISOString(),
+    ownershipMigrationBackups: vault.ownershipMigrationBackups,
     catalog: {
       ...vault.catalog,
       publishers: [...publishers.values()], franchises: [...franchises.values()], series: [...seriesRecords.values()],
-      sets: [...sets.values()], cards: [...cards.values()], variants: [...variants.values()], ownership,
+      sets: [...sets.values()], cards: [...cards.values()], variants: [...variants.values()], ownership: vault.catalog.ownership,
     },
   };
   const errors = validateCatalog(next.catalog);

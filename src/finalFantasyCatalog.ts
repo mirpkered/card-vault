@@ -52,7 +52,6 @@ export type FinalFantasyCatalogUpdatePlan = {
   variantRecordsToAdd: number;
   variantDetailsToUpdate: number;
   imagesToAdd: number;
-  ownershipToNormalize: number;
   conflicts: string[];
   hasChanges: boolean;
 };
@@ -194,7 +193,6 @@ export function planFinalFantasyCatalogUpdate(vault: VaultData, update: FinalFan
   let variantRecordsToAdd = 0;
   let variantDetailsToUpdate = 0;
   let imagesToAdd = 0;
-  let ownershipToNormalize = 0;
   const publisher: Publisher = { id: 'publisher:square-enix', name: 'Square Enix' };
   const franchise: Franchise = { id: 'franchise:final-fantasy', publisherId: publisher.id, name: 'Final Fantasy' };
   const series: Series = { id: SERIES_ID, franchiseId: franchise.id, name: 'Final Fantasy TCG', category: 'cards' };
@@ -251,17 +249,7 @@ export function planFinalFantasyCatalogUpdate(vault: VaultData, update: FinalFan
       }
     }
   }
-  const incomingCardIds = new Set(update.cards.map((entry) => cardId(entry.setId, entry.number)));
-  const normalVariantIds = new Set(update.cards.map((entry) => finalFantasyVariantId(cardId(entry.setId, entry.number), 'normal')));
-  const explicitNormalOwnership = new Set(vault.catalog.ownership.filter((item) => item.variantId && normalVariantIds.has(item.variantId)).map((item) => item.variantId));
-  for (const item of vault.catalog.ownership) {
-    if (!item.variantId && incomingCardIds.has(item.cardId)) {
-      const normalId = finalFantasyVariantId(item.cardId, 'normal');
-      if (explicitNormalOwnership.has(normalId)) conflicts.push(`Card ${item.cardId} has both legacy and Normal-version quantities; review them before importing.`);
-      else ownershipToNormalize++;
-    }
-  }
-  return { recordsToAdd, setsToAdd, cardsToAdd, cardDetailsToFill, variantRecordsToAdd, variantDetailsToUpdate, imagesToAdd, ownershipToNormalize, conflicts, hasChanges: recordsToAdd + cardsToAdd + cardDetailsToFill + variantRecordsToAdd + variantDetailsToUpdate + imagesToAdd + ownershipToNormalize > 0 || update.sets.some((sourceSet) => {
+  return { recordsToAdd, setsToAdd, cardsToAdd, cardDetailsToFill, variantRecordsToAdd, variantDetailsToUpdate, imagesToAdd, conflicts, hasChanges: recordsToAdd + cardsToAdd + cardDetailsToFill + variantRecordsToAdd + variantDetailsToUpdate + imagesToAdd > 0 || update.sets.some((sourceSet) => {
     const current = existingSets.get(sourceSet.id);
     return current?.expectedCardCount !== sourceSet.cardCount || !sameRecord(current?.rarityScheme ?? [], sourceSet.rarityScheme);
   }) };
@@ -339,11 +327,6 @@ export function applyFinalFantasyCatalogUpdate(vault: VaultData, update: FinalFa
     }
   }
 
-  const incomingCardIds = new Set(update.cards.map((entry) => cardId(entry.setId, entry.number)));
-  const ownership = vault.catalog.ownership.map((item) => item.cardId && incomingCardIds.has(item.cardId) && !item.variantId
-    ? { ...item, variantId: finalFantasyVariantId(item.cardId, 'normal') }
-    : item);
-
   const result: VaultData = {
     ...vault,
     updatedAt: new Date().toISOString(),
@@ -355,7 +338,7 @@ export function applyFinalFantasyCatalogUpdate(vault: VaultData, update: FinalFa
       sets: [...sets.values()],
       cards: [...cards.values()],
       variants: [...variants.values()],
-      ownership,
+      ownership: vault.catalog.ownership,
     },
   };
   const errors = validateCatalog(result.catalog);
