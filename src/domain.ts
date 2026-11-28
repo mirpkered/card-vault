@@ -6,7 +6,6 @@ export type Catalog = {
   cards: CardDefinition[];
   variants: CardVariant[];
   ownership: Ownership[];
-  acquisitions: Acquisition[];
 };
 export type Publisher = { id: string; name: string };
 export type Franchise = { id: string; publisherId: string; name: string };
@@ -24,14 +23,24 @@ export type CardVariant = {
   imageNote?: string;
 };
 export type ImageSource = { url: string; source: 'verified-remote' | 'user-provided'; verifiedAt?: string };
-export type Ownership = { cardId: string; variantId?: string; personal: number; duplicates: number; duplicatesKnown?: boolean; incoming: number; updatedAt: string };
-export type Acquisition = { id: string; cardId: string; quantity: number; status: 'incoming' | 'received'; acquiredAt?: string; note?: string };
-export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog };
+export const SRG_HOLO_VARIANT_ID = 'variant:super-rare-games:holo';
+export type Ownership = { cardId: string; owned: boolean; variantOwnership?: Record<string, boolean>; updatedAt: string };
+export type LegacyOwnershipRecord = Record<string, unknown> & { cardId: string };
+export type OwnershipMigrationBackup = {
+  id: string;
+  sourceSchemaVersion: number;
+  migratedAt: string;
+  ownershipRecords: LegacyOwnershipRecord[];
+  acquisitionRecords: Record<string, unknown>[];
+  ambiguousDuplicateOnlyCardIds: string[];
+  conflictingHoloCardIds: string[];
+};
+export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog; ownershipMigrationBackups: OwnershipMigrationBackup[] };
 
-export const CURRENT_SCHEMA_VERSION = 7;
+export const CURRENT_SCHEMA_VERSION = 8;
 export const SRG_SERIES_ID = 'series:srg-switch';
 export const SRG_SET_ID = 'set:srg-switch:nintendo-switch-releases';
-export const emptyCatalog = (): Catalog => ({ publishers: [], franchises: [], series: [], sets: [], cards: [], variants: [], ownership: [], acquisitions: [] });
+export const emptyCatalog = (): Catalog => ({ publishers: [], franchises: [], series: [], sets: [], cards: [], variants: [], ownership: [] });
 export function starterCatalog(): Catalog {
   return {
     publishers: [{ id: 'publisher:kayou', name: 'Kayou' }, { id: 'publisher:super-rare-games', name: 'Super Rare Games' }],
@@ -46,12 +55,12 @@ export function starterCatalog(): Catalog {
       { id: 'set:kayou-naruto-nrea03', seriesId: 'series:kayou-naruto', name: 'NREA03', tracked: true },
       { id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch releases', tracked: true },
       { id: 'set:media:snl-dvds:collection', seriesId: 'series:media:snl-dvds', name: 'DVD collection', tracked: true },
-    ], cards: [], variants: [], ownership: [], acquisitions: [],
+    ], cards: [], variants: [], ownership: [],
   };
 }
-export const emptyVault = (): VaultData => ({ schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), catalog: starterCatalog() });
+export const emptyVault = (): VaultData => ({ schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), catalog: starterCatalog(), ownershipMigrationBackups: [] });
 
-function ensureSnlDvdCollection(catalog: Catalog): Catalog {
+function ensureSnlDvdCollection<T extends { series: Series[]; sets: CardSet[] }>(catalog: T): T {
   const seriesId = 'series:media:snl-dvds';
   const setId = 'set:media:snl-dvds:collection';
   const series = catalog.series.some((item) => item.id === seriesId)
@@ -60,7 +69,7 @@ function ensureSnlDvdCollection(catalog: Catalog): Catalog {
   const sets = catalog.sets.some((item) => item.id === setId)
     ? catalog.sets
     : [...catalog.sets, { id: setId, seriesId, name: 'DVD collection', tracked: true }];
-  return { ...catalog, series, sets };
+  return { ...catalog, series, sets } as T;
 }
 
 function consolidateSrgReleases(catalog: Catalog): Catalog {
@@ -105,6 +114,17 @@ export type ReleaseMarkerReview = {
   mismatch: boolean;
 };
 
+export function isSrgHoloEligible(card: CardDefinition, sets: CardSet[]): boolean {
+  return card.setId === SRG_SET_ID
+    && sets.some((set) => set.id === SRG_SET_ID && set.seriesId === SRG_SERIES_ID)
+    && card.slot === 'numbered'
+    && card.number.trim() === '5';
+}
+
+export function isHoloOwned(cardId: string, inventory: Ownership[]): boolean {
+  return inventory.find((item) => item.cardId === cardId)?.variantOwnership?.[SRG_HOLO_VARIANT_ID] === true;
+}
+
 export function reviewReleaseMarkers(cards: CardDefinition[], inventory: Ownership[]): ReleaseMarkerReview[] {
   const releases = new Map<string, CardDefinition[]>();
   for (const card of cards) {
@@ -114,7 +134,7 @@ export function reviewReleaseMarkers(cards: CardDefinition[], inventory: Ownersh
   return [...releases.entries()].map(([name, releaseCards]) => {
     const indicator = releaseCards.find((card) => card.releaseSourceCompletionIndicator)?.releaseSourceCompletionIndicator ?? 'unmarked';
     const sourceRow = releaseCards.find((card) => card.releaseSourceRow !== undefined)?.releaseSourceRow;
-    const missingSlots = releaseCards.filter((card) => !inventory.some((item) => item.cardId === card.id && item.personal + item.duplicates > 0)).map((card) => card.number);
+    const missingSlots = releaseCards.filter((card) => !inventory.some((item) => item.cardId === card.id && item.owned)).map((card) => card.number);
     return { name, indicator, sourceRow, missingSlots, mismatch: indicator === 'complete' ? missingSlots.length > 0 : indicator === 'incomplete' ? missingSlots.length === 0 : false };
   }).sort((left, right) => (left.sourceRow ?? Number.MAX_SAFE_INTEGER) - (right.sourceRow ?? Number.MAX_SAFE_INTEGER) || left.name.localeCompare(right.name));
 }
@@ -125,7 +145,9 @@ export function fullArtBonusCard(card: CardDefinition, label = 'Full Art'): Card
   return { ...card, id: fullArtBonusCardId(card.id), countsTowardSetCompletion: false, relatedCardId: card.id, bonusLabel: label };
 }
 
-function separateFinalFantasyFullArtEntries(catalog: Catalog): Catalog {
+type LegacyCatalog = Omit<Catalog, 'ownership'> & { ownership: LegacyOwnershipRecord[]; acquisitions?: Record<string, unknown>[] };
+
+function separateFinalFantasyFullArtEntries(catalog: LegacyCatalog): LegacyCatalog {
   const finalFantasySetIds = new Set(catalog.sets.filter((set) => set.seriesId === 'series:final-fantasy-tcg').map((set) => set.id));
   if (!finalFantasySetIds.size) return catalog;
   const cards = [...catalog.cards];
@@ -145,7 +167,7 @@ function separateFinalFantasyFullArtEntries(catalog: Catalog): Catalog {
     return { ...variant, cardId: bonusCard.id };
   });
   if (!fullArtVariantIds.size) return catalog;
-  const ownership = catalog.ownership.map((item) => item.variantId && fullArtVariantIds.has(item.variantId)
+  const ownership = catalog.ownership.map((item) => typeof item.variantId === 'string' && fullArtVariantIds.has(item.variantId)
     ? { ...item, cardId: fullArtBonusCardId(item.cardId) }
     : item);
   return { ...catalog, cards, variants, ownership };
@@ -157,7 +179,14 @@ function isCollectionCategory(value: unknown): value is CollectionCategory {
 
 export function validateCatalog(catalog: Catalog): string[] {
   const errors: string[] = [];
-  const collections: [string, { id: string }[]][] = Object.entries(catalog).filter(([name]) => name !== 'ownership') as [string, { id: string }[]][];
+  if ('acquisitions' in (catalog as unknown as Record<string, unknown>)) errors.push('Catalog must not contain retired acquisition records.');
+  const requiredArrays = ['publishers', 'franchises', 'series', 'sets', 'cards', 'variants', 'ownership'] as const;
+  for (const key of requiredArrays) if (!Array.isArray(catalog[key])) errors.push(`${key} must be an array.`);
+  if (errors.some((message) => message.endsWith('must be an array.'))) return errors;
+  const collections: [string, { id: string }[]][] = [
+    ['publishers', catalog.publishers], ['franchises', catalog.franchises], ['series', catalog.series],
+    ['sets', catalog.sets], ['cards', catalog.cards], ['variants', catalog.variants],
+  ];
   const idsByCollection = new Map<string, Set<string>>();
   const cardsById = new Map<string, CardDefinition>();
   const variantById = new Map<string, CardVariant>();
@@ -213,16 +242,19 @@ export function validateCatalog(catalog: Catalog): string[] {
   }
   for (const item of catalog.ownership) {
     if (!has('cards', item.cardId)) errors.push(`Ownership references missing card ${item.cardId}.`);
-    if (item.variantId && variantById.get(item.variantId)?.cardId !== item.cardId) errors.push(`Ownership for ${item.cardId} references a missing or mismatched card version ${item.variantId}.`);
-    if (!Number.isInteger(item.personal) || item.personal < 0 || !Number.isInteger(item.duplicates) || item.duplicates < 0 || !Number.isInteger(item.incoming) || item.incoming < 0) errors.push(`Ownership for ${item.cardId} must use non-negative whole quantities.`);
-    if (item.duplicatesKnown !== undefined && typeof item.duplicatesKnown !== 'boolean') errors.push(`Ownership for ${item.cardId} must mark duplicate quantity knowledge as true or false.`);
+    if (typeof item.owned !== 'boolean') errors.push(`Ownership for ${item.cardId} must record Owned as true or false.`);
+    const legacy = item as unknown as Record<string, unknown>;
+    if (['personal', 'duplicates', 'duplicatesKnown', 'incoming', 'variantId'].some((key) => key in legacy)) errors.push(`Ownership for ${item.cardId} contains retired quantity or version fields.`);
+    if (item.variantOwnership !== undefined && (!item.variantOwnership || typeof item.variantOwnership !== 'object' || Array.isArray(item.variantOwnership))) errors.push(`Ownership for ${item.cardId} has invalid variant ownership.`);
+    for (const [variantId, owned] of Object.entries(item.variantOwnership ?? {})) {
+      if (typeof owned !== 'boolean') errors.push(`Ownership for ${item.cardId} variant ${variantId} must be true or false.`);
+      if (variantId !== SRG_HOLO_VARIANT_ID) errors.push(`Ownership for ${item.cardId} uses unsupported collectible variant ${variantId}.`);
+      const card = cardsById.get(item.cardId);
+      if (card && variantId === SRG_HOLO_VARIANT_ID && !isSrgHoloEligible(card, catalog.sets)) errors.push(`Holo ownership is only allowed for Super Rare Games card #5 (${item.cardId}).`);
+    }
   }
-  const ownershipKeys = catalog.ownership.map((item) => JSON.stringify([item.cardId, item.variantId ?? null]));
-  if (new Set(ownershipKeys).size !== catalog.ownership.length) errors.push('A card version may have only one ownership record.');
-  for (const item of catalog.acquisitions) {
-    if (!has('cards', item.cardId)) errors.push(`Acquisition ${item.id} references missing card ${item.cardId}.`);
-    if (!Number.isInteger(item.quantity) || item.quantity < 1) errors.push(`Acquisition ${item.id} must have a positive whole quantity.`);
-  }
+  const ownershipKeys = catalog.ownership.map((item) => item.cardId);
+  if (new Set(ownershipKeys).size !== catalog.ownership.length) errors.push('A collectible may have only one ownership record.');
   if (cardsById.size !== catalog.cards.length) errors.push('Card definition IDs must be unique across all sets.');
   return errors;
 }
@@ -230,65 +262,175 @@ export function validateCatalog(catalog: Catalog): string[] {
 export function validateVault(value: unknown): value is VaultData {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as VaultData;
-  return candidate.schemaVersion === CURRENT_SCHEMA_VERSION && !!candidate.catalog && validateCatalog(candidate.catalog).length === 0;
+  return candidate.schemaVersion === CURRENT_SCHEMA_VERSION && !!candidate.catalog && Array.isArray(candidate.ownershipMigrationBackups) && validateCatalog(candidate.catalog).length === 0;
+}
+
+function legacyQuantity(value: unknown, label: string): number {
+  if (value === undefined || value === null || value === '') return 0;
+  const number = typeof value === 'number' ? value : Number(value);
+  if (!Number.isInteger(number) || number < 0) throw new Error(`Migration failed: legacy ${label} must be a non-negative whole quantity.`);
+  return number;
+}
+
+function stableLegacyId(schemaVersion: number, updatedAt: string, ownership: unknown[], acquisitions: unknown[]): string {
+  const input = JSON.stringify([schemaVersion, updatedAt, ownership, acquisitions]);
+  let hash = 2166136261;
+  for (let index = 0; index < input.length; index++) hash = Math.imul(hash ^ input.charCodeAt(index), 16777619);
+  return `ownership-migration:v${schemaVersion}:${(hash >>> 0).toString(16)}`;
+}
+
+function convertLegacyOwnership(catalog: LegacyCatalog, schemaVersion: number, updatedAt: string, existingBackups: OwnershipMigrationBackup[]): { catalog: Catalog; backups: OwnershipMigrationBackup[] } {
+  const legacyOwnership = catalog.ownership;
+  const acquisitions = catalog.acquisitions ?? [];
+  const cardsById = new Map(catalog.cards.map((card) => [card.id, card]));
+  const records = new Map<string, { owned: boolean; holoValues: boolean[]; updatedAt: string; personalTotal: number; duplicateTotal: number }>();
+  const duplicateOnlyIds = new Set<string>();
+
+  for (const raw of legacyOwnership) {
+    if (typeof raw.cardId !== 'string' || !raw.cardId) throw new Error('Migration failed: a legacy ownership record has no card ID.');
+    const personal = legacyQuantity(raw.personal ?? (typeof raw.owned === 'number' ? raw.owned : 0), 'Personal');
+    const duplicates = legacyQuantity(raw.duplicates ?? raw.dupes, 'duplicate');
+    const rowOwned = raw.owned === true || personal > 0;
+    const record = records.get(raw.cardId) ?? { owned: false, holoValues: [], updatedAt: '', personalTotal: 0, duplicateTotal: 0 };
+    record.owned ||= rowOwned;
+    record.updatedAt = String(raw.updatedAt ?? record.updatedAt ?? updatedAt);
+    record.personalTotal += personal;
+    record.duplicateTotal += duplicates;
+    if (raw.holo === true || raw.holo === false) record.holoValues.push(raw.holo);
+    const variants = raw.variantOwnership;
+    if (variants && typeof variants === 'object' && !Array.isArray(variants)) {
+      const holo = (variants as Record<string, unknown>)[SRG_HOLO_VARIANT_ID];
+      if (holo === true || holo === false) record.holoValues.push(holo);
+    }
+    if (typeof raw.variantId === 'string' && /(^|[:/.-])holo($|[:/.-])/i.test(raw.variantId)) record.holoValues.push(rowOwned);
+    records.set(raw.cardId, record);
+  }
+  for (const cardId of records.keys()) {
+    const record = records.get(cardId)!;
+    if (!record.owned && record.personalTotal === 0 && record.duplicateTotal > 0) duplicateOnlyIds.add(cardId);
+  }
+  for (const raw of acquisitions) {
+    if (typeof raw.cardId !== 'string' || !raw.cardId) continue;
+    const record = records.get(raw.cardId) ?? { owned: false, holoValues: [], updatedAt, personalTotal: 0, duplicateTotal: 0 };
+    records.set(raw.cardId, record);
+  }
+
+  const migratedOwnership: Ownership[] = [];
+  const holoConflicts = new Set<string>();
+  for (const [cardId, record] of records) {
+    const card = cardsById.get(cardId);
+    let variantOwnership: Record<string, boolean> | undefined;
+    if (card && isSrgHoloEligible(card, catalog.sets) && record.holoValues.length) {
+      if (new Set(record.holoValues).size > 1) holoConflicts.add(cardId);
+      variantOwnership = { [SRG_HOLO_VARIANT_ID]: record.holoValues[record.holoValues.length - 1] };
+    } else if (record.holoValues.length) holoConflicts.add(cardId);
+    migratedOwnership.push({ cardId, owned: record.owned, ...(variantOwnership ? { variantOwnership } : {}), updatedAt: record.updatedAt || updatedAt });
+  }
+
+  const archiveId = stableLegacyId(schemaVersion, updatedAt, legacyOwnership, acquisitions);
+  const backup: OwnershipMigrationBackup = {
+    id: archiveId,
+    sourceSchemaVersion: schemaVersion,
+    migratedAt: new Date().toISOString(),
+    ownershipRecords: legacyOwnership.map((item) => ({ ...item })),
+    acquisitionRecords: acquisitions.map((item) => ({ ...item })),
+    ambiguousDuplicateOnlyCardIds: [...duplicateOnlyIds].sort(),
+    conflictingHoloCardIds: [...holoConflicts].sort(),
+  };
+  const backups = existingBackups.some((item) => item.id === archiveId) ? existingBackups : [...existingBackups, backup];
+  const { acquisitions: _retiredAcquisitions, ...withoutAcquisitions } = catalog;
+  return { catalog: { ...withoutAcquisitions, ownership: migratedOwnership }, backups };
 }
 
 export function migrateVault(value: unknown): VaultData {
   if (!value || typeof value !== 'object') throw new Error('Backup must be a JSON object.');
-  const source = value as Partial<VaultData>;
-  if (source.schemaVersion === CURRENT_SCHEMA_VERSION && source.catalog && validateCatalog(source.catalog).length === 0) return source as VaultData;
-  if (source.schemaVersion === 5 && source.catalog) {
-    const catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(source.catalog));
-    const migrated = { ...source, catalog, schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: source.updatedAt ?? new Date().toISOString() } as VaultData;
-    const errors = validateCatalog(migrated.catalog);
-    if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
-    return migrated;
+  const source = value as Record<string, unknown>;
+  const schemaVersion = Number(source.schemaVersion);
+  if (schemaVersion === CURRENT_SCHEMA_VERSION) {
+    if (validateVault(value)) return value;
+    throw new Error(`Schema v${CURRENT_SCHEMA_VERSION} backup is invalid.`);
   }
-  if (source.schemaVersion === 6 && source.catalog) {
-    const migrated = { ...source, schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: source.updatedAt ?? new Date().toISOString() } as VaultData;
-    const errors = validateCatalog(migrated.catalog);
-    if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
-    return migrated;
+  if (!Number.isInteger(schemaVersion) || schemaVersion < 0 || schemaVersion > CURRENT_SCHEMA_VERSION - 1 || !source.catalog || typeof source.catalog !== 'object') {
+    throw new Error(`Unsupported or invalid backup schema version: ${String(source.schemaVersion)}.`);
   }
-  if (source.schemaVersion === 4 && source.catalog) {
-    const catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(consolidateSrgReleases(source.catalog)));
-    const migrated = { ...source, catalog, schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: source.updatedAt ?? new Date().toISOString() } as VaultData;
-    const errors = validateCatalog(migrated.catalog);
-    if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
-    return migrated;
+
+  const raw = source.catalog as Record<string, unknown>;
+  const list = <T>(key: string): T[] => Array.isArray(raw[key]) ? raw[key] as T[] : [];
+  let catalog: LegacyCatalog = {
+    publishers: list<Publisher>('publishers'), franchises: list<Franchise>('franchises'),
+    series: list<Series>('series'), sets: list<CardSet>('sets'), cards: list<CardDefinition>('cards'),
+    variants: list<CardVariant>('variants'), ownership: list<LegacyOwnershipRecord>('ownership'),
+    acquisitions: list<Record<string, unknown>>('acquisitions'),
+  };
+
+  if (schemaVersion <= 3) {
+    catalog = {
+      ...catalog,
+      sets: catalog.sets.map((item) => ({ ...item, tracked: typeof item.tracked === 'boolean' ? item.tracked : true })),
+      series: catalog.series.map((item) => ({ ...item, category: isCollectionCategory(item.category) ? item.category : 'cards' })),
+    };
+    catalog = consolidateSrgReleases(catalog as unknown as Catalog) as unknown as LegacyCatalog;
+    catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(catalog) as LegacyCatalog);
+  } else if (schemaVersion === 4) {
+    catalog = consolidateSrgReleases(catalog as unknown as Catalog) as unknown as LegacyCatalog;
+    catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(catalog) as LegacyCatalog);
+  } else if (schemaVersion === 5) {
+    catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(catalog) as LegacyCatalog);
+  } else {
+    catalog = ensureSnlDvdCollection(catalog) as LegacyCatalog;
   }
-  if ((source.schemaVersion === 0 || source.schemaVersion === 1 || source.schemaVersion === 2 || source.schemaVersion === 3) && source.catalog) {
-    const previous = source.catalog as Omit<Catalog, 'ownership'> & { ownership?: (Partial<Ownership> & { cardId: string; owned?: number })[]; series: Series[] };
-    const migratedCatalog = { ...previous, sets: previous.sets.map((item) => ({ ...item, tracked: typeof item.tracked === 'boolean' ? item.tracked : true })), series: previous.series.map((item) => ({ ...item, category: isCollectionCategory(item.category) ? item.category : 'cards' as const })), ownership: (previous.ownership ?? []).map((item) => ({
-      cardId: item.cardId, variantId: item.variantId, personal: item.personal ?? item.owned ?? 0,
-      duplicates: item.duplicates ?? 0, ...(item.duplicatesKnown === undefined ? {} : { duplicatesKnown: item.duplicatesKnown }),
-      incoming: item.incoming ?? 0, updatedAt: item.updatedAt ?? new Date().toISOString(),
-    })) } as Catalog;
-    const catalog = separateFinalFantasyFullArtEntries(ensureSnlDvdCollection(consolidateSrgReleases(migratedCatalog)));
-    const migrated = { ...source, catalog, schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: source.updatedAt ?? new Date().toISOString() } as VaultData;
-    const errors = validateCatalog(migrated.catalog);
-    if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
-    return migrated;
+
+  const timestamp = typeof source.updatedAt === 'string' ? source.updatedAt : new Date().toISOString();
+  if (source.ownershipMigrationBackups !== undefined && !Array.isArray(source.ownershipMigrationBackups)) throw new Error('Migration failed: existing ownership migration backups are malformed.');
+  const backups = Array.isArray(source.ownershipMigrationBackups) ? source.ownershipMigrationBackups as OwnershipMigrationBackup[] : [];
+  for (const backup of backups) {
+    if (!backup || typeof backup.id !== 'string' || !Number.isInteger(backup.sourceSchemaVersion) || typeof backup.migratedAt !== 'string'
+      || !Array.isArray(backup.ownershipRecords) || !Array.isArray(backup.acquisitionRecords)
+      || !Array.isArray(backup.ambiguousDuplicateOnlyCardIds) || !backup.ambiguousDuplicateOnlyCardIds.every((id) => typeof id === 'string')
+      || !Array.isArray(backup.conflictingHoloCardIds) || !backup.conflictingHoloCardIds.every((id) => typeof id === 'string')) {
+      throw new Error('Migration failed: an existing ownership migration backup is malformed.');
+    }
   }
-  throw new Error(`Unsupported or invalid backup schema version: ${String(source.schemaVersion)}.`);
+  const converted = convertLegacyOwnership(catalog, schemaVersion, timestamp, backups);
+  const migrated: VaultData = {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    updatedAt: timestamp,
+    catalog: converted.catalog,
+    ownershipMigrationBackups: converted.backups,
+  };
+  const errors = validateCatalog(migrated.catalog);
+  if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
+  return migrated;
 }
 
-export type CardStatus = 'owned' | 'missing' | 'duplicate';
+export type CardStatus = 'owned' | 'missing';
 export function cardStatus(cardId: string, inventory: Ownership[]): CardStatus {
-  const records = inventory.filter((item) => item.cardId === cardId);
-  const hasDuplicateVersion = records.some((item) => item.duplicates > 0 || item.personal + item.duplicates > 1);
-  const personal = records.reduce((sum, item) => sum + item.personal, 0);
-  const duplicates = records.reduce((sum, item) => sum + item.duplicates, 0);
-  const total = personal + duplicates;
-  if (hasDuplicateVersion) return 'duplicate';
-  if (total > 0) return 'owned';
-  return 'missing';
+  return inventory.some((item) => item.cardId === cardId && item.owned) ? 'owned' : 'missing';
 }
 export function completion(cards: CardDefinition[], inventory: Ownership[]) {
-  const owned = new Set(inventory.filter((item) => item.personal + item.duplicates > 0).map((item) => item.cardId));
+  const owned = new Set(inventory.filter((item) => item.owned).map((item) => item.cardId));
   const requiredCards = cards.filter((card) => card.countsTowardSetCompletion !== false);
   const ownedCount = requiredCards.filter((card) => owned.has(card.id)).length;
   return { owned: ownedCount, total: requiredCards.length, percent: requiredCards.length ? Math.round(ownedCount / requiredCards.length * 100) : 0 };
+}
+export function setOwnedForCards(inventory: Ownership[], cards: CardDefinition[], owned: boolean, updatedAt = new Date().toISOString()): Ownership[] {
+  const cardIds = new Set(cards.map((card) => card.id));
+  const existing = new Set<string>();
+  const result = inventory.map((record) => {
+    if (!cardIds.has(record.cardId)) return record;
+    existing.add(record.cardId);
+    return { ...record, owned, updatedAt };
+  });
+  for (const card of cards) if (!existing.has(card.id)) result.push({ cardId: card.id, owned, updatedAt });
+  return result;
+}
+export function superRareFullCompletion(cards: CardDefinition[], inventory: Ownership[], sets: CardSet[]) {
+  const standard = completion(cards, inventory);
+  const holoCards = cards.filter((card) => card.countsTowardSetCompletion !== false && isSrgHoloEligible(card, sets));
+  const holoOwned = holoCards.filter((card) => isHoloOwned(card.id, inventory)).length;
+  const total = standard.total + holoCards.length;
+  const owned = standard.owned + holoOwned;
+  return { owned, total, percent: total ? Math.round(owned / total * 100) : 0, holoOwned, holoTotal: holoCards.length };
 }
 export function getTrackedCards(catalog: Pick<Catalog, 'sets' | 'cards'>): CardDefinition[] {
   const trackedSetIds = new Set(catalog.sets.filter((set) => set.tracked && !set.archived).map((set) => set.id));
@@ -300,45 +442,82 @@ export function sortCardsByNumber(cards: CardDefinition[]): CardDefinition[] {
 }
 export function findConflicts(local: VaultData, remote: VaultData): string[] {
   const conflicts: string[] = [];
-  for (const key of ['publishers', 'franchises', 'series', 'sets', 'cards', 'variants', 'acquisitions'] as const) {
+  for (const key of ['publishers', 'franchises', 'series', 'sets', 'cards', 'variants'] as const) {
     const remoteById = new Map(remote.catalog[key].map((x) => [x.id, x]));
     for (const record of local.catalog[key]) if (remoteById.has(record.id) && JSON.stringify(record) !== JSON.stringify(remoteById.get(record.id))) conflicts.push(`${key.slice(0, -1)} ${record.id} differs between local and remote data.`);
   }
-  const ownershipKey = (item: Ownership) => JSON.stringify([item.cardId, item.variantId ?? null]);
-  const localInventory = new Map(local.catalog.ownership.map((x) => [ownershipKey(x), x]));
-  const remoteInventory = new Map(remote.catalog.ownership.map((x) => [ownershipKey(x), x]));
+  const localInventory = new Map(local.catalog.ownership.map((x) => [x.cardId, x]));
+  const remoteInventory = new Map(remote.catalog.ownership.map((x) => [x.cardId, x]));
   for (const [id, record] of localInventory) if (remoteInventory.has(id) && JSON.stringify(record) !== JSON.stringify(remoteInventory.get(id))) conflicts.push(`Ownership for ${id} differs between local and remote data.`);
   return conflicts;
 }
 
-export type CardFilterFacets = { character?: string; sport?: string };
-export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}): CardDefinition[] {
+export type CardFilterFacets = { character?: string; sport?: string; holo?: 'all' | 'owned' | 'missing' };
+export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}, sets: CardSet[] = []): CardDefinition[] {
   const normalized = query.trim().toLowerCase();
   return cards.filter((card) => (filter === 'all' || cardStatus(card.id, inventory) === filter)
     && (!normalized || `${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''}`.toLowerCase().includes(normalized))
     && (!facets.character || card.character === facets.character)
-    && (!facets.sport || card.sport === facets.sport));
+    && (!facets.sport || card.sport === facets.sport)
+    && (!facets.holo || facets.holo === 'all' || (isSrgHoloEligible(card, sets) && (isHoloOwned(card.id, inventory) ? 'owned' : 'missing') === facets.holo)));
 }
 
-export function validateInventoryRows(rows: Record<string, string>[], cards: CardDefinition[], variants: CardVariant[] = []): { updates: Ownership[]; errors: string[] } {
-  const errors: string[] = []; const known = new Set(cards.map((card) => card.id)); const updates: Ownership[] = [];
-  const knownVariants = new Map(variants.map((variant) => [variant.id, variant.cardId]));
-  const normalVariantByCard = new Map(variants.filter((variant) => variant.treatment === 'normal').map((variant) => [variant.cardId, variant.id]));
+export type InventoryImportValidation = { updates: Ownership[]; errors: string[]; ambiguousDuplicateOnlyCardIds: string[]; legacyRecords: LegacyOwnershipRecord[] };
+export function validateInventoryRows(rows: Record<string, string>[], cards: CardDefinition[], variants: CardVariant[] = []): InventoryImportValidation {
+  const errors: string[] = []; const known = new Set(cards.map((card) => card.id));
+  const aggregates = new Map<string, { owned: boolean; holo?: boolean; updatedAt: string; personal: number; duplicates: number; legacy: LegacyOwnershipRecord[] }>();
+  const cardsById = new Map(cards.map((card) => [card.id, card]));
+  const variantsById = new Map(variants.map((variant) => [variant.id, variant]));
+  const canonicalFormat = rows.some((row) => row.owned?.trim().toLowerCase() === 'true' || row.owned?.trim().toLowerCase() === 'false');
   rows.forEach((row, index) => {
     const line = index + 2;
     if (!known.has(row.card_id)) errors.push(`Row ${line} references unknown card ID ${row.card_id}.`);
-    const variantId = row.variant_id?.trim() || normalVariantByCard.get(row.card_id);
-    if (variantId && knownVariants.get(variantId) !== row.card_id) errors.push(`Row ${line} references an unknown card variant ${variantId}.`);
-    const personal = Number(row.personal ?? row.owned); const duplicates = Number(row.duplicates ?? row.dupes ?? 0); const incoming = Number(row.incoming ?? 0);
-    if (![personal, duplicates, incoming].every((x) => Number.isInteger(x) && x >= 0)) errors.push(`Row ${line} has invalid Personal or Dupes quantities.`);
-    else {
-      const duplicateFlag = row.duplicates_known?.trim().toLowerCase();
-      if (duplicateFlag && duplicateFlag !== 'true' && duplicateFlag !== 'false') errors.push(`Row ${line} has invalid duplicates_known; use true or false.`);
-      else updates.push({ cardId: row.card_id, ...(variantId ? { variantId } : {}), personal, duplicates, incoming, ...(duplicateFlag ? { duplicatesKnown: duplicateFlag === 'true' } : {}), updatedAt: new Date().toISOString() });
+    const variant = row.variant_id ? variantsById.get(row.variant_id) : undefined;
+    if (row.variant_id && variants.length && !variant) errors.push(`Row ${line} references unknown image/version ID ${row.variant_id}.`);
+    const targetCardId = !canonicalFormat && variant?.treatment === 'full-art' && known.has(variant.cardId) ? variant.cardId : row.card_id;
+    const existing = aggregates.get(targetCardId) ?? { owned: false, updatedAt: '', personal: 0, duplicates: 0, legacy: [] };
+    const card = cardsById.get(row.card_id);
+    const eligibleHoloCard = !!card && isSrgHoloEligible(card, [{ id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch releases', tracked: true }]);
+    const holoValue = row.holo?.trim().toLowerCase();
+    if (holoValue && holoValue !== 'true' && holoValue !== 'false' && holoValue !== '1' && holoValue !== '0') errors.push(`Row ${line} has invalid Holo value; use true or false.`);
+    else if (holoValue && cardsById.has(row.card_id)) {
+      if (!eligibleHoloCard) errors.push(`Row ${line} includes Holo ownership for an item that is not Super Rare Games card #5.`);
+      else existing.holo = holoValue === 'true' || holoValue === '1';
     }
+    if (canonicalFormat) {
+      const value = row.owned?.trim().toLowerCase();
+      if (value !== 'true' && value !== 'false') errors.push(`Row ${line} has invalid Owned value; use true or false.`);
+      else existing.owned = value === 'true';
+    } else {
+      let personal = 0;
+      try {
+        personal = legacyQuantity(row.personal ?? row.owned, 'Personal');
+        const duplicates = legacyQuantity(row.duplicates ?? row.dupes, 'duplicate');
+        existing.personal += personal;
+        existing.duplicates += duplicates;
+        existing.owned ||= personal > 0;
+      } catch {
+        errors.push(`Row ${line} has an invalid legacy ownership quantity.`);
+      }
+      existing.legacy.push({ ...row, cardId: row.card_id });
+      if (typeof row.variant_id === 'string' && /(^|[:/.-])holo($|[:/.-])/i.test(row.variant_id)) {
+        if (!eligibleHoloCard) errors.push(`Row ${line} includes Holo ownership for an item that is not Super Rare Games card #5.`);
+        else if (!holoValue) existing.holo = personal > 0;
+      }
+      if (row.updated_at) existing.updatedAt = row.updated_at;
+    }
+    aggregates.set(targetCardId, existing);
   });
-  if (new Set(updates.map((x) => JSON.stringify([x.cardId, x.variantId ?? null]))).size !== updates.length) errors.push('CSV contains duplicate card and variant rows.');
-  return { updates, errors };
+  if (canonicalFormat && new Set(rows.map((row) => row.card_id)).size !== rows.length) errors.push('CSV contains duplicate card rows.');
+  const updates = [...aggregates.entries()].map(([cardId, record]) => ({
+    cardId,
+    owned: record.owned,
+    ...(record.holo === undefined ? {} : { variantOwnership: { [SRG_HOLO_VARIANT_ID]: record.holo } }),
+    updatedAt: record.updatedAt || new Date().toISOString(),
+  }));
+  const ambiguousDuplicateOnlyCardIds = [...aggregates.entries()].filter(([, record]) => record.owned === false && record.personal === 0 && record.duplicates > 0).map(([cardId]) => cardId);
+  const legacyRecords = [...aggregates.values()].flatMap((record) => record.legacy);
+  return { updates, errors, ambiguousDuplicateOnlyCardIds, legacyRecords };
 }
 
 export function parseCsv(text: string): { rows: Record<string, string>[]; errors: string[] } {
@@ -364,6 +543,6 @@ export function parseCsv(text: string): { rows: Record<string, string>[]; errors
     return Object.fromEntries(headers.map((header, i) => [header, values[i] ?? '']));
   });
   if (!headers.includes('card_id')) errors.push('CSV is missing required “card_id” column.');
-  if (!headers.includes('personal') && !headers.includes('owned')) errors.push('CSV is missing required “personal” column.');
+  if (!headers.includes('personal') && !headers.includes('owned')) errors.push('CSV is missing required “owned” column.');
   return { rows, errors };
 }

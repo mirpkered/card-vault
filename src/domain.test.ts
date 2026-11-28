@@ -1,249 +1,344 @@
 import { describe, expect, it } from 'vitest';
-import { cardStatus, completion, emptyVault, filterCards, findConflicts, fullArtBonusCardId, getTrackedCards, migrateVault, parseCsv, reviewReleaseMarkers, sortCardsByNumber, SRG_SET_ID, validateCatalog, validateInventoryRows, type CardDefinition, type CardVariant, type Ownership } from './domain';
+import {
+  cardStatus, completion, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
+  isSrgHoloEligible, migrateVault, parseCsv, reviewReleaseMarkers, sortCardsByNumber,
+  setOwnedForCards, SRG_HOLO_VARIANT_ID, SRG_SERIES_ID, SRG_SET_ID, superRareFullCompletion, validateCatalog,
+  validateInventoryRows, type CardDefinition, type CardVariant, type Ownership,
+} from './domain';
 
 const cards: CardDefinition[] = [
   { id: 'set:one:01', setId: 'set:one', number: '01', name: 'Kakashi', rarity: 'Rare' },
   { id: 'set:two:01', setId: 'set:two', number: '01', name: 'Naruto' },
   { id: 'set:one:02', setId: 'set:one', number: '02', name: 'Sasuke' },
 ];
-const inventory: Ownership[] = [
-  { cardId: 'set:one:01', personal: 1, duplicates: 2, incoming: 1, updatedAt: '2026-01-01' },
-  { cardId: 'set:two:01', personal: 0, duplicates: 0, incoming: 2, updatedAt: '2026-01-01' },
+const ownership: Ownership[] = [
+  { cardId: cards[0].id, owned: true, updatedAt: '2026-01-01' },
+  { cardId: cards[1].id, owned: false, updatedAt: '2026-01-01' },
 ];
 
-describe('collection domain', () => {
-  it('keeps same card numbers unique across namespaced sets', () => {
+function legacyVault(): { schemaVersion: number; updatedAt: string; catalog: any; ownershipMigrationBackups?: unknown[] } {
+  const current = emptyVault();
+  const card5: CardDefinition = {
+    id: `${SRG_SET_ID}:sample:5`, setId: SRG_SET_ID, number: '5', name: 'Card 5',
+    slot: 'numbered', releaseName: 'Sample release',
+  };
+  current.catalog.cards.push(card5);
+  current.catalog.sets.push({ id: 'set:one', seriesId: 'series:kayou-naruto', name: 'Test Set One', tracked: true }, { id: 'set:two', seriesId: 'series:kayou-naruto', name: 'Test Set Two', tracked: true });
+  current.catalog.cards.push(...cards);
+  const legacyCatalog = {
+    ...current.catalog,
+    acquisitions: [{ id: 'acquisition:incoming-only', cardId: cards[1].id, quantity: 2, status: 'incoming' }],
+    ownership: [
+      { cardId: cards[0].id, personal: 1, duplicates: 4, incoming: 2, updatedAt: 'physical' },
+      { cardId: cards[1].id, personal: 0, duplicates: 0, incoming: 2, updatedAt: 'incoming-only' },
+      { cardId: cards[2].id, personal: 0, duplicates: 3, incoming: 0, updatedAt: 'duplicate-only' },
+      { cardId: card5.id, variantId: `${card5.id}:normal`, personal: 1, duplicates: 5, incoming: 0, updatedAt: 'regular' },
+    ],
+  };
+  return { schemaVersion: 7, updatedAt: '2026-11-27T12:00:00.000Z', catalog: legacyCatalog };
+}
+
+describe('universal collection ownership', () => {
+  it('keeps same printed numbers unique across namespaced sets', () => {
     expect(cards[0].number).toBe(cards[1].number);
     expect(cards[0].id).not.toBe(cards[1].id);
   });
-  it('sorts card codes by their numeric portions without changing the source array', () => {
-    const unsorted: CardDefinition[] = ['30-117R', '30-118H', '20-077L', '21-004L', '25-105L', '30-2C', '30-10C'].map((number) => ({ id: `set:memories:${number}`, setId: 'set:memories', number, name: number }));
-    expect(sortCardsByNumber(unsorted).map((card) => card.number)).toEqual(['20-077L', '21-004L', '25-105L', '30-2C', '30-10C', '30-117R', '30-118H']);
-    expect(unsorted.map((card) => card.number)).toEqual(['30-117R', '30-118H', '20-077L', '21-004L', '25-105L', '30-2C', '30-10C']);
+
+  it('uses a single boolean for owned and missing', () => {
+    expect(cardStatus(cards[0].id, ownership)).toBe('owned');
+    expect(cardStatus(cards[1].id, ownership)).toBe('missing');
+    expect(cardStatus(cards[2].id, ownership)).toBe('missing');
+    expect(completion(cards, ownership)).toEqual({ owned: 1, total: 3, percent: 33 });
   });
-  it('tracks physical ownership and ignores retired incoming quantities', () => {
-    expect(cardStatus(cards[0].id, inventory)).toBe('duplicate');
-    expect(inventory[0].personal + inventory[0].duplicates).toBe(3);
-    expect(cardStatus(cards[1].id, inventory)).toBe('missing');
-    expect(cardStatus(cards[2].id, inventory)).toBe('missing');
+
+  it('counts unique required card definitions, never extra artwork entries', () => {
+    const bonus = { ...cards[0], id: `${cards[0].id}:full-art`, countsTowardSetCompletion: false };
+    expect(completion([...cards, bonus], ownership)).toEqual({ owned: 1, total: 3, percent: 33 });
   });
-  it('counts a card held only in the duplicate pile as physically owned', () => {
-    const duplicateOnly = [{ cardId: cards[2].id, personal: 0, duplicates: 1, incoming: 0, updatedAt: '2026-01-01' }];
-    expect(cardStatus(cards[2].id, duplicateOnly)).toBe('duplicate');
-    expect(completion(cards, duplicateOnly).owned).toBe(1);
+
+  it('supports bulk Owned/Missing updates without changing a separate variant value', () => {
+    const holoCard = { ...cards[0], setId: SRG_SET_ID, number: '5', slot: 'numbered' as const };
+    const current: Ownership[] = [{ cardId: holoCard.id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'before' }];
+    const marked = setOwnedForCards(current, [holoCard, cards[1]], true, 'marked');
+    expect(marked.find((item) => item.cardId === holoCard.id)).toEqual({ cardId: holoCard.id, owned: true, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'marked' });
+    expect(marked.find((item) => item.cardId === cards[1].id)).toMatchObject({ owned: true, updatedAt: 'marked' });
+    const cleared = setOwnedForCards(marked, [holoCard], false, 'cleared');
+    expect(cleared.find((item) => item.cardId === holoCard.id)).toMatchObject({ owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true } });
+    expect(cleared.find((item) => item.cardId === cards[1].id)?.owned).toBe(true);
   });
-  it('calculates completion from unique owned card definitions', () => {
-    expect(completion(cards, inventory)).toEqual({ owned: 1, total: 3, percent: 33 });
-  });
-  it('tracks each printing independently while counting its definition once', () => {
-    const normal: CardVariant = { id: `${cards[0].id}:normal`, cardId: cards[0].id, name: 'Normal', treatment: 'normal', imageUrls: [] };
-    const foil: CardVariant = { id: `${cards[0].id}:foil`, cardId: cards[0].id, name: 'Foil', treatment: 'foil', imageUrls: [] };
-    const versions: Ownership[] = [
-      { cardId: cards[0].id, variantId: normal.id, personal: 1, duplicates: 0, incoming: 0, updatedAt: '' },
-      { cardId: cards[0].id, variantId: foil.id, personal: 1, duplicates: 1, incoming: 2, updatedAt: '' },
-    ];
-    const catalog = emptyVault().catalog;
-    catalog.sets.push({ id: 'set:one', seriesId: 'series:kayou-naruto', name: 'one', tracked: true }, { id: 'set:two', seriesId: 'series:kayou-naruto', name: 'two', tracked: true });
-    catalog.cards = cards;
-    catalog.variants = [normal, foil];
-    catalog.ownership = versions;
-    expect(validateCatalog(catalog)).toEqual([]);
-    expect(validateCatalog({ ...catalog, ownership: [...versions, { ...versions[0] }] })).toContain('A card version may have only one ownership record.');
-    expect(cardStatus(cards[0].id, versions)).toBe('duplicate');
-    expect(completion(cards, versions)).toEqual({ owned: 1, total: 3, percent: 33 });
-    const oneOfEach = versions.map((item) => ({ ...item, personal: 1, duplicates: 0 }));
-    expect(cardStatus(cards[0].id, oneOfEach)).toBe('owned');
-    expect(completion(cards, oneOfEach)).toEqual({ owned: 1, total: 3, percent: 33 });
-  });
-  it('excludes turned-off sets from progress while retaining their card records', () => {
-    const catalog = emptyVault().catalog;
-    const activeCard = { id: `${catalog.sets[0].id}:01`, setId: catalog.sets[0].id, number: '01', name: 'Active' };
-    const hiddenCard = { id: `${catalog.sets[1].id}:01`, setId: catalog.sets[1].id, number: '01', name: 'Hidden' };
-    catalog.cards.push(activeCard, hiddenCard);
-    catalog.sets[1].tracked = false;
-    const active = getTrackedCards(catalog);
-    expect(active).toEqual([activeCard]);
-    expect(catalog.cards).toHaveLength(2);
-    expect(completion(active, [{ cardId: activeCard.id, personal: 1, duplicates: 0, incoming: 0, updatedAt: '' }])).toEqual({ owned: 1, total: 1, percent: 100 });
-  });
-  it('combines status and text filters', () => {
-    expect(filterCards(cards, inventory, 'duplicate', 'kak')).toEqual([cards[0]]);
-    expect(filterCards(cards, inventory, 'missing', 'nar')).toEqual([cards[1]]);
-    expect(filterCards(cards, inventory, 'owned', 'sas')).toEqual([]);
-  });
-  it('composes character and sport facets with text and ownership filters', () => {
+
+  it('composes Owned or Missing with text, character, and sport filters', () => {
     const sports = [
       { ...cards[0], character: 'Mario', sport: 'Soccer' },
       { ...cards[1], character: 'Luigi', sport: 'Baseball' },
       { ...cards[2], character: 'Mario', sport: 'Tennis' },
     ];
-    expect(filterCards(sports, inventory, 'duplicate', 'soc', { character: 'Mario', sport: 'Soccer' })).toEqual([sports[0]]);
-    expect(filterCards(sports, inventory, 'missing', '', { character: 'Luigi', sport: 'Baseball' })).toEqual([sports[1]]);
-    expect(filterCards(sports, inventory, 'missing', '', { character: 'Mario', sport: 'Soccer' })).toEqual([]);
+    expect(filterCards(sports, ownership, 'owned', 'soc', { character: 'Mario', sport: 'Soccer' })).toEqual([sports[0]]);
+    expect(filterCards(sports, ownership, 'missing', '', { character: 'Luigi', sport: 'Baseball' })).toEqual([sports[1]]);
+    expect(filterCards(sports, ownership, 'missing', '', { character: 'Mario', sport: 'Soccer' })).toEqual([]);
+    expect(filterCards(sports, ownership, 'all', 'mario')).toEqual([sports[0], sports[2]]);
   });
-  it('validates references and ownership quantities', () => {
-    const catalog = emptyVault().catalog;
-    expect(validateCatalog(catalog)).toEqual([]);
-    const broken = { ...catalog, cards: [{ id: 'x', setId: 'missing', number: '1', name: 'x' }], ownership: [{ cardId: 'x', personal: -1, duplicates: 0, incoming: 0, updatedAt: '' }] };
-    expect(validateCatalog(broken)).toContain('Card x references missing set missing.');
-    expect(validateCatalog(broken)).toContain('Ownership for x must use non-negative whole quantities.');
-  });
-  it('parses quoted CSV and validates known card IDs and quantities', () => {
-    const parsed = parseCsv('card_id,personal,duplicates,incoming\n"set:one:01",1,2,1');
-    expect(parsed.errors).toEqual([]);
-    expect(parsed.rows[0]).toMatchObject({ card_id: 'set:one:01', personal: '1', duplicates: '2' });
-    expect(validateInventoryRows(parsed.rows, cards).errors).toEqual([]);
-    expect(validateInventoryRows([{ card_id: 'unknown', personal: '-1', duplicates: '0', incoming: '0' }], cards).errors).toHaveLength(2);
-  });
-  it('accepts the current CSV format without the retired incoming column', () => {
-    const parsed = parseCsv('card_id,personal,duplicates\n"set:one:01",1,2');
-    expect(parsed.errors).toEqual([]);
-    expect(validateInventoryRows(parsed.rows, cards).updates[0]).toMatchObject({ personal: 1, duplicates: 2, incoming: 0 });
-  });
-  it('validates variant-specific CSV rows and defaults legacy rows to Normal', () => {
-    const variants: CardVariant[] = [
-      { id: `${cards[0].id}:normal`, cardId: cards[0].id, name: 'Normal', treatment: 'normal', imageUrls: [] },
-      { id: `${cards[0].id}:foil`, cardId: cards[0].id, name: 'Foil', treatment: 'foil', imageUrls: [] },
-    ];
-    const legacy = validateInventoryRows([{ card_id: cards[0].id, personal: '1', incoming: '0' }], cards, variants);
-    expect(legacy.errors).toEqual([]);
-    expect(legacy.updates[0].variantId).toBe(variants[0].id);
-    const separate = validateInventoryRows([
-      { card_id: cards[0].id, variant_id: variants[0].id, personal: '1', incoming: '0' },
-      { card_id: cards[0].id, variant_id: variants[1].id, personal: '2', incoming: '0' },
-    ], cards, variants);
-    expect(separate.errors).toEqual([]);
-    expect(separate.updates).toHaveLength(2);
-    expect(validateInventoryRows([{ card_id: cards[0].id, variant_id: 'foreign', personal: '1', incoming: '0' }], cards, variants).errors).toContain('Row 2 references an unknown card variant foreign.');
-  });
-  it('preserves an unknown duplicate quantity instead of treating it as zero', () => {
-    const parsed = parseCsv('card_id,personal,duplicates,duplicates_known,incoming\n"set:one:01",1,0,false,0');
-    const checked = validateInventoryRows(parsed.rows, cards);
-    expect(checked.errors).toEqual([]);
-    expect(checked.updates[0].duplicatesKnown).toBe(false);
-    expect(validateInventoryRows([{ card_id: 'set:one:01', personal: '1', duplicates: '0', duplicates_known: 'maybe', incoming: '0' }], cards).errors).toContain('Row 2 has invalid duplicates_known; use true or false.');
-  });
-  it('round trips backups and migrates the version zero envelope', () => {
-    const current = emptyVault();
-    expect(migrateVault(JSON.parse(JSON.stringify(current)))).toEqual(current);
-    current.catalog.cards.push({ id: 'set:kayou-naruto-nrea02:R001', setId: 'set:kayou-naruto-nrea02', number: 'R001', name: '' });
-    current.catalog.ownership.push({ cardId: 'set:kayou-naruto-nrea02:R001', personal: 1, duplicates: 0, duplicatesKnown: false, incoming: 0, updatedAt: '2026-01-01' });
-    expect(migrateVault(JSON.parse(JSON.stringify(current))).catalog.ownership[0].duplicatesKnown).toBe(false);
-    const legacyCard = { ...cards[0], setId: 'set:legacy' };
-    const legacyCatalog = { ...current.catalog, sets: [...current.catalog.sets, { id: 'set:legacy', seriesId: 'series:kayou-naruto', name: 'legacy' }], cards: [legacyCard], ownership: [{ cardId: legacyCard.id, owned: 2, incoming: 0, updatedAt: '2026-01-01' }] };
-    const old = { ...current, schemaVersion: 1, catalog: legacyCatalog };
-    expect(migrateVault(old).schemaVersion).toBe(7);
-    expect(migrateVault(old).catalog.ownership[0]).toMatchObject({ personal: 2, duplicates: 0, incoming: 0 });
-    expect(() => migrateVault({ schemaVersion: 99 })).toThrow('Unsupported');
-  });
-  it('migrates schema 2 collections into categories and seeds an empty SNL DVD collection', () => {
-    const old = emptyVault();
-    old.schemaVersion = 2;
-    old.catalog.series = old.catalog.series.filter((series) => series.id !== 'series:media:snl-dvds').map(({ category: _category, ...series }) => series);
-    old.catalog.sets = old.catalog.sets.filter((set) => set.id !== 'set:media:snl-dvds:collection');
-    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(7);
-    expect(migrated.catalog.series.filter((series) => series.category === 'cards')).toHaveLength(2);
-    expect(migrated.catalog.series.find((series) => series.id === 'series:media:snl-dvds')).toMatchObject({ name: 'SNL DVDs', category: 'media' });
-    expect(migrated.catalog.sets.find((set) => set.id === 'set:media:snl-dvds:collection')).toMatchObject({ seriesId: 'series:media:snl-dvds', name: 'DVD collection' });
-    expect(migrated.catalog.cards).toHaveLength(old.catalog.cards.length);
-    expect(validateCatalog(migrated.catalog)).toEqual([]);
-  });
-  it('migrates schema 6 to 7 without changing catalog, ownership, or collection settings', () => {
-    const previous = emptyVault();
-    previous.schemaVersion = 6;
-    previous.catalog.series[0].releaseYear = 2017;
-    const cardId = `${previous.catalog.sets[0].id}:custom`;
-    previous.catalog.cards.push({ id: cardId, setId: previous.catalog.sets[0].id, number: 'custom', name: 'Preserved' });
-    previous.catalog.ownership.push({ cardId, personal: 2, duplicates: 1, incoming: 0, updatedAt: 'manual' });
-    const migrated = migrateVault(JSON.parse(JSON.stringify(previous)));
-    expect(migrated.schemaVersion).toBe(7);
-    expect(migrated.catalog.series[0].releaseYear).toBe(2017);
-    expect(migrated.catalog.ownership).toEqual(previous.catalog.ownership);
-    expect(migrated.catalog.sets).toEqual(previous.catalog.sets);
-  });
-  it('migrates schema 3 sets to tracked by default and preserves explicit hidden states', () => {
-    const old = emptyVault();
-    old.schemaVersion = 3;
-    Object.assign(old.catalog, { sets: old.catalog.sets.map(({ tracked: _tracked, ...set }, index) => index === 0 ? set : { ...set, tracked: false }) });
-    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(7);
-    expect(migrated.catalog.sets[0].tracked).toBe(true);
-    expect(migrated.catalog.sets[1].tracked).toBe(false);
-  });
-  it('migrates per-game Super Rare sets into one set without losing quantities or references', () => {
-    const old = emptyVault();
-    old.schemaVersion = 4;
-    old.catalog.sets = old.catalog.sets.filter((set) => set.id !== SRG_SET_ID);
-    const releases = [
-      { id: 'set:srg-switch:game-one', name: 'Game One', indicator: 'complete' as const, row: 3, tracked: true },
-      { id: 'set:srg-switch:game-two', name: 'Game Two', indicator: 'incomplete' as const, row: 12, tracked: false },
-    ];
-    old.catalog.sets.push(...releases.map((release) => ({ id: release.id, seriesId: 'series:srg-switch', name: release.name, tracked: release.tracked, expectedCardCount: 6, sourceCompletionIndicator: release.indicator, sourceRow: release.row })));
-    for (const release of releases) for (const slot of ['Title', '1', '2', '3', '4', '5']) {
-      const id = `${release.id}:${slot.toLowerCase()}`;
-      old.catalog.cards.push({ id, setId: release.id, number: slot, name: slot === 'Title' ? 'Title card' : `Card ${slot}`, category: slot === 'Title' ? 'Title' : 'Numbered' });
-    }
-    const ownedId = 'set:srg-switch:game-one:title';
-    old.catalog.variants.push({ id: `${ownedId}:photo`, cardId: ownedId, name: 'Photo', imageUrls: [{ url: 'https://example.test/card.png', source: 'user-provided' }] });
-    old.catalog.ownership.push({ cardId: ownedId, variantId: `${ownedId}:photo`, personal: 1, duplicates: 2, incoming: 3, updatedAt: '2026-01-01' });
-    old.catalog.acquisitions.push({ id: 'acquisition:srg:one', cardId: ownedId, quantity: 3, status: 'incoming', acquiredAt: '2026-01-01' });
 
-    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(7);
-    expect(migrated.catalog.sets.filter((set) => set.seriesId === 'series:srg-switch' && !set.archived)).toEqual([
-      expect.objectContaining({ id: SRG_SET_ID, name: 'Nintendo Switch releases', tracked: true }),
-    ]);
-    expect(migrated.catalog.sets.filter((set) => set.seriesId === 'series:srg-switch' && set.archived)).toHaveLength(2);
-    expect(migrated.catalog.cards.every((card) => card.setId === SRG_SET_ID)).toBe(true);
-    expect(migrated.catalog.cards.find((card) => card.id === ownedId)).toMatchObject({ releaseName: 'Game One', releaseSourceCompletionIndicator: 'complete', releaseSourceRow: 3 });
-    expect(migrated.catalog.ownership).toEqual(old.catalog.ownership);
-    expect(migrated.catalog.variants).toEqual(old.catalog.variants);
-    expect(migrated.catalog.acquisitions).toEqual(old.catalog.acquisitions);
-    expect(getTrackedCards(migrated.catalog)).toHaveLength(12);
-    expect(reviewReleaseMarkers(migrated.catalog.cards, migrated.catalog.ownership)).toMatchObject([
-      { name: 'Game One', indicator: 'complete', missingSlots: ['1', '2', '3', '4', '5'], mismatch: true },
-      { name: 'Game Two', indicator: 'incomplete', missingSlots: ['Title', '1', '2', '3', '4', '5'], mismatch: false },
-    ]);
-    expect(migrateVault(JSON.parse(JSON.stringify(migrated)))).toEqual(migrated);
-    expect(validateCatalog(migrated.catalog)).toEqual([]);
+  it('keeps set visibility independent of saved ownership', () => {
+    const catalog = emptyVault().catalog;
+    const activeCard = { id: `${catalog.sets[0].id}:01`, setId: catalog.sets[0].id, number: '01', name: 'Active' };
+    const hiddenCard = { id: `${catalog.sets[1].id}:01`, setId: catalog.sets[1].id, number: '01', name: 'Hidden' };
+    catalog.cards.push(activeCard, hiddenCard);
+    catalog.sets[1].tracked = false;
+    expect(getTrackedCards(catalog)).toEqual([activeCard]);
+    expect(catalog.cards).toHaveLength(2);
+    expect(completion([activeCard], [{ cardId: activeCard.id, owned: true, updatedAt: '' }])).toEqual({ owned: 1, total: 1, percent: 100 });
   });
-  it('moves Final Fantasy Full Art quantities to optional card entries and keeps completion on Normal or Foil', () => {
-    const old = emptyVault();
+
+  it('sorts card codes numerically without mutating the catalog', () => {
+    const unsorted = ['30-117R', '30-118H', '20-077L', '21-004L', '25-105L', '30-2C', '30-10C'].map((number) => ({ id: `set:memories:${number}`, setId: 'set:memories', number, name: number }));
+    expect(sortCardsByNumber(unsorted).map((card) => card.number)).toEqual(['20-077L', '21-004L', '25-105L', '30-2C', '30-10C', '30-117R', '30-118H']);
+    expect(unsorted.map((card) => card.number)).toEqual(['30-117R', '30-118H', '20-077L', '21-004L', '25-105L', '30-2C', '30-10C']);
+  });
+});
+
+describe('Super Rare Games Holo ownership', () => {
+  const vault = emptyVault();
+  const releaseCards: CardDefinition[] = ['Title', '1', '2', '3', '4', '5'].map((number) => ({
+    id: `${SRG_SET_ID}:game:${number.toLowerCase()}`, setId: SRG_SET_ID, number,
+    name: number === 'Title' ? 'Title card' : `Card ${number}`,
+    ...(number === 'Title' ? { slot: 'title' as const } : { slot: 'numbered' as const }), releaseName: 'Game',
+  }));
+  const card5 = releaseCards.find((card) => card.number === '5')!;
+
+  it('identifies only numbered card 5 in the stable Super Rare shared set', () => {
+    expect(isSrgHoloEligible(card5, vault.catalog.sets)).toBe(true);
+    expect(releaseCards.filter((card) => isSrgHoloEligible(card, vault.catalog.sets))).toEqual([card5]);
+    expect(isSrgHoloEligible({ ...card5, setId: 'set:other', id: 'set:other:5' }, vault.catalog.sets)).toBe(false);
+    expect(isSrgHoloEligible({ ...card5, slot: 'title' }, vault.catalog.sets)).toBe(false);
+    expect(SRG_SERIES_ID).toBe('series:srg-switch');
+  });
+
+  it.each([
+    [false, false], [true, false], [false, true], [true, true],
+  ])('keeps Owned=%s and Holo=%s independently stored', (owned, holo) => {
+    const state: Ownership[] = [{ cardId: card5.id, owned, variantOwnership: { [SRG_HOLO_VARIANT_ID]: holo }, updatedAt: 'test' }];
+    expect(cardStatus(card5.id, state)).toBe(owned ? 'owned' : 'missing');
+    expect(isHoloOwned(card5.id, state)).toBe(holo);
+  });
+
+  it('calculates regular, holo-inclusive, and Holo-only progress independently', () => {
+    const regular: Ownership[] = releaseCards.map((card) => ({ cardId: card.id, owned: true, updatedAt: '' }));
+    const complete = superRareFullCompletion(releaseCards, regular, vault.catalog.sets);
+    expect(complete).toMatchObject({ owned: 6, total: 7, percent: 86, holoOwned: 0, holoTotal: 1 });
+    regular.find((item) => item.cardId === card5.id)!.variantOwnership = { [SRG_HOLO_VARIANT_ID]: true };
+    expect(superRareFullCompletion(releaseCards, regular, vault.catalog.sets)).toMatchObject({ owned: 7, total: 7, percent: 100, holoOwned: 1, holoTotal: 1 });
+    regular.find((item) => item.cardId === card5.id)!.owned = false;
+    expect(superRareFullCompletion(releaseCards, regular, vault.catalog.sets)).toMatchObject({ owned: 6, total: 7, holoOwned: 1, holoTotal: 1 });
+  });
+
+  it('validates SRG release source markers from Boolean ownership', () => {
+    const review = reviewReleaseMarkers(releaseCards.map((card) => ({ ...card, releaseSourceCompletionIndicator: 'complete' as const })), releaseCards.slice(0, 5).map((card) => ({ cardId: card.id, owned: true, updatedAt: '' })));
+    expect(review).toEqual([{ name: 'Game', indicator: 'complete', missingSlots: ['5'], mismatch: true }]);
+  });
+
+  it('filters Holo status on eligible card 5 while combining it with standard ownership', () => {
+    const state: Ownership[] = [{ cardId: card5.id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'test' }];
+    expect(filterCards(releaseCards, state, 'missing', '', { holo: 'owned' }, vault.catalog.sets)).toEqual([card5]);
+    expect(filterCards(releaseCards, state, 'owned', '', { holo: 'owned' }, vault.catalog.sets)).toEqual([]);
+    expect(filterCards(releaseCards, state, 'all', '', { holo: 'missing' }, vault.catalog.sets)).toEqual([]);
+  });
+});
+
+describe('schema v8 migration and backup', () => {
+  it('converts legacy quantities without losing the source rows or acquisitions', () => {
+    const old = legacyVault();
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.catalog.ownership.find((item) => item.cardId === cards[0].id)).toMatchObject({ owned: true });
+    expect(migrated.catalog.ownership.find((item) => item.cardId === cards[1].id)).toMatchObject({ owned: false });
+    expect(migrated.catalog.ownership.find((item) => item.cardId === cards[2].id)).toMatchObject({ owned: false });
+    expect(migrated.catalog.ownership.find((item) => item.cardId === `${SRG_SET_ID}:sample:5`)).toMatchObject({ owned: true });
+    expect('acquisitions' in migrated.catalog).toBe(false);
+    expect(migrated.ownershipMigrationBackups[0]).toMatchObject({
+      sourceSchemaVersion: 7,
+      ambiguousDuplicateOnlyCardIds: [cards[2].id],
+      ownershipRecords: old.catalog.ownership,
+      acquisitionRecords: old.catalog.acquisitions,
+    });
+    expect(migrated.catalog.ownership.every((item) => typeof item.owned === 'boolean')).toBe(true);
+    expect(migrated.catalog.ownership.some((item) => 'personal' in item || 'duplicates' in item || 'incoming' in item)).toBe(false);
+  });
+
+  it('flags duplicate-only ownership even when older exports split a card across rows', () => {
+    const old = legacyVault();
+    old.catalog.ownership.push(
+      { cardId: cards[2].id, personal: 0, duplicates: 0, incoming: 0, updatedAt: 'empty-row' },
+    );
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(migrated.catalog.ownership.find((item) => item.cardId === cards[2].id)?.owned).toBe(false);
+    expect(migrated.ownershipMigrationBackups[0].ambiguousDuplicateOnlyCardIds).toContain(cards[2].id);
+  });
+
+  it('preserves explicit Holo values and reports contradictory legacy records without guessing from duplicates', () => {
+    const old = legacyVault();
+    const card5Id = `${SRG_SET_ID}:sample:5`;
+    old.catalog.ownership.push(
+      { cardId: card5Id, variantId: `${card5Id}:holo`, personal: 0, duplicates: 0, incoming: 0, updatedAt: 'holo-explicit-false' },
+      { cardId: card5Id, holo: true, personal: 0, duplicates: 0, incoming: 0, updatedAt: 'holo-explicit-true' },
+    );
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(isHoloOwned(card5Id, migrated.catalog.ownership)).toBe(true);
+    expect(migrated.ownershipMigrationBackups[0].conflictingHoloCardIds).toEqual([card5Id]);
+    const regular = migrated.catalog.ownership.find((item) => item.cardId === card5Id)!;
+    expect(regular.owned).toBe(true);
+    expect(regular.variantOwnership?.[SRG_HOLO_VARIANT_ID]).toBe(true);
+  });
+
+  it('is repeatable and does not reset a later ownership edit', () => {
+    const migrated = migrateVault(legacyVault());
+    const edited = { ...migrated, catalog: { ...migrated.catalog, ownership: migrated.catalog.ownership.map((item) => item.cardId === cards[0].id ? { ...item, owned: false } : item) } };
+    const reloaded = migrateVault(JSON.parse(JSON.stringify(edited)));
+    expect(reloaded.catalog.ownership.find((item) => item.cardId === cards[0].id)?.owned).toBe(false);
+    expect(reloaded.ownershipMigrationBackups).toHaveLength(1);
+  });
+
+  it('round trips a current backup and rejects obsolete fields in a v8 catalog', () => {
+    const current = emptyVault();
+    const serialized = JSON.parse(JSON.stringify(current));
+    expect(migrateVault(serialized)).toEqual(current);
+    const malformed = { ...serialized, catalog: { ...serialized.catalog, acquisitions: [] } };
+    expect(() => migrateVault(malformed)).toThrow('invalid');
+    expect(validateCatalog({ ...current.catalog, acquisitions: [] } as never)).toContain('Catalog must not contain retired acquisition records.');
+  });
+
+  it('upgrades older category/visibility defaults and keeps the empty SNL collection', () => {
+    const old = emptyVault() as unknown as { schemaVersion: number; updatedAt: string; catalog: Record<string, any> };
+    old.schemaVersion = 2;
+    old.catalog.series = old.catalog.series.filter((series: { id: string }) => series.id !== 'series:media:snl-dvds').map(({ category: _category, ...series }: { category?: string; id: string }) => series);
+    old.catalog.sets = old.catalog.sets.filter((set: { id: string }) => set.id !== 'set:media:snl-dvds:collection').map(({ tracked: _tracked, ...set }: { tracked?: boolean; id: string }) => set);
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.catalog.series.find((series) => series.id === 'series:media:snl-dvds')).toMatchObject({ category: 'media' });
+    expect(migrated.catalog.sets.find((set) => set.id === 'set:media:snl-dvds:collection')).toMatchObject({ tracked: true });
+  });
+
+  it('moves legacy Full Art ownership to the optional Full Art entry and excludes it from progress', () => {
+    const old = emptyVault() as unknown as { schemaVersion: number; updatedAt: string; catalog: Record<string, any> };
     old.schemaVersion = 5;
+    const setId = 'set:final-fantasy-tcg:memories-of-life';
     old.catalog.publishers.push({ id: 'publisher:square-enix', name: 'Square Enix' });
     old.catalog.franchises.push({ id: 'franchise:final-fantasy', publisherId: 'publisher:square-enix', name: 'Final Fantasy' });
     old.catalog.series.push({ id: 'series:final-fantasy-tcg', franchiseId: 'franchise:final-fantasy', name: 'Final Fantasy TCG', category: 'cards' });
-    const setId = 'set:final-fantasy-tcg:memories-of-life';
-    old.catalog.sets.push({ id: setId, seriesId: 'series:final-fantasy-tcg', name: 'Memories of Life', tracked: true, expectedCardCount: 1 });
+    old.catalog.sets.push({ id: setId, seriesId: 'series:final-fantasy-tcg', name: 'Memories of Life', tracked: true });
     const cardId = `${setId}:7-001C`;
-    const normalId = `${cardId}:fftcg:normal`;
     const fullArtId = `${cardId}:fftcg:full-art`;
-    old.catalog.cards.push({ id: cardId, setId, number: '7-001C', name: 'Example Hero', rarity: 'C' });
-    old.catalog.variants.push(
-      { id: normalId, cardId, name: 'Normal', treatment: 'normal', imageUrls: [] },
-      { id: fullArtId, cardId, name: 'Full Art', treatment: 'full-art', imageUrls: [{ url: 'https://example.test/full-art.jpg', source: 'user-provided' }] },
-    );
-    old.catalog.ownership.push(
-      { cardId, variantId: normalId, personal: 1, duplicates: 0, incoming: 0, updatedAt: 'normal' },
-      { cardId, variantId: fullArtId, personal: 1, duplicates: 2, incoming: 3, updatedAt: 'full-art' },
-    );
-
+    old.catalog.cards.push({ id: cardId, setId, number: '7-001C', name: 'Example Hero' });
+    old.catalog.variants.push({ id: fullArtId, cardId, name: 'Full Art', treatment: 'full-art', imageUrls: [] });
+    old.catalog.ownership.push({ cardId, variantId: fullArtId, personal: 1, duplicates: 2, incoming: 3, updatedAt: 'full-art' });
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    const bonusId = fullArtBonusCardId(cardId);
-    const bonusCard = migrated.catalog.cards.find((card) => card.id === bonusId)!;
-    expect(migrated.schemaVersion).toBe(7);
-    expect(bonusCard).toMatchObject({ id: bonusId, setId, number: '7-001C', name: 'Example Hero', countsTowardSetCompletion: false, relatedCardId: cardId, bonusLabel: 'Full Art' });
-    expect(migrated.catalog.variants.find((variant) => variant.id === fullArtId)).toMatchObject({ cardId: bonusId, name: 'Full Art' });
-    expect(migrated.catalog.ownership.find((item) => item.variantId === fullArtId)).toMatchObject({ cardId: bonusId, personal: 1, duplicates: 2, incoming: 3 });
-    expect(migrated.catalog.ownership.find((item) => item.variantId === normalId)).toMatchObject({ cardId, personal: 1 });
-    expect(completion(migrated.catalog.cards.filter((card) => card.setId === setId), migrated.catalog.ownership)).toEqual({ owned: 1, total: 1, percent: 100 });
-    expect(completion([bonusCard], migrated.catalog.ownership)).toEqual({ owned: 0, total: 0, percent: 0 });
-    expect(validateCatalog(migrated.catalog)).toEqual([]);
+    const bonusId = `${cardId}:full-art`;
+    const bonus = migrated.catalog.cards.find((card) => card.id === bonusId)!;
+    expect(bonus).toMatchObject({ countsTowardSetCompletion: false, relatedCardId: cardId, bonusLabel: 'Full Art' });
+    expect(migrated.catalog.ownership.find((item) => item.cardId === bonusId)).toMatchObject({ owned: true });
+    expect(completion([bonus], migrated.catalog.ownership)).toEqual({ owned: 0, total: 0, percent: 0 });
   });
-  it('detects overlapping records changed in either copy', () => {
+});
+
+describe('ownership CSV validation and safe sync conflicts', () => {
+  const testCards = [...cards, { id: `${SRG_SET_ID}:x:5`, setId: SRG_SET_ID, number: '5', name: 'Holo slot', slot: 'numbered' as const }];
+
+  it('exports and imports canonical Owned and Holo booleans', () => {
+    const parsed = parseCsv(`card_id,set_id,card_number,name,owned,holo\n${cards[0].id},set:one,01,Kakashi,true,\n${testCards[3].id},${SRG_SET_ID},5,Holo slot,false,true`);
+    expect(parsed.errors).toEqual([]);
+    const checked = validateInventoryRows(parsed.rows, testCards);
+    expect(checked.errors).toEqual([]);
+    expect(checked.updates).toEqual([
+      expect.objectContaining({ cardId: cards[0].id, owned: true }),
+      expect.objectContaining({ cardId: testCards[3].id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true } }),
+    ]);
+  });
+
+  it('accepts legacy quantity exports, maps only Personal to Owned, and reports duplicate-only ambiguity', () => {
+    const parsed = parseCsv(`card_id,variant_id,personal,duplicates,incoming\n${cards[0].id},normal,2,4,1\n${cards[2].id},,0,3,0\n${cards[1].id},,0,0,5`);
+    expect(parsed.errors).toEqual([]);
+    const checked = validateInventoryRows(parsed.rows, cards);
+    expect(checked.errors).toEqual([]);
+    expect(checked.updates.find((item) => item.cardId === cards[0].id)?.owned).toBe(true);
+    expect(checked.updates.find((item) => item.cardId === cards[1].id)?.owned).toBe(false);
+    expect(checked.updates.find((item) => item.cardId === cards[2].id)?.owned).toBe(false);
+    expect(checked.ambiguousDuplicateOnlyCardIds).toEqual([cards[2].id]);
+    expect(checked.legacyRecords).toHaveLength(3);
+  });
+
+  it('rejects Holo values on unrelated collectibles and malformed card IDs', () => {
+    expect(validateInventoryRows([{ card_id: cards[0].id, owned: 'true', holo: 'true' }], cards).errors).toContain('Row 2 includes Holo ownership for an item that is not Super Rare Games card #5.');
+    expect(validateInventoryRows([{ card_id: 'unknown', owned: 'maybe' }], cards).errors).toContain('Row 2 references unknown card ID unknown.');
+  });
+
+  it('detects a changed same-ID ownership record for review before sync overwrites', () => {
     const local = emptyVault(); const remote = emptyVault();
-    local.catalog.sets[0].name = 'changed';
-    expect(findConflicts(local, remote)).toContain('set set:kayou-naruto-nrea02 differs between local and remote data.');
+    const cardId = 'set:kayou-naruto-nrea02:01';
+    local.catalog.ownership.push({ cardId, owned: true, updatedAt: 'device' });
+    remote.catalog.ownership.push({ cardId, owned: false, updatedAt: 'private' });
+    expect(findConflicts(local, remote)).toContain(`Ownership for ${cardId} differs between local and remote data.`);
+  });
+
+  it('validates current ownership references and forbids retired active fields', () => {
+    const catalog = emptyVault().catalog;
+    catalog.cards.push({ id: 'set:kayou-naruto-nrea02:01', setId: 'set:kayou-naruto-nrea02', number: '01', name: 'Test' });
+    catalog.ownership.push({ cardId: 'set:kayou-naruto-nrea02:01', owned: true, updatedAt: '' });
+    expect(validateCatalog(catalog)).toEqual([]);
+    expect(validateCatalog({ ...catalog, ownership: [{ cardId: 'set:kayou-naruto-nrea02:01', owned: true, personal: 1, updatedAt: '' }] } as never)).toContain('Ownership for set:kayou-naruto-nrea02:01 contains retired quantity or version fields.');
+  });
+
+  it('combines view-independent status filtering with search', () => {
+    const filters = ['gallery', 'list', 'checklist'] as const;
+    for (const _view of filters) {
+      expect(filterCards(cards, ownership, 'owned', 'kak')).toEqual([cards[0]]);
+      expect(filterCards(cards, ownership, 'missing', 'nar')).toEqual([cards[1]]);
+    }
+  });
+
+  it('does not infer Holo from regular ownership or multiple older copies', () => {
+    const migrated = migrateVault(legacyVault());
+    const card5Id = `${SRG_SET_ID}:sample:5`;
+    expect(migrated.catalog.ownership.find((item) => item.cardId === card5Id)?.owned).toBe(true);
+    expect(isHoloOwned(card5Id, migrated.catalog.ownership)).toBe(false);
+  });
+
+  it('does not allow duplicate item ownership records', () => {
+    const catalog = emptyVault().catalog;
+    catalog.cards.push({ id: 'x', setId: catalog.sets[0].id, number: 'x', name: 'x' });
+    expect(validateCatalog({ ...catalog, ownership: [{ cardId: 'x', owned: true, updatedAt: '' }, { cardId: 'x', owned: false, updatedAt: '' }] })).toContain('A collectible may have only one ownership record.');
+  });
+});
+
+describe('legacy Super Rare collection migration', () => {
+  it('consolidates release sets and recalculates workbook markers from Boolean ownership', () => {
+    const old = emptyVault() as unknown as { schemaVersion: number; updatedAt: string; catalog: Record<string, any> };
+    old.schemaVersion = 4;
+    old.catalog.sets = old.catalog.sets.filter((set: { id: string }) => set.id !== SRG_SET_ID);
+    const releaseId = 'set:srg-switch:game-one';
+    old.catalog.sets.push({ id: releaseId, seriesId: SRG_SERIES_ID, name: 'Game One', tracked: true, expectedCardCount: 6, sourceCompletionIndicator: 'complete', sourceRow: 3 });
+    const releaseCards: CardDefinition[] = ['Title', '1', '2', '3', '4', '5'].map((number) => ({
+      id: `${releaseId}:${number.toLowerCase()}`, setId: releaseId, number, name: number,
+      ...(number === 'Title' ? { slot: 'title' as const } : { slot: 'numbered' as const }),
+    }));
+    old.catalog.cards.push(...releaseCards);
+    old.catalog.ownership.push({ cardId: releaseCards[0].id, personal: 1, duplicates: 3, incoming: 0, updatedAt: 'legacy' });
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(migrated.catalog.cards.every((card) => card.setId === SRG_SET_ID)).toBe(true);
+    expect(migrated.catalog.sets.filter((set) => set.seriesId === SRG_SERIES_ID && !set.archived)).toEqual([expect.objectContaining({ id: SRG_SET_ID })]);
+    expect(reviewReleaseMarkers(migrated.catalog.cards, migrated.catalog.ownership)).toMatchObject([{ indicator: 'complete', missingSlots: ['1', '2', '3', '4', '5'], mismatch: true }]);
+  });
+});
+
+describe('variant artwork does not create separate ownership', () => {
+  it('keeps image variants on one card record', () => {
+    const normal: CardVariant = { id: `${cards[0].id}:normal`, cardId: cards[0].id, name: 'Normal', treatment: 'normal', imageUrls: [] };
+    const foil: CardVariant = { id: `${cards[0].id}:foil`, cardId: cards[0].id, name: 'Foil', treatment: 'foil', imageUrls: [] };
+    const catalog = emptyVault().catalog;
+    catalog.sets.push({ id: 'set:one', seriesId: 'series:kayou-naruto', name: 'one', tracked: true }, { id: 'set:two', seriesId: 'series:kayou-naruto', name: 'two', tracked: true });
+    catalog.cards = cards;
+    catalog.variants = [normal, foil];
+    catalog.ownership = [{ cardId: cards[0].id, owned: true, updatedAt: 'test' }];
+    expect(validateCatalog(catalog)).toEqual([]);
+    expect(completion(cards, catalog.ownership)).toEqual({ owned: 1, total: 3, percent: 33 });
   });
 });

@@ -54,7 +54,7 @@ export type MarioSportsCatalogUpdatePlan = {
   setCount: number;
   cardsToAdd: number;
   imagesToAdd: number;
-  ownershipToSeed: number;
+  ownershipToMarkOwned: number;
   metadataToUpdate: number;
   conflicts: string[];
   hasChanges: boolean;
@@ -151,13 +151,15 @@ export function planMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpor
   const existingCards = new Map(vault.catalog.cards.map((card) => [card.id, card]));
   const existingVariants = new Map(vault.catalog.variants.map((variant) => [variant.id, variant]));
   const ownershipByCardId = new Set(vault.catalog.ownership.map((item) => item.cardId));
+  const marioCardIds = new Set(vault.catalog.cards.filter((card) => card.setId === SET_ID).map((card) => card.id));
+  const initializeConfirmedOwnership = !vault.catalog.ownership.some((item) => marioCardIds.has(item.cardId));
   const expectedCardIds = new Set(update.cards.map((entry) => marioSportsCardId(entry.number)));
   const extras = vault.catalog.cards.filter((card) => card.setId === SET_ID && !expectedCardIds.has(card.id));
   if (extras.length) conflicts.push(`The Mario Sports Superstars set has ${extras.length} local card record(s) outside the verified 001–090 catalog.`);
 
   let cardsToAdd = 0;
   let imagesToAdd = 0;
-  let ownershipToSeed = 0;
+  let ownershipToMarkOwned = 0;
   let metadataToUpdate = 0;
   if (existingSeries && !seriesMetadataMatches(existingSeries)) metadataToUpdate++;
   for (const entry of update.cards) {
@@ -177,13 +179,13 @@ export function planMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpor
     if (!existingVariant) imagesToAdd++;
     else if (existingVariant.cardId !== id) conflicts.push(`Card image ${variantId} belongs to a different card.`);
     else if (!existingVariant.imageUrls.some((source) => source.url === entry.imageUrl)) imagesToAdd++;
-    if (!ownershipByCardId.has(id)) ownershipToSeed++;
+    if (initializeConfirmedOwnership && !ownershipByCardId.has(id)) ownershipToMarkOwned++;
   }
 
   const setCount = existingSet ? 0 : 1;
-  const hasChanges = setCount + cardsToAdd + imagesToAdd + ownershipToSeed + metadataToUpdate > 0
+  const hasChanges = setCount + cardsToAdd + imagesToAdd + ownershipToMarkOwned + metadataToUpdate > 0
     || existingSet?.expectedCardCount !== update.set.cardCount;
-  return { setCount, cardsToAdd, imagesToAdd, ownershipToSeed, metadataToUpdate, conflicts, hasChanges };
+  return { setCount, cardsToAdd, imagesToAdd, ownershipToMarkOwned, metadataToUpdate, conflicts, hasChanges };
 }
 
 export function applyMarioSportsCatalogUpdate(vault: VaultData, update: MarioSportsCatalogUpdate): VaultData {
@@ -208,6 +210,8 @@ export function applyMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpo
   });
 
   const existingOwnershipIds = new Set(ownership.map((item) => item.cardId));
+  const marioCardIds = new Set(vault.catalog.cards.filter((card) => card.setId === SET_ID).map((card) => card.id));
+  const initializeConfirmedOwnership = !vault.catalog.ownership.some((item) => marioCardIds.has(item.cardId));
   const updatedAt = new Date().toISOString();
   for (const entry of update.cards) {
     const id = marioSportsCardId(entry.number);
@@ -236,8 +240,8 @@ export function applyMarioSportsCatalogUpdate(vault: VaultData, update: MarioSpo
       id: variantId, cardId: id, name: currentVariant?.name ?? 'Card scan', imageUrls,
     } satisfies CardVariant);
 
-    if (!existingOwnershipIds.has(id)) {
-      ownership.push({ cardId: id, personal: 1, duplicates: 0, duplicatesKnown: false, incoming: 0, updatedAt });
+    if (initializeConfirmedOwnership && !existingOwnershipIds.has(id)) {
+      ownership.push({ cardId: id, owned: true, updatedAt });
       existingOwnershipIds.add(id);
     }
   }

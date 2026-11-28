@@ -17,7 +17,7 @@ def number_cell(reference, value):
     return f'<c r="{reference}"><v>{value}</v></c>'
 
 
-def sample_workbook(path, omit_last_slot=False):
+def sample_workbook(path, omit_last_slot=False, duplicate_only=False):
     rows = [
         '<row r="1">' + inline_cell('A1', 'Game') + '</row>',
         '<row r="2">' + inline_cell('B2', 'Card #') + inline_cell('C2', 'Personal') + inline_cell('D2', 'Dupes') + '</row>',
@@ -32,8 +32,9 @@ def sample_workbook(path, omit_last_slot=False):
             if index == 0:
                 cells.append(inline_cell(f'A{row_number}', game, style))
             cells.append(inline_cell(f'B{row_number}', slot))
-            cells.append(number_cell(f'C{row_number}', 1))
-            cells.append(number_cell(f'D{row_number}', 2 if game == 'Game One' and slot == 'Title' else 0))
+            personal = 0 if duplicate_only and game == 'Game One' and slot == '1' else 1
+            cells.append(number_cell(f'C{row_number}', personal))
+            cells.append(number_cell(f'D{row_number}', 2 if game == 'Game One' and (slot == 'Title' or duplicate_only and slot == '1') else 0))
             if game == 'Game One' and slot == 'Title':
                 cells.append(inline_cell(f'E{row_number}', 'Workbook note'))
             rows.append(f'<row r="{row_number}">{"".join(cells)}</row>')
@@ -65,7 +66,7 @@ def sample_workbook(path, omit_last_slot=False):
 
 
 class SuperRareWorkbookImportTest(unittest.TestCase):
-    def test_multiple_games_import_into_one_set_and_keep_card_identity_and_inventory(self):
+    def test_multiple_games_import_into_one_set_and_keep_card_identity_and_boolean_ownership(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / 'sample.xlsx'
             sample_workbook(source)
@@ -85,11 +86,27 @@ class SuperRareWorkbookImportTest(unittest.TestCase):
             self.assertEqual(title['releaseSourceRow'], 3)
             self.assertEqual(title['sourceNote'], 'Workbook note')
             title_inventory = next(item for item in backup['catalog']['ownership'] if item['cardId'] == title['id'])
-            self.assertEqual((title_inventory['personal'], title_inventory['duplicates'], title_inventory['incoming']), (1, 2, 0))
-            self.assertEqual(backup['schemaVersion'], 6)
+            self.assertEqual(title_inventory['owned'], True)
+            archived_title = next(item for item in backup['ownershipMigrationBackups'][0]['ownershipRecords'] if item['cardId'] == title['id'])
+            self.assertEqual((archived_title['personal'], archived_title['duplicates'], archived_title['incoming']), (1, 2, 0))
+            self.assertEqual(backup['schemaVersion'], 8)
+            self.assertNotIn('acquisitions', backup['catalog'])
             self.assertEqual(len(report['markerMismatches']), 1)
             self.assertEqual(report['markerMismatches'][0]['title'], 'Game Two')
             self.assertEqual(source.read_bytes(), original_bytes)
+
+    def test_duplicate_only_row_stays_missing_and_is_reported_for_review(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'duplicate-only.xlsx'
+            sample_workbook(source, duplicate_only=True)
+            backup, report = import_workbook(source)
+            card_id = 'set:srg-switch:game-one:1'
+            status = next(item for item in backup['catalog']['ownership'] if item['cardId'] == card_id)
+            self.assertFalse(status['owned'])
+            self.assertIn(card_id, backup['ownershipMigrationBackups'][0]['ambiguousDuplicateOnlyCardIds'])
+            self.assertEqual(report['ambiguousDuplicateOnlyCardDefinitions'], 1)
+            self.assertEqual(report['uniqueOwnedDefinitions'], 11)
+            self.assertIn('1', next(item for item in report['markerMismatches'] if item['title'] == 'Game One')['missing'])
 
     def test_invalid_slot_counts_stop_the_import(self):
         with tempfile.TemporaryDirectory() as folder:

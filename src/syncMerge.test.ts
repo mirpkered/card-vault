@@ -20,7 +20,7 @@ describe('private sync merge review', () => {
     const remote = vault();
     device.catalog.cards[0] = { ...device.catalog.cards[0], name: 'Device name' };
     remote.catalog.cards.push({ id: 'set:kayou-naruto-nrea02:02', setId: 'set:kayou-naruto-nrea02', number: '02', name: 'Remote-only card' });
-    device.catalog.ownership.push({ cardId: device.catalog.cards[0].id, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-01-01T00:00:00.000Z' });
+    device.catalog.ownership.push({ cardId: device.catalog.cards[0].id, owned: true, updatedAt: '2026-01-01T00:00:00.000Z' });
 
     const plan = prepareVaultMerge(device, remote);
     expect(plan.conflicts.map((item) => item.key)).toContain('cards:set:kayou-naruto-nrea02:01');
@@ -45,30 +45,39 @@ describe('private sync merge review', () => {
     expect(merged.updatedAt).toBe('2026-11-16T12:00:00.000Z');
   });
 
-  it('keeps ownership for different card versions separate during sync merge', () => {
+  it('keeps one shared ownership record per collectible during sync merge', () => {
     const device = vault();
     const remote = vault();
-    device.catalog.ownership.push({ cardId: device.catalog.cards[0].id, variantId: `${device.catalog.cards[0].id}:normal`, personal: 1, duplicates: 0, incoming: 0, updatedAt: 'device' });
-    remote.catalog.ownership.push({ cardId: remote.catalog.cards[0].id, variantId: `${remote.catalog.cards[0].id}:foil`, personal: 2, duplicates: 0, incoming: 0, updatedAt: 'private' });
+    device.catalog.ownership.push({ cardId: device.catalog.cards[0].id, owned: true, updatedAt: 'device' });
+    remote.catalog.ownership.push({ cardId: remote.catalog.cards[0].id, owned: false, updatedAt: 'private' });
     const plan = prepareVaultMerge(device, remote);
-    expect(plan.conflicts).toEqual([]);
-    expect(plan.merged.catalog.ownership.map((item) => item.variantId)).toEqual([
-      `${device.catalog.cards[0].id}:normal`, `${remote.catalog.cards[0].id}:foil`,
-    ]);
+    expect(plan.conflicts).toHaveLength(1);
+    expect(plan.conflicts[0].collection).toBe('ownership');
+    expect(plan.merged.catalog.ownership).toHaveLength(1);
   });
 
-  it('flags competing quantity edits to the same card version for review', () => {
+  it('flags competing Boolean ownership edits to the same collectible for review', () => {
     const device = vault();
     const remote = vault();
     const cardId = device.catalog.cards[0].id;
-    const variantId = `${cardId}:foil`;
-    device.catalog.ownership.push({ cardId, variantId, personal: 1, duplicates: 0, incoming: 0, updatedAt: 'device' });
-    remote.catalog.ownership.push({ cardId, variantId, personal: 2, duplicates: 0, incoming: 0, updatedAt: 'private' });
+    device.catalog.ownership.push({ cardId, owned: true, updatedAt: 'device' });
+    remote.catalog.ownership.push({ cardId, owned: false, updatedAt: 'private' });
     const plan = prepareVaultMerge(device, remote);
     expect(plan.conflicts).toHaveLength(1);
     expect(plan.conflicts[0].collection).toBe('ownership');
     const merged = applyVaultMerge(plan, { [plan.conflicts[0].key]: 'device' });
-    expect(merged.catalog.ownership[0].personal).toBe(1);
+    expect(merged.catalog.ownership[0].owned).toBe(true);
+  });
+
+  it('detects conflicting SRG Holo edits without coupling them to regular ownership', () => {
+    const device = vault(); const remote = vault();
+    const cardId = device.catalog.cards[0].id;
+    device.catalog.ownership.push({ cardId, owned: false, variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'device' });
+    remote.catalog.ownership.push({ cardId, owned: false, variantOwnership: { 'variant:super-rare-games:holo': false }, updatedAt: 'private' });
+    const plan = prepareVaultMerge(device, remote);
+    expect(plan.conflicts).toHaveLength(1);
+    const merged = applyVaultMerge(plan, { [plan.conflicts[0].key]: 'device' });
+    expect(merged.catalog.ownership[0]).toMatchObject({ owned: false, variantOwnership: { 'variant:super-rare-games:holo': true } });
   });
 });
 

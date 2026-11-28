@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import zipfile
@@ -141,6 +142,7 @@ def to_vault(package: dict) -> dict:
     cards: list[dict] = []
     ownership: list[dict] = []
     acquisitions: list[dict] = []
+    legacy_ownership: list[dict] = []
     for row in package["cards"]:
         card_id = row["card_id"]
         set_id = row["set_id"]
@@ -154,15 +156,11 @@ def to_vault(package: dict) -> dict:
         })
         physical = row["owned_quantity"]
         incoming = row["incoming_quantity"]
-        if physical or incoming:
-            ownership.append({
-                "cardId": card_id,
-                "personal": physical,
-                "duplicates": 0,
-                "duplicatesKnown": not bool(physical),
-                "incoming": incoming,
-                "updatedAt": updated_at,
-            })
+        ownership.append({"cardId": card_id, "owned": physical > 0, "updatedAt": updated_at})
+        legacy_ownership.append({
+            "cardId": card_id, "personal": physical, "duplicates": 0,
+            "duplicatesKnown": not bool(physical), "incoming": incoming, "updatedAt": updated_at,
+        })
         if incoming:
             acquisitions.append({
                 "id": f"acquisition:{card_id}:incoming-import",
@@ -172,23 +170,34 @@ def to_vault(package: dict) -> dict:
                 "note": "Source package marks this quantity as purchased and not yet received; purchase details were not supplied.",
             })
 
+    legacy_fingerprint = hashlib.sha256(json.dumps([legacy_ownership, acquisitions], sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
     return {
-        "schemaVersion": 2,
+        "schemaVersion": 8,
         "updatedAt": updated_at,
         "catalog": {
             "publishers": [{"id": "publisher:kayou", "name": "Kayou"}],
             "franchises": [{"id": "franchise:naruto", "publisherId": "publisher:kayou", "name": "Naruto"}],
-            "series": [{"id": "series:kayou-naruto", "franchiseId": "franchise:naruto", "name": "Kayou Naruto"}],
+            "series": [{"id": "series:kayou-naruto", "franchiseId": "franchise:naruto", "name": "Kayou Naruto", "category": "cards"}],
             # Keep these identical to the app's starter records so a restore merges cleanly.
             "sets": [
-                {"id": SET_IDS[set_id], "seriesId": "series:kayou-naruto", "name": set_id}
+                {"id": SET_IDS[set_id], "seriesId": "series:kayou-naruto", "name": set_id, "tracked": True}
                 for set_id in EXPECTED_RARITIES
             ],
             "cards": cards,
             "variants": [],
             "ownership": ownership,
-            "acquisitions": acquisitions,
         },
+        "ownershipMigrationBackups": [{
+            "id": f"ownership-migration:naruto:{legacy_fingerprint}",
+            "sourceSchemaVersion": 1,
+            "migratedAt": updated_at,
+            "ownershipRecords": legacy_ownership,
+            "acquisitionRecords": acquisitions,
+            "ambiguousDuplicateOnlyCardIds": [],
+            "conflictingHoloCardIds": [],
+        },
+        ],
     }
 
 
