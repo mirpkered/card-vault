@@ -253,7 +253,7 @@ function repositoryConfig(env: Env) {
   const owner = env.GITHUB_REPO_OWNER ?? '';
   const repository = env.GITHUB_REPO_NAME ?? '';
   const branch = env.GITHUB_REPO_BRANCH ?? 'main';
-  if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repository) || !/^[A-Za-z0-9_.\/-]+$/.test(branch)) throw new ServiceError('The private repository configuration is invalid.', 503, 'invalid_configuration');
+  if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repository) || !/^[A-Za-z0-9_./-]+$/.test(branch)) throw new ServiceError('The private repository configuration is invalid.', 503, 'invalid_configuration');
   return { owner, repository, branch };
 }
 

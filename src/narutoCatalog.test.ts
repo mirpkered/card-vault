@@ -59,7 +59,7 @@ describe('Kayou Naruto catalog import', () => {
       });
     }
     const ownedCardId = 'kayou-naruto:NREA02:R001';
-    const ownership = { cardId: ownedCardId, personal: 2, duplicates: 3, duplicatesKnown: false, incoming: 1, updatedAt: '2026-11-15T00:00:00Z' };
+    const ownership = { cardId: ownedCardId, owned: true, updatedAt: '2026-11-15T00:00:00Z' };
     const userImage = {
       id: ownedCardId + ':personal-photo', cardId: ownedCardId, name: 'My photo',
       imageUrls: [{ url: 'https://example.com/my-card.jpg', source: 'user-provided' as const }],

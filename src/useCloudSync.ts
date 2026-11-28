@@ -250,7 +250,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
       window.removeEventListener('focus', refreshWhenVisible);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
-  }, [ready, bootstrapped, login, remote?.revision, inspectRemote, setVault]);
+  }, [ready, bootstrapped, login, remote?.revision, remote?.exists, inspectRemote, setVault]);
 
   const beginSignIn = useCallback(async () => {
     setError('');

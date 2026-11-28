@@ -72,11 +72,6 @@ function decodeEntities(value) {
   });
 }
 
-function slugify(value) {
-  return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
 function sourceImageUrl(path) {
   const url = new URL(decodeEntities(path), 'https://www.unionarena-tcg.com');
   if (url.protocol !== 'https:' || url.hostname !== 'www.unionarena-tcg.com'

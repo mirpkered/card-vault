@@ -65,7 +65,7 @@ describe('Final Fantasy TCG catalog import', () => {
       vault.catalog.variants.push({ id: `${id}:square-enix-official`, cardId: id, name: 'Official card image', imageUrls: [{ url: entry.imageUrl, source: 'verified-remote', verifiedAt: old.cataloguedAt }] });
     }
     const ownedCardId = `${old.release.id}:${old.cards[0].number}`;
-    const ownership = { cardId: ownedCardId, personal: 2, duplicates: 3, incoming: 1, updatedAt: '2026-11-15T00:00:00.000Z' };
+    const ownership = { cardId: ownedCardId, owned: true, updatedAt: '2026-11-15T00:00:00.000Z' };
     const userImage = { id: ownedCardId + ':personal-photo', cardId: ownedCardId, name: 'Personal photo', imageUrls: [{ url: 'https://example.com/my-card.jpg', source: 'user-provided' as const }] };
     vault.catalog.ownership.push(ownership);
     vault.catalog.variants.push(userImage);
@@ -80,7 +80,7 @@ describe('Final Fantasy TCG catalog import', () => {
     expect(imported.catalog.sets.filter((set) => set.seriesId === 'series:final-fantasy-tcg' && set.tracked).map((set) => set.name)).toEqual(['Memories of Life']);
     expect(imported.catalog.cards.filter((card) => card.setId === memories.id && card.countsTowardSetCompletion !== false)).toHaveLength(134);
     expect(imported.catalog.cards.filter((card) => card.setId === memories.id && card.countsTowardSetCompletion === false)).toHaveLength(35);
-    expect(imported.catalog.ownership).toEqual([{ ...ownership, variantId: `${ownedCardId}:fftcg:normal` }]);
+    expect(imported.catalog.ownership).toEqual([ownership]);
     expect(imported.catalog.variants).toContainEqual(userImage);
     const officialVariant = imported.catalog.variants.find((variant) => variant.id === `${ownedCardId}:square-enix-official`)!;
     expect(officialVariant.imageUrls.map((image) => image.url)).toEqual([old.cards[0].imageUrl]);
@@ -88,7 +88,7 @@ describe('Final Fantasy TCG catalog import', () => {
     expect(newNormal).toMatchObject({ name: 'Normal', treatment: 'normal' });
     expect(newNormal?.imageUrls.map((image) => image.url)).toEqual(update.cards.find((card) => card.setId === memories.id && card.number === old.cards[0].number)?.variants.find((variant) => variant.treatment === 'normal')?.imageUrls);
     expect(imported.catalog.variants.find((variant) => variant.id === `${ownedCardId}:fftcg:foil`)).toMatchObject({ name: 'Foil', treatment: 'foil' });
-    expect(planFinalFantasyCatalogUpdate(vault, update).ownershipToNormalize).toBe(1);
+    expect(planFinalFantasyCatalogUpdate(vault, update).hasChanges).toBe(true);
   });
 
     it('creates Normal/Foil variants and a separate optional Full Art entry', () => {
@@ -96,39 +96,30 @@ describe('Final Fantasy TCG catalog import', () => {
     const imported = applyFinalFantasyCatalogUpdate(emptyVault(), update);
     const caius = update.cards.find((card) => card.setId.endsWith(':hidden-trials') && card.number === '23-002L')!;
     const cardId = `${caius.setId}:${caius.number}`;
-    const normalId = `${cardId}:fftcg:normal`;
-    const foilId = `${cardId}:fftcg:foil`;
     const fullArtCardId = fullArtBonusCardId(cardId);
     const fullArtVariantId = `${cardId}:fftcg:full-art`;
     imported.catalog.ownership.push(
-      { cardId, variantId: normalId, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-11-16' },
-      { cardId, variantId: foilId, personal: 2, duplicates: 1, incoming: 1, updatedAt: '2026-11-16' },
-      { cardId: fullArtCardId, variantId: fullArtVariantId, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-11-16' },
+      { cardId, owned: true, updatedAt: '2026-11-16' },
+      { cardId: fullArtCardId, owned: true, updatedAt: '2026-11-16' },
     );
-    expect(imported.catalog.ownership.filter((item) => item.cardId === cardId)).toHaveLength(2);
-    expect(imported.catalog.ownership.find((item) => item.cardId === fullArtCardId)).toMatchObject({ variantId: fullArtVariantId, personal: 1 });
+    expect(imported.catalog.ownership.filter((item) => item.cardId === cardId)).toHaveLength(1);
+    expect(imported.catalog.ownership.find((item) => item.cardId === fullArtCardId)).toMatchObject({ owned: true });
     expect(imported.catalog.cards.filter((item) => item.id === cardId)).toHaveLength(1);
     expect(imported.catalog.cards.find((item) => item.id === fullArtCardId)).toMatchObject({ countsTowardSetCompletion: false, relatedCardId: cardId, bonusLabel: 'Full Art' });
     expect(imported.catalog.variants.find((variant) => variant.id === fullArtVariantId)).toMatchObject({ cardId: fullArtCardId, treatment: 'full-art' });
-    expect(imported.catalog.ownership.reduce((sum, item) => sum + item.personal + item.duplicates, 0)).toBe(5);
+    expect(imported.catalog.ownership.filter((item) => item.owned)).toHaveLength(2);
     expect(completion(imported.catalog.cards.filter((item) => item.id === cardId || item.id === fullArtCardId), imported.catalog.ownership)).toEqual({ owned: 1, total: 1, percent: 100 });
-    expect(completion([imported.catalog.cards.find((item) => item.id === fullArtCardId)!], [{ cardId: fullArtCardId, variantId: fullArtVariantId, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-11-16' }])).toEqual({ owned: 0, total: 0, percent: 0 });
+    expect(completion([imported.catalog.cards.find((item) => item.id === fullArtCardId)!], [{ cardId: fullArtCardId, owned: true, updatedAt: '2026-11-16' }])).toEqual({ owned: 0, total: 0, percent: 0 });
   });
 
-  it('pauses if both a legacy quantity row and a Normal row exist for one card', () => {
+  it('keeps Boolean ownership unchanged when the catalog refresh adds artwork variants', () => {
     const update = parseFinalFantasyCatalogUpdate(catalogData);
     const imported = applyFinalFantasyCatalogUpdate(emptyVault(), update);
     const card = update.cards.find((entry) => entry.number === '23-002L' && entry.setId.endsWith(':hidden-trials'))!;
     const cardId = `${card.setId}:${card.number}`;
-    imported.catalog.ownership.push(
-      { cardId, personal: 1, duplicates: 0, incoming: 0, updatedAt: 'legacy' },
-      { cardId, variantId: `${cardId}:fftcg:normal`, personal: 2, duplicates: 0, incoming: 0, updatedAt: 'normal' },
-    );
-    const before = JSON.stringify(imported);
-    const plan = planFinalFantasyCatalogUpdate(imported, update);
-    expect(plan.conflicts).toContain(`Card ${cardId} has both legacy and Normal-version quantities; review them before importing.`);
-    expect(() => applyFinalFantasyCatalogUpdate(imported, update)).toThrow('paused for review');
-    expect(JSON.stringify(imported)).toBe(before);
+    imported.catalog.ownership.push({ cardId, owned: false, updatedAt: 'manual' });
+    const refreshed = applyFinalFantasyCatalogUpdate(imported, update);
+    expect(refreshed.catalog.ownership.find((item) => item.cardId === cardId)).toEqual({ cardId, owned: false, updatedAt: 'manual' });
   });
 
   it('preserves an explicit hidden-set choice and pauses when a parent identity conflicts', () => {
