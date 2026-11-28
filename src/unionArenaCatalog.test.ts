@@ -79,18 +79,18 @@ describe('Union Arena catalog import', () => {
     expect(validateCatalog(next.catalog)).toEqual([]);
 
     const bonusId = unionArenaParallelCardId(unionArenaCardId(set.id, update.cards[0].number), 'p1');
-    expect(completion(next.catalog.cards.filter((card) => card.setId === set.id), [{ cardId: bonusId, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-11-17T12:00:00.000Z' }]).owned).toBe(0);
+    expect(completion(next.catalog.cards.filter((card) => card.setId === set.id), [{ cardId: bonusId, owned: true, updatedAt: '2026-11-17T12:00:00.000Z' }]).owned).toBe(0);
     expect(planUnionArenaCatalogUpdate(next, update).hasChanges).toBe(false);
   });
 
-  it('keeps a user-selected set active and migrates legacy quantities to Normal', () => {
+  it('keeps a user-selected set active and preserves card ownership across image variants', () => {
     const update = catalog();
     const baseId = unionArenaCardId(update.sets[0].id, update.cards[0].number);
     const before = emptyVault();
     before.catalog.cards.push({ id: baseId, setId: update.sets[0].id, number: update.cards[0].number, name: update.cards[0].name });
-    before.catalog.ownership.push({ cardId: baseId, personal: 2, duplicates: 1, incoming: 3, updatedAt: '2026-11-17T12:00:00.000Z' });
+    before.catalog.ownership.push({ cardId: baseId, owned: true, updatedAt: '2026-11-17T12:00:00.000Z' });
     const next = applyUnionArenaCatalogUpdate(before, update);
-    expect(next.catalog.ownership[0]).toMatchObject({ cardId: baseId, variantId: unionArenaVariantId(baseId, 'normal'), personal: 2, duplicates: 1, incoming: 3 });
+    expect(next.catalog.ownership[0]).toMatchObject({ cardId: baseId, owned: true });
 
     const selected = { ...next, catalog: { ...next.catalog, sets: next.catalog.sets.map((set) => set.id === update.sets[0].id ? { ...set, tracked: true } : set) } };
     expect(applyUnionArenaCatalogUpdate(selected, update).catalog.sets.find((set) => set.id === update.sets[0].id)?.tracked).toBe(true);

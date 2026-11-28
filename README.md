@@ -1,6 +1,6 @@
-# Collect Everything
+# Collect Everything!
 
-Collect Everything is a local-first, image-focused collection manager for Cards, Media, and Misc collections. It runs as a standalone React + TypeScript + Vite PWA, is designed for iPhone portrait use, and remains usable on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Union Arena, and Mario Sports Superstars catalogs are included. An empty **SNL DVDs** media collection is created without inventing titles, images, or quantities; add DVD titles as you reconcile your collection.
+[Historical private-derived details removed; see current project documentation.]
 
 ## Run locally
 
@@ -9,49 +9,93 @@ npm install
 npm run dev
 ```
 
-The app persists its vault in IndexedDB in the current browser. No account is required. The service worker caches the application shell and a bounded number of remote images for offline use.
+The app stores the versioned vault in the current browser's IndexedDB. No account is required. The service worker caches the application shell and a bounded number of remote images for offline use.
 
 ## Use the app
 
-[Historical private-derived details removed; see current project documentation.]
+- Choose Cards, Media, or Misc, then open a collection and set/list.
+- Use **Manage sets** to include or hide releases. Hidden sets and their ownership remain saved; only tracked sets appear in navigation and progress.
+- Use the image-first Gallery, compact List, or Checklist view. Search, filters, and ownership are independent of the selected view.
+- Every collectible has one **Owned** checkbox. Checking it marks that definition Owned; clearing it marks it Missing. Changes save immediately.
+- Super Rare Games card #5 also has an independent **Holo** checkbox. Owned is the regular card; Holo tracks the Holo version. Either, both, or neither may be checked. Every new SRG release automatically gets the Holo control on slot 5.
+- SRG progress shows standard completion across the six regular cards, Holo-inclusive completion across seven collectible versions, and Holo progress.
+- Normal/Foil controls on Final Fantasy TCG and Union Arena cards select artwork only. Their shared required card has one Owned status. Full Art or parallel print entries are separate optional collectibles and do not add to standard set completion.
+- **Bulk ownership** applies to all items in the tracked sets of the selected collection. Marking items Missing asks for confirmation. Bulk actions change standard Owned status only and preserve any Holo value.
+- Add a verified image URL or a user-provided image URL from the card detail view. A verified URL should be checked against the exact collectible first.
 
-## Data model
+## Ownership and catalog schema
 
-[Historical private-derived details removed; see current project documentation.]
+`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups` when needed. Schema v8 is current.
 
-`src/domain.ts` documents the TypeScript schema and validation rules. Schema migrations are centralized in `migrateVault`; increment `CURRENT_SCHEMA_VERSION` and add a migration before changing persisted structures. The shared `cards` JSON collection remains the current storage name for all catalog items to preserve existing backup compatibility; section/category metadata identifies the item type.
+The catalog separates publishers, franchises, series, sets/lists, canonical collectible definitions, image variants and sources, and ownership. IDs are stable and namespaced, for example `publisher:kayou`, `set:kayou-naruto-nrea02`, and `set:kayou-naruto-nrea02:01`. A card number or title is never a global ID. Sets need not define rarity.
 
-## Backup and import
+Canonical ownership is one record per collectible:
 
-[Historical private-derived details removed; see current project documentation.]
+```json
+{ "cardId": "set:example:001", "owned": true, "updatedAt": "..." }
+```
 
-## GitHub Pages
+An absent ownership record is Missing. Extra artwork variants do not create additional ownership states. The only current variant-ownership exception is SRG card #5, whose record may also contain:
 
-The `.github/workflows/deploy.yml` workflow builds and publishes the `main` branch to GitHub Pages. The repository URL remains `card-vault` for stability; its Vite base path matches that URL. The shared private-sync app is served from [the Collect Everything Cloudflare Worker](https://collect-everything-private-sync.mirpkered.workers.dev/); use that address when signing in or opening the same collection on another browser.
-
-On iPhone, open the app in Safari and use **Share → Add to Home Screen**. The Pages address remains local-only: browser storage is isolated by site, and this public repository never receives catalog quantities or access tokens. Private sync runs from the separate Cloudflare Worker address described below.
-
-## Synchronization and security
-
-The sync foundation serves the Vite app and `/api/*` from one Cloudflare Worker origin, following the Resale Tracker pattern. The Worker signs the user in with GitHub Device Flow, pins access to one configured private data repository, encrypts expiring GitHub tokens inside an `HttpOnly`, `Secure` session cookie, and writes versioned vault snapshots. Access tokens are never sent to app JavaScript or stored in this public repository. The service worker bypasses API paths so it cannot cache a private response.
-
-After you explicitly create the first private backup, GitHub is the master copy. Edits made in the app save to GitHub after a short pause. A connected device loads the latest GitHub snapshot on sign-in, when it returns to the foreground, and about once a minute while open. If a device copy differs, the previous local copy is saved in IndexedDB as a recovery point before the GitHub copy replaces it; the user can download that recovery copy from Private sync. Every write checks the snapshot revision and advances the branch without force. If another device saves first, the newer GitHub revision is loaded instead of merging stale device data. GitHub commits retain prior snapshots under `backups/` and in repository history.
-
-### Private sync status
-
-The sync app is deployed on [collect-everything-private-sync.mirpkered.workers.dev](https://collect-everything-private-sync.mirpkered.workers.dev/), and its health endpoint currently reports it is configured. The GitHub App **Collect Everything Private Sync** uses Device Flow and expiring user tokens, with **Contents: Read and write** plus required **Metadata: Read**, and is installed only on the private [`collect-everything-data` repository](https://github.com/mirpkered/collect-everything-data). The Worker holds its client secret and session encryption key; these values must stay out of the public repository.
-
-To deploy a future Worker update, push the code and manually run **Deploy private sync app** in GitHub Actions. The workflow reads `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets and runs the build before deployment. That token is scoped to the Collect Everything Worker only.
-
-Sign in at the Worker URL from each browser. If the private repository has no snapshot yet, the app will offer **Save first private backup** after you review the local vault. On iPhone, open the Worker URL in Safari and use **Share → Add to Home Screen**.
+```json
+{ "variantOwnership": { "variant:super-rare-games:holo": true } }
+```
 
 [Historical private-derived details removed; see current project documentation.]
 
-## Import the Super Rare Games workbook
+[Historical private-derived details removed; see current project documentation.]
+
+**Permanent architecture rule:** future collections use the shared Boolean Owned model. Do not add Personal, duplicate, incoming, quantity, or version-specific ownership fields or controls without explicit approval. Future artwork variants select a representation, not extra ownership. A collection-specific owned variant must be explicitly modeled and validated like the SRG Holo exception, keyed by stable IDs.
+
+## Migration and data preservation
 
 [Historical private-derived details removed; see current project documentation.]
 
-Run the converter with Python 3, using the workbook path and a local-only output path:
+Migration rules:
+
+- Legacy Personal 0 becomes Missing; Personal 1 or more becomes Owned.
+- Incoming-only records remain Missing. Incoming never implies physical ownership.
+- Duplicate-only records remain Missing because a duplicate count does not prove a base copy is present. They are flagged for review and the source rows remain recoverable in the JSON backup.
+- Personal ownership plus Incoming becomes Owned.
+- Explicit Holo ownership is preserved only for eligible SRG card #5 records. Duplicate quantities never imply Holo. Missing Holo data defaults to unchecked.
+- Contradictory saved Holo values are reported; the last saved value is used while the original rows remain archived.
+
+Invalid or conflicting records stop import/sync review rather than overwriting the vault. Retired fields may appear only in migration archives or while reading a legacy import; they are rejected from active v8 ownership data.
+
+## Backup, restore, and CSV
+
+- **JSON backup** exports the complete versioned catalog, Boolean ownership, SRG Holo ownership, and any migration archives. Restore validates schema and catalog identity, reports overlapping differences for review, and merges without deleting records.
+- **CSV export** has one row per collectible and columns `card_id,set_id,card_number,name,owned,holo`. `holo` is populated only for eligible SRG card #5. Retired quantities are not exported.
+- **CSV import** accepts the canonical Boolean format and older quantity-based CSV exports. Legacy rows are grouped by collectible ID; only Personal > 0 makes a collectible Owned. Incoming and duplicate-only rows do not. Old source rows are archived, ambiguous duplicate-only records are called out, and explicit Holo values remain independent. Imports update known catalog items only.
+- New manual items and catalog-added definitions default to Missing, unless an explicit first-time ownership confirmation is part of that catalog import. Reapplying a catalog preserves existing Owned/Missing and Holo choices.
+- Back up before moving browser profiles or clearing browser storage.
+
+## Tests and build
+
+```sh
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+`npm test` runs the Vitest suite and the Python importer tests for Super Rare workbook and Naruto package conversion. `npm run lint` checks the application, worker, and scripts with ESLint.
+
+## GitHub Pages and PWA
+
+The `.github/workflows/deploy.yml` workflow builds and publishes the `main` branch to GitHub Pages. The Vite base path matches the stable `card-vault` repository URL. On iPhone, open the app in Safari and use **Share → Add to Home Screen**.
+
+## Private GitHub sync
+
+The app and `/api/*` are served from the Collect Everything Cloudflare Worker, following the Resale Tracker pattern. GitHub Device Flow is restricted to the configured owner and private data repository. Expiring GitHub tokens are encrypted in a secure, HTTP-only session cookie; tokens are not stored in this public repository. API paths bypass service-worker caching.
+
+After the first private backup is explicitly approved, GitHub is the master copy. Connected devices load newer saves and send edits through the revision-checked sync API. A device copy is saved locally before a remote refresh replaces it. Sync conflicts are reviewed before choosing which same-ID record to keep. Older private snapshots are passed through the schema migration layer before they are used.
+
+The public Pages origin and the Worker origin have separate browser storage. Use a JSON backup to move a Pages-only vault into the Worker app. The app remains usable locally without GitHub authentication. Sync deployment is separate from the static Pages workflow; do not deploy Worker changes without authorization.
+
+## Super Rare Games workbook import
+
+[Historical private-derived details removed; see current project documentation.]
 
 ```sh
 python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" private-data/card-vault-srg-import.json
@@ -59,66 +103,40 @@ python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" 
 
 [Historical private-derived details removed; see current project documentation.]
 
-## Naruto catalog and provisional inventory
+## Naruto catalog and inventory
+
+The public Naruto catalog is built from NarutoDB's North American Kayou set list and eight set pages. `python scripts/build_naruto_catalog.py` validates expected set counts, rarity totals, IDs, numbers, names, and image hosts before writing `public/naruto-catalog.json`. The public file contains catalog metadata and remote image URLs, not ownership.
 
 [Historical private-derived details removed; see current project documentation.]
-
-[Historical private-derived details removed; see current project documentation.]
-
-The inventory converter reads the JSON and CSV members of the user-supplied ZIP, checks every card ID, status, quantity, rarity position, set total, and CSV/JSON match, then writes a schema-v2 backup under `private-data/` for the app's **Import** control:
 
 ```sh
 python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-package.zip" private-data/card-vault-naruto-import.json
 ```
 
-[Historical private-derived details removed; see current project documentation.]
+The source package can contain incoming quantities; they remain Missing and are preserved only in the migration archive. The converter does not verify provisional names, printed codes, rarities, or images.
 
-## Final Fantasy TCG catalog
-
-[Historical private-derived details removed; see current project documentation.]
+## Final Fantasy TCG
 
 [Historical private-derived details removed; see current project documentation.]
 
-[Historical private-derived details removed; see current project documentation.]
-
-To validate and refresh the static catalog file from the official card browser, run:
+Refresh from the source with:
 
 ```sh
 npm run catalog:fftcg
 ```
 
-The importer reads the official filter list and complete card-browser response, verifies the expected release names, validates per-set totals and image hosts, then writes `public/fftcg-catalog.json`. It stops without writing if the official set list or response structure changes. Source reference: [Square Enix card browser](https://fftcg.square-enix-games.com/na/card-browser).
-
 ## Mario Sports Superstars amiibo cards
 
-[Historical private-derived details removed; see current project documentation.]
+The catalog has 90 cards numbered 001–090, covering 18 characters across Soccer, Baseball, Tennis, Golf, and Horse Racing. The numbering and character/sport pairs are cross-checked against [amiibo life](https://amiibo.life/amiibo/mario-sports-superstars). Each card uses a stable namespaced ID and verified original image URL from its individual [Super Mario Wiki file page](https://www.mariowiki.com/Category:Mario_Sports_Superstars_images). The source labels the scans “Fair use scan.” Nintendo retains the artwork rights; public access is not an unrestricted redistribution license, so image bytes are not copied to this repository.
 
-Each card includes its character, sport, official number, a stable set-namespaced ID, and a verified original image URL. The source scans are from [Super Mario Wiki’s image category](https://www.mariowiki.com/Category:Mario_Sports_Superstars_images), and each URL has an individual file page for attribution. All 90 pages label the scans **Fair use scan**. Nintendo retains the underlying rights; public accessibility is not a redistribution license. Therefore, this repository stores links and image metadata only. It does not contain copied card artwork. The app uses its existing bounded browser cache for remote images viewed by the user.
-
-[Historical private-derived details removed; see current project documentation.]
-
-To refresh the machine-readable manifest, `npm run catalog:mario-sports-superstars` reads the MarioWiki category and MediaWiki image metadata, cross-checks each official card number against amiibo life, then fetches each original image URL sequentially with a descriptive user agent and a short pause. It verifies the response MIME type, image signature, source dimensions and license label, and unique SHA-256 hashes before writing `public/mario-sports-superstars-catalog.json`. It does not save image bytes. The manifest stores card-to-file-page mappings, original URLs, image sizes and hashes, source URLs, and the fair-use notice.
+The initial catalog import can apply the previously confirmed all-owned state once. Existing ownership rows (including Missing) are preserved; once the collection has ownership initialized, subsequent catalog refreshes leave new entries Missing until explicitly checked.
 
 ## Union Arena English catalog
 
-The catalog uses the English (U.S./Canada) product filters in Bandai's [official Card Browser](https://www.unionarena-tcg.com/na/cardlist/?search=true), not the English Asia or Japanese listings. As of the catalog snapshot, it includes all 52 product filters that have card lists: 5,804 required card-number definitions and 1,151 additional parallel-art entries. This includes starter and advanced decks, booster releases, promotion cards, and release-event cards. Unreleased products without a card list are not guessed or added.
+The catalog uses Bandai's English U.S./Canada [official Card Browser](https://www.unionarena-tcg.com/na/cardlist/?search=true), not Japanese or English Asia listings. The snapshot includes 52 products with card lists, 5,804 required definitions, and 1,151 optional parallel-art entries. Product sets start hidden. Normal/Foil choose artwork for the same required card and its single Owned checkbox. Parallel prints are separate optional collectible entries and remain excluded from set completion.
 
-[Historical private-derived details removed; see current project documentation.]
-
-Open the **Union Arena English catalog is ready** banner and choose **Add all sets** to add the catalog, then turn on only the products you want in **Manage sets**. The catalog stores card names and exact remote image URLs from Bandai; image files are not downloaded or committed. Card images load from Bandai's host and use the app's normal bounded offline image cache.
-
-To re-check the official product filters and generate the static catalog file, run:
+Refresh the source snapshot with:
 
 ```sh
 npm run catalog:union-arena
-```
-
-The importer validates the full current product-filter list and every returned card row, stops if Bandai changes the product list or response shape, and writes `public/union-arena-catalog.json`. The set catalog currently has 52 product filters and must be reviewed when Bandai adds or removes a product. Bandai's website carries a notice that its images, text, and data may not be reproduced without permission; this project keeps image files off-repository and references the official hosted URLs.
-
-## Validate
-
-```sh
-npm test
-npm run typecheck
-npm run build
 ```

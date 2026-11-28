@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CardDefinition, CardVariant, Ownership } from '../domain';
+import { SRG_SET_ID, type CardDefinition, type CardSet, type CardVariant, type Ownership } from '../domain';
 import { CardTile } from './App';
 
 const card: CardDefinition = { id: 'set:final-fantasy:01-001', setId: 'set:final-fantasy', number: '01-001', name: 'Sample Hero', rarity: 'L' };
+const sets: CardSet[] = [{ id: SRG_SET_ID, seriesId: 'series:srg-switch', name: 'Nintendo Switch releases', tracked: true }];
 const variants: CardVariant[] = [
   { id: `${card.id}:normal`, cardId: card.id, name: 'Normal', treatment: 'normal', imageUrls: [{ url: 'https://example.com/normal.jpg', source: 'verified-remote' }] },
   { id: `${card.id}:foil`, cardId: card.id, name: 'Foil', treatment: 'foil', imageUrls: [{ url: 'https://example.com/foil.jpg', source: 'verified-remote' }], imageNote: 'Foil finish is not shown in this image.' },
@@ -12,63 +13,62 @@ const variants: CardVariant[] = [
 
 afterEach(cleanup);
 
-describe('Final Fantasy card tile versions', () => {
-  it('labels the selected version, changes its image, and edits that version quantity', () => {
-    const onQuantity = vi.fn();
-    const onOpen = vi.fn();
-    render(<CardTile card={card} inventory={[]} variants={variants} view="gallery" showStatus={false} itemLabel="card" onOpen={onOpen} onQuantity={onQuantity}/>);
+describe('Boolean ownership controls across views', () => {
+  it.each(['gallery', 'list', 'checklist'] as const)('toggles Owned immediately in %s view', (view) => {
+    const onOwnershipChange = vi.fn();
+    render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view={view} itemLabel="card" onOpen={vi.fn()} onOwnershipChange={onOwnershipChange}/>);
     const tile = screen.getByRole('article');
-    const versionGroup = within(tile).getByRole('group', { name: 'Sample Hero version' });
+    const owned = within(tile).getByRole('checkbox', { name: 'Owned' });
+    expect(owned).not.toBeChecked();
+    fireEvent.click(owned);
+    expect(onOwnershipChange).toHaveBeenCalledWith(card, 'owned', true);
+    expect(within(tile).queryByText(/Personal|Dupes|Incoming|Duplicate/i)).not.toBeInTheDocument();
+  });
 
-    expect(within(versionGroup).getByRole('button', { name: 'Show Normal version' })).toHaveAttribute('aria-pressed', 'true');
+  it('lets a version button change displayed artwork without changing ownership', () => {
+    const onOwnershipChange = vi.fn();
+    const onOpen = vi.fn();
+    render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={onOpen} onOwnershipChange={onOwnershipChange}/>);
+    const tile = screen.getByRole('article');
+    const versions = within(tile).getByRole('group', { name: 'Sample Hero image version' });
+    expect(within(versions).getByRole('button', { name: 'Show Normal image' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(tile).getByRole('img')).toHaveAttribute('alt', 'Sample Hero · Normal');
-    expect(tile.querySelector('.card-image')).not.toHaveTextContent('Normal');
-    expect(within(tile).queryByText(/incoming/i)).not.toBeInTheDocument();
-
-    fireEvent.click(within(versionGroup).getByRole('button', { name: 'Show Full Art version' }));
-    expect(within(versionGroup).getByRole('button', { name: 'Show Full Art version' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(within(versions).getByRole('button', { name: 'Show Full Art image' }));
     expect(within(tile).getByRole('img')).toHaveAttribute('src', 'https://example.com/full-art.jpg');
-    expect(within(tile).getByRole('img')).toHaveAttribute('alt', 'Sample Hero · Full Art');
-
-    fireEvent.click(within(tile).getByRole('button', { name: 'Increase full art · personal' }));
-    expect(onQuantity).toHaveBeenCalledWith(card, 'personal', 1, `${card.id}:full-art`);
+    expect(onOwnershipChange).not.toHaveBeenCalled();
     fireEvent.click(within(tile).getByRole('button', { name: 'Open card: Sample Hero, showing Full Art' }));
     expect(onOpen).toHaveBeenCalledWith(`${card.id}:full-art`);
   });
 
-  it('shows when the foil finish is not visible in its catalog image', () => {
-    render(<CardTile card={card} inventory={[]} variants={variants} view="gallery" showStatus={false} itemLabel="card" onOpen={vi.fn()} onQuantity={vi.fn()}/>);
+  it('displays only the two requested independent checkboxes on SRG card 5', () => {
+    const srgCard: CardDefinition = { id: `${SRG_SET_ID}:game-one:5`, setId: SRG_SET_ID, number: '5', name: 'Card 5', slot: 'numbered' };
+    const onOwnershipChange = vi.fn();
+    const { rerender } = render(<CardTile card={srgCard} inventory={[]} variants={[]} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={onOwnershipChange}/>);
     const tile = screen.getByRole('article');
-    fireEvent.click(within(tile).getByRole('button', { name: 'Show Foil version' }));
-    expect(within(tile).getByText('Foil finish not pictured')).toHaveAttribute('title', variants[1].imageNote);
-    expect(within(tile).getByRole('button', { name: 'Increase foil · personal' })).toBeInTheDocument();
+    const owned = within(tile).getByRole('checkbox', { name: 'Owned' });
+    const holo = within(tile).getByRole('checkbox', { name: 'Holo' });
+    expect(owned).not.toBeChecked();
+    expect(holo).not.toBeChecked();
+    fireEvent.click(holo);
+    expect(onOwnershipChange).toHaveBeenCalledWith(srgCard, 'holo', true);
+    rerender(<CardTile card={srgCard} inventory={[{ cardId: srgCard.id, owned: false, variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'now' }]} variants={[]} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={onOwnershipChange}/>);
+    expect(within(screen.getByRole('article')).getByRole('checkbox', { name: 'Owned' })).not.toBeChecked();
+    expect(within(screen.getByRole('article')).getByRole('checkbox', { name: 'Holo' })).toBeChecked();
   });
 
-  it('queues the owned version move when switching to an empty foil version', () => {
-    const onQueueTransfer = vi.fn();
-    const inventory: Ownership[] = [{ cardId: card.id, variantId: variants[0].id, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-01-01T00:00:00.000Z' }];
-    render(<CardTile card={card} inventory={inventory} variants={variants} view="gallery" showStatus={false} itemLabel="card" onOpen={vi.fn()} onQuantity={vi.fn()} onQueueTransfer={onQueueTransfer}/>);
-    const tile = screen.getByRole('article');
-
-    fireEvent.click(within(tile).getByRole('button', { name: 'Switch to Foil and queue the Normal inventory move' }));
-
-    expect(onQueueTransfer).toHaveBeenCalledTimes(1);
-    expect(onQueueTransfer).toHaveBeenCalledWith(card, variants[0].id, variants[1].id);
-    expect(within(tile).queryByText(/Move Normal inventory to Foil/)).not.toBeInTheDocument();
+  it('does not render Holo for another Super Rare card or an unrelated set', () => {
+    const srgCard: CardDefinition = { id: `${SRG_SET_ID}:game-one:4`, setId: SRG_SET_ID, number: '4', name: 'Card 4', slot: 'numbered' };
+    const onOwnershipChange = vi.fn();
+    const { rerender } = render(<CardTile card={srgCard} inventory={[]} variants={[]} sets={sets} view="list" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={onOwnershipChange}/>);
+    expect(screen.getAllByRole('checkbox').map((input) => input.getAttribute('aria-label'))).toEqual(['Owned']);
+    rerender(<CardTile card={card} inventory={[]} variants={[]} sets={sets} view="list" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={onOwnershipChange}/>);
+    expect(screen.getAllByRole('checkbox').map((input) => input.getAttribute('aria-label'))).toEqual(['Owned']);
   });
 
-  it('keeps Normal and Foil quantities separate when both versions are owned', () => {
-    const onQueueTransfer = vi.fn();
-    const inventory: Ownership[] = [
-      { cardId: card.id, variantId: variants[0].id, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-01-01T00:00:00.000Z' },
-      { cardId: card.id, variantId: variants[1].id, personal: 1, duplicates: 0, incoming: 0, updatedAt: '2026-01-01T00:00:00.000Z' },
-    ];
-    render(<CardTile card={card} inventory={inventory} variants={variants} view="gallery" showStatus={false} itemLabel="card" onOpen={vi.fn()} onQuantity={vi.fn()} onQueueTransfer={onQueueTransfer}/>);
-    const tile = screen.getByRole('article');
-
-    fireEvent.click(within(tile).getByRole('button', { name: 'Show Foil version' }));
-
-    expect(onQueueTransfer).not.toHaveBeenCalled();
-    expect(within(tile).getByRole('button', { name: 'Increase foil · personal' })).toBeInTheDocument();
+  it('persists the controlled checkbox state through a JSON reload', () => {
+    const original: Ownership[] = [{ cardId: card.id, owned: true, updatedAt: '2026-11-27T00:00:00.000Z' }];
+    const reloaded = JSON.parse(JSON.stringify(original)) as Ownership[];
+    render(<CardTile card={card} inventory={reloaded} variants={[]} sets={sets} view="checklist" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
+    expect(screen.getByRole('checkbox', { name: 'Owned' })).toBeChecked();
   });
 });

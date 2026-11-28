@@ -16,10 +16,10 @@ export type VaultMergePlan = {
 };
 
 type SyncRecord = Record<string, unknown> & { id?: string; cardId?: string };
-const collections: (keyof Catalog)[] = ['publishers', 'franchises', 'series', 'sets', 'cards', 'variants', 'ownership', 'acquisitions'];
+const collections: (keyof Catalog)[] = ['publishers', 'franchises', 'series', 'sets', 'cards', 'variants', 'ownership'];
 
 function keyOf(collection: keyof Catalog, row: SyncRecord): string {
-  return String(collection === 'ownership' ? JSON.stringify([row.cardId, row.variantId ?? null]) : row.id);
+  return String(collection === 'ownership' ? row.cardId : row.id);
 }
 
 function same(left: unknown, right: unknown): boolean {
@@ -44,6 +44,7 @@ export function shouldSaveRecoveryBeforeRemoteRefresh(device: VaultData, private
  */
 export function prepareVaultMerge(device: VaultData, privateCopy: VaultData): VaultMergePlan {
   const merged = { ...privateCopy, catalog: { ...privateCopy.catalog } } as VaultData;
+  merged.ownershipMigrationBackups = [...privateCopy.ownershipMigrationBackups];
   const catalog = merged.catalog as unknown as Record<keyof Catalog, SyncRecord[]>;
   const conflicts: MergeConflict[] = [];
   let deviceOnly = 0;
@@ -73,6 +74,9 @@ export function prepareVaultMerge(device: VaultData, privateCopy: VaultData): Va
     }
     catalog[collection] = result;
   }
+  const deviceBackups = new Map(device.ownershipMigrationBackups.map((backup) => [backup.id, backup]));
+  for (const backup of merged.ownershipMigrationBackups) deviceBackups.set(backup.id, backup);
+  merged.ownershipMigrationBackups = [...deviceBackups.values()];
   return { merged, conflicts, deviceOnly, privateOnly };
 }
 

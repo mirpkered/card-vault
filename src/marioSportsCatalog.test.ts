@@ -57,7 +57,7 @@ describe('Mario Sports Superstars catalog import', () => {
     }));
 
     expect(planMarioSportsCatalogUpdate(vault, update)).toMatchObject({
-      setCount: 0, cardsToAdd: 0, imagesToAdd: 90, ownershipToSeed: 90, metadataToUpdate: 91, conflicts: [], hasChanges: true,
+      setCount: 0, cardsToAdd: 0, imagesToAdd: 90, ownershipToMarkOwned: 90, metadataToUpdate: 91, conflicts: [], hasChanges: true,
     });
     const imported = applyMarioSportsCatalogUpdate(vault, update);
     const cards = imported.catalog.cards.filter((card) => card.setId === update.set.id);
@@ -75,7 +75,7 @@ describe('Mario Sports Superstars catalog import', () => {
   it('adds one tracked set, 90 exact images, and all 90 confirmed owned quantities', () => {
     const update = parseMarioSportsCatalogUpdate(snapshot);
     const vault = emptyVault();
-    expect(planMarioSportsCatalogUpdate(vault, update)).toMatchObject({ setCount: 1, cardsToAdd: 90, imagesToAdd: 90, ownershipToSeed: 90, conflicts: [], hasChanges: true });
+    expect(planMarioSportsCatalogUpdate(vault, update)).toMatchObject({ setCount: 1, cardsToAdd: 90, imagesToAdd: 90, ownershipToMarkOwned: 90, conflicts: [], hasChanges: true });
     const imported = applyMarioSportsCatalogUpdate(vault, update);
     const cards = imported.catalog.cards.filter((card) => card.setId === update.set.id);
     expect(sortCardsByNumber([...cards].reverse()).map((card) => card.number)).toEqual(update.cards.map((card) => card.number));
@@ -87,7 +87,7 @@ describe('Mario Sports Superstars catalog import', () => {
     expect(imported.catalog.franchises).toContainEqual(update.franchise);
     expect(imported.catalog.series).toContainEqual(update.series);
     expect(ownership).toHaveLength(90);
-    expect(ownership.every((item) => item.personal === 1 && item.duplicates === 0 && item.duplicatesKnown === false && item.incoming === 0)).toBe(true);
+    expect(ownership.every((item) => item.owned)).toBe(true);
     expect(completion(cards, imported.catalog.ownership)).toEqual({ owned: 90, total: 90, percent: 100 });
     expect(validateCatalog(imported.catalog)).toEqual([]);
     expect(planMarioSportsCatalogUpdate(imported, update).hasChanges).toBe(false);
@@ -98,12 +98,9 @@ describe('Mario Sports Superstars catalog import', () => {
     const imported = applyMarioSportsCatalogUpdate(emptyVault(), update);
     imported.catalog.sets.find((set) => set.id === update.set.id)!.tracked = false;
     const manualMissing = imported.catalog.ownership.find((item) => item.cardId === marioSportsCardId('001'))!;
-    manualMissing.personal = 0;
-    manualMissing.duplicates = 0;
-    manualMissing.duplicatesKnown = true;
+    manualMissing.owned = false;
     const changed = imported.catalog.ownership.find((item) => item.cardId === marioSportsCardId('002'))!;
-    changed.personal = 3;
-    changed.duplicates = 2;
+    changed.owned = false;
     const personalImage = {
       id: `${marioSportsCardId('001')}:personal-photo`, cardId: marioSportsCardId('001'), name: 'My card photo',
       imageUrls: [{ url: 'https://example.test/my-card.jpg', source: 'user-provided' as const }],
@@ -111,8 +108,8 @@ describe('Mario Sports Superstars catalog import', () => {
     imported.catalog.variants.push(personalImage);
     const second = applyMarioSportsCatalogUpdate(imported, update);
     expect(second.catalog.sets.find((set) => set.id === update.set.id)?.tracked).toBe(false);
-    expect(second.catalog.ownership.find((item) => item.cardId === marioSportsCardId('001'))).toMatchObject({ personal: 0, duplicates: 0, duplicatesKnown: true });
-    expect(second.catalog.ownership.find((item) => item.cardId === marioSportsCardId('002'))).toMatchObject({ personal: 3, duplicates: 2 });
+    expect(second.catalog.ownership.find((item) => item.cardId === marioSportsCardId('001'))).toMatchObject({ owned: false });
+    expect(second.catalog.ownership.find((item) => item.cardId === marioSportsCardId('002'))).toMatchObject({ owned: false });
     expect(second.catalog.variants).toContainEqual(personalImage);
     expect(second.catalog.ownership.filter((item) => item.cardId.startsWith(`card:${update.set.id}:`))).toHaveLength(90);
   });
@@ -120,11 +117,24 @@ describe('Mario Sports Superstars catalog import', () => {
   it('preserves an existing zero inventory row and seeds only cards without a row', () => {
     const update = parseMarioSportsCatalogUpdate(snapshot);
     const vault = emptyVault();
-    const existing = { cardId: marioSportsCardId('001'), personal: 0, duplicates: 0, duplicatesKnown: true, incoming: 0, updatedAt: 'manual' };
+    const existing = { cardId: marioSportsCardId('001'), owned: false, updatedAt: 'manual' };
     vault.catalog.ownership.push(existing);
     const imported = applyMarioSportsCatalogUpdate(vault, update);
     expect(imported.catalog.ownership).toHaveLength(90);
     expect(imported.catalog.ownership.find((item) => item.cardId === existing.cardId)).toEqual(existing);
-    expect(imported.catalog.ownership.filter((item) => item.cardId !== existing.cardId).every((item) => item.personal === 1)).toBe(true);
+    expect(imported.catalog.ownership.filter((item) => item.cardId !== existing.cardId).every((item) => item.owned)).toBe(true);
+  });
+
+  it('does not mark newly added items owned after ownership has already been initialized', () => {
+    const update = parseMarioSportsCatalogUpdate(snapshot);
+    const vault = emptyVault();
+    const firstCardId = marioSportsCardId('001');
+    vault.catalog.cards.push({ id: firstCardId, setId: update.set.id, number: '001', name: 'Mario' });
+    vault.catalog.ownership.push({ cardId: firstCardId, owned: false, updatedAt: 'manual' });
+    const plan = planMarioSportsCatalogUpdate(vault, update);
+    expect(plan.ownershipToMarkOwned).toBe(0);
+    const imported = applyMarioSportsCatalogUpdate(vault, update);
+    expect(imported.catalog.ownership).toEqual([{ cardId: firstCardId, owned: false, updatedAt: 'manual' }]);
+    expect(imported.catalog.cards.filter((card) => card.id !== firstCardId).every((card) => !imported.catalog.ownership.some((item) => item.cardId === card.id))).toBe(true);
   });
 });
