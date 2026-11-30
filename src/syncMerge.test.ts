@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyVault, type VaultData } from './domain';
+import { emptyVault, initialVault, type VaultData } from './domain';
 import { applyVaultMerge, isPristineVault, prepareVaultMerge, shouldSaveRecoveryBeforeRemoteRefresh } from './syncMerge';
 
 function vault(): VaultData {
@@ -10,7 +10,7 @@ function vault(): VaultData {
 
 describe('private sync merge review', () => {
   it('recognizes a fresh local vault as safe to populate from the private copy', () => {
-    expect(isPristineVault(emptyVault())).toBe(true);
+    expect(isPristineVault(initialVault())).toBe(true);
     const changed = vault();
     expect(isPristineVault(changed)).toBe(false);
   });
@@ -18,6 +18,8 @@ describe('private sync merge review', () => {
   it('keeps records unique to either copy and reports same-ID changes', () => {
     const device = vault();
     const remote = vault();
+    device.ownershipMigrationAcknowledgments = ['reviewed:device'];
+    remote.ownershipMigrationAcknowledgments = ['reviewed:private'];
     device.catalog.cards[0] = { ...device.catalog.cards[0], name: 'Device name' };
     remote.catalog.cards.push({ id: 'set:kayou-naruto-nrea02:02', setId: 'set:kayou-naruto-nrea02', number: '02', name: 'Remote-only card' });
     device.catalog.ownership.push({ cardId: device.catalog.cards[0].id, owned: true, updatedAt: '2026-01-01T00:00:00.000Z' });
@@ -30,6 +32,7 @@ describe('private sync merge review', () => {
       'set:kayou-naruto-nrea02:01', 'set:kayou-naruto-nrea02:02',
     ]);
     expect(plan.merged.catalog.ownership).toHaveLength(1);
+    expect(plan.merged.ownershipMigrationAcknowledgments).toEqual(['reviewed:private', 'reviewed:device']);
   });
 
   it('requires explicit choices and applies the reviewed device record', () => {
@@ -92,7 +95,7 @@ describe('GitHub master refresh policy', () => {
   it('does not create recovery copies for a new device or timestamp-only changes', () => {
     const privateCopy = vault();
     const timestampOnly = { ...privateCopy, updatedAt: '2030-01-01T00:00:00.000Z' };
-    expect(shouldSaveRecoveryBeforeRemoteRefresh(emptyVault(), privateCopy)).toBe(false);
+    expect(shouldSaveRecoveryBeforeRemoteRefresh(initialVault(), privateCopy)).toBe(false);
     expect(shouldSaveRecoveryBeforeRemoteRefresh(privateCopy, timestampOnly)).toBe(false);
   });
 });

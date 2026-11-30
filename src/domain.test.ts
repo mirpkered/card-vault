@@ -18,11 +18,13 @@ const ownership: Ownership[] = [
 
 function legacyVault(): { schemaVersion: number; updatedAt: string; catalog: any; ownershipMigrationBackups?: unknown[] } {
   const current = emptyVault();
-  const card5: CardDefinition = {
-    id: `${SRG_SET_ID}:sample:5`, setId: SRG_SET_ID, number: '5', name: 'Card 5',
-    slot: 'numbered', releaseName: 'Sample release',
-  };
-  current.catalog.cards.push(card5);
+  const releaseCards: CardDefinition[] = ['Title', '1', '2', '3', '4', '5'].map((number) => ({
+    id: `${SRG_SET_ID}:sample:${number.toLowerCase()}`, setId: SRG_SET_ID, number,
+    name: number === 'Title' ? 'Title card' : `Card ${number}`,
+    slot: number === 'Title' ? 'title' : 'numbered', releaseName: 'Sample release',
+  }));
+  const card5 = releaseCards.find((card) => card.number === '5')!;
+  current.catalog.cards.push(...releaseCards);
   current.catalog.sets.push({ id: 'set:one', seriesId: 'series:kayou-naruto', name: 'Test Set One', tracked: true }, { id: 'set:two', seriesId: 'series:kayou-naruto', name: 'Test Set Two', tracked: true });
   current.catalog.cards.push(...cards);
   const legacyCatalog = {
@@ -149,7 +151,7 @@ describe('schema v8 migration and backup', () => {
   it('converts legacy quantities without losing the source rows or acquisitions', () => {
     const old = legacyVault();
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.schemaVersion).toBe(9);
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[0].id)).toMatchObject({ owned: true });
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[1].id)).toMatchObject({ owned: false });
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[2].id)).toMatchObject({ owned: false });
@@ -213,7 +215,7 @@ describe('schema v8 migration and backup', () => {
     old.catalog.series = old.catalog.series.filter((series: { id: string }) => series.id !== 'series:media:snl-dvds').map(({ category: _category, ...series }: { category?: string; id: string }) => series);
     old.catalog.sets = old.catalog.sets.filter((set: { id: string }) => set.id !== 'set:media:snl-dvds:collection').map(({ tracked: _tracked, ...set }: { tracked?: boolean; id: string }) => set);
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.schemaVersion).toBe(9);
     expect(migrated.catalog.series.find((series) => series.id === 'series:media:snl-dvds')).toMatchObject({ category: 'media' });
     expect(migrated.catalog.sets.find((set) => set.id === 'set:media:snl-dvds:collection')).toMatchObject({ tracked: true });
   });
@@ -323,9 +325,12 @@ describe('legacy Super Rare collection migration', () => {
     old.catalog.cards.push(...releaseCards);
     old.catalog.ownership.push({ cardId: releaseCards[0].id, personal: 1, duplicates: 3, incoming: 0, updatedAt: 'legacy' });
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.catalog.cards.every((card) => card.setId === SRG_SET_ID)).toBe(true);
-    expect(migrated.catalog.sets.filter((set) => set.seriesId === SRG_SERIES_ID && !set.archived)).toEqual([expect.objectContaining({ id: SRG_SET_ID })]);
-    expect(reviewReleaseMarkers(migrated.catalog.cards, migrated.catalog.ownership)).toMatchObject([{ indicator: 'complete', missingSlots: ['1', '2', '3', '4', '5'], mismatch: true }]);
+    expect(migrated.catalog.cards.filter((card) => releaseCards.some((old) => old.id === card.id)).every((card) => card.setId !== SRG_SET_ID)).toBe(true);
+    expect(migrated.catalog.sets).toContainEqual(expect.objectContaining({ id: SRG_SET_ID, setKind: 'platform' }));
+    const releaseSet = migrated.catalog.sets.find((set) => set.name === 'Game One' && set.parentSetId === SRG_SET_ID)!;
+    const migratedReleaseCards = migrated.catalog.cards.filter((card) => card.setId === releaseSet.id);
+    expect(releaseSet.expectedCardCount).toBe(6);
+    expect(reviewReleaseMarkers(migratedReleaseCards, migrated.catalog.ownership)).toMatchObject([{ indicator: 'complete', missingSlots: ['1', '2', '3', '4', '5'], mismatch: true }]);
   });
 });
 

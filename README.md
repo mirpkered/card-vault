@@ -25,7 +25,7 @@ The app stores the versioned vault in the current browser's IndexedDB. No accoun
 
 ## Ownership and catalog schema
 
-`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups` when needed. Schema v8 is current.
+`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups` and `ownershipMigrationAcknowledgments` when needed. Schema v9 is current.
 
 The catalog separates publishers, franchises, series, sets/lists, canonical collectible definitions, image variants and sources, and ownership. IDs are stable and namespaced, for example `publisher:kayou`, `set:kayou-naruto-nrea02`, and `set:kayou-naruto-nrea02:01`. A card number or title is never a global ID. Sets need not define rarity.
 
@@ -41,15 +41,15 @@ An absent ownership record is Missing. Extra artwork variants do not create addi
 { "variantOwnership": { "variant:super-rare-games:holo": true } }
 ```
 
-The Holo key is valid only for card number 5 in the stable `series:srg-switch` / `set:srg-switch:nintendo-switch-releases` catalog. Eligibility depends on these IDs and the numbered slot metadata, not display names or array order. No other variant controls are exposed.
+The Holo key is valid only for card number 5 in a release set below either stable SRG platform collection. Eligibility depends on the Super Rare series ID, platform parent, release-set metadata, and numbered slot, not display names or array order. No other variant controls are exposed.
 
-Standard progress counts unique required collectible definitions: Owned entries / required entries. Duplicates, artwork variants, or quantities do not affect completion. Optional Full Art entries remain collectible and searchable but are excluded from required set totals. SRG standard progress counts the six regular card definitions per release. Full completion counts the six regular cards plus card #5 Holo; Holo progress is also shown separately.
+Standard progress counts unique required collectible definitions: Owned entries / required entries. Duplicates, artwork variants, or quantities do not affect completion. Optional Full Art entries remain collectible and searchable but are excluded from required set totals. SRG standard progress counts the Title Card and cards #1–#5 (6 total) per release. Full completion counts those six regular cards plus card #5 Holo (7 total); Holo progress is also shown separately. Switch and Switch 2 progress remain independent, with a combined parent total available.
 
 **Permanent architecture rule:** future collections use the shared Boolean Owned model. Do not add Personal, duplicate, incoming, quantity, or version-specific ownership fields or controls without explicit approval. Future artwork variants select a representation, not extra ownership. A collection-specific owned variant must be explicitly modeled and validated like the SRG Holo exception, keyed by stable IDs.
 
 ## Migration and data preservation
 
-`migrateVault` upgrades schema versions 0–7 to v8. Before IndexedDB replaces an older active vault, it stores the exact pre-migration value once under `before-ownership-v8`; the converted v8 vault also keeps the original ownership and acquisition rows in `ownershipMigrationBackups`. Repeating migration does not reset later edits, and the same source snapshot is not archived twice.
+`migrateVault` upgrades supported older schemas through v9. Before IndexedDB replaces an older active vault, it stores the exact pre-migration value once under `before-ownership-v8`; the converted vault also keeps the original ownership and acquisition rows in `ownershipMigrationBackups`. Repeating migration does not reset later edits, and the same source snapshot is not archived twice. Reviewed migration warnings can be acknowledged by stable warning ID; the acknowledgment syncs and appears in JSON backups while the original migration rows remain recoverable.
 
 Migration rules:
 
@@ -60,7 +60,7 @@ Migration rules:
 - Explicit Holo ownership is preserved only for eligible SRG card #5 records. Duplicate quantities never imply Holo. Missing Holo data defaults to unchecked.
 - Contradictory saved Holo values are reported; the last saved value is used while the original rows remain archived.
 
-Invalid or conflicting records stop import/sync review rather than overwriting the vault. Retired fields may appear only in migration archives or while reading a legacy import; they are rejected from active v8 ownership data.
+Invalid or conflicting records stop import/sync review rather than overwriting the vault. Retired fields may appear only in migration archives or while reading a legacy import; they are rejected from active v9 ownership data.
 
 ## Backup, restore, and CSV
 
@@ -69,6 +69,14 @@ Invalid or conflicting records stop import/sync review rather than overwriting t
 - **CSV import** accepts the canonical Boolean format and older quantity-based CSV exports. Legacy rows are grouped by collectible ID; only Personal > 0 makes a collectible Owned. Incoming and duplicate-only rows do not. Old source rows are archived, ambiguous duplicate-only records are called out, and explicit Holo values remain independent. Imports update known catalog items only.
 - New manual items and catalog-added definitions default to Missing, unless an explicit first-time ownership confirmation is part of that catalog import. Reapplying a catalog preserves existing Owned/Missing and Holo choices.
 - Back up before moving browser profiles or clearing browser storage.
+
+## Super Rare Games catalog
+
+Super Rare Games has one parent collection with independent **Nintendo Switch** and **Nintendo Switch 2** platform sets. Existing Switch releases #001–#151 are reconciled to official release numbers and titles during the supported schema migration; new verified releases include Switch #152–#164 and Switch 2 #001–#004. New entries start Missing. Each release uses Title Card plus cards #1–#5; card #5 also supports independent Holo ownership. Games that share one official card release number remain separate game sets under that number, each with its own cards, ownership, and progress. The existing combined Dark Deity set remains flagged for review and is not split. See [docs/srg-catalog.md](docs/srg-catalog.md) for the legacy correction map and source details.
+
+Use **Check for New Releases** to query public Shopify product feeds through the same-origin Worker API. Individual trading-card listings, including sold-out listings, can be previewed and added; game products, bundles, and multi-pack listings are excluded. Possible numbering gaps are review hints only and never generate records. **Add New Card Set** is the manual fallback. Catalog additions preserve existing set/card IDs and ownership, and new definitions default to Missing. The app stores the last successful check time locally and in sync snapshots. See [docs/srg-catalog.md](docs/srg-catalog.md) for schema, identity, source, and maintenance details.
+
+Only official product source URLs and metadata are stored. Pack/product photography is not assigned to individual card records because it does not verify the exact card face; missing images use the existing placeholder. Official imagery remains copyrighted by its respective rights holders and should not be copied into this repository without permission.
 
 ## Tests and build
 
@@ -95,7 +103,7 @@ The public Pages origin and the Worker origin have separate browser storage. Use
 
 ## Super Rare Games workbook import
 
-The Python importer reads the `Switch Games` worksheet, requires the `Game`, `Card #`, `Personal`, and `Dupes` headers, checks each release has Title and cards 1–5, reads the green/yellow title formatting, and validates namespaced card IDs. All games go into the shared **Nintendo Switch releases** set. The workbook is not modified. Original quantity columns are stored only in the migration archive, while active ownership uses `Personal > 0` as Owned. Duplicate-only rows remain Missing and are reported for review. Green/yellow completion markers are compared against regular Owned state; mismatches are reported, never corrected silently.
+The Python importer reads the `Switch Games` worksheet, requires the `Game`, `Card #`, `Personal`, and `Dupes` headers, checks each release has Title and cards 1–5, reads the green/yellow title formatting, and validates namespaced card IDs. Its schema-8 transfer package groups cards under the historical Nintendo Switch parent; importing it into the app migrates cards into separate per-game release sets while preserving the original card IDs and ownership. The workbook is not modified. Original quantity columns are stored only in the migration archive, while active ownership uses `Personal > 0` as Owned. Duplicate-only rows remain Missing and are reported for review. Green/yellow completion markers are compared against regular Owned state; mismatches are reported, never corrected silently.
 
 ```sh
 python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" private-data/card-vault-srg-import.json
@@ -107,7 +115,7 @@ python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" 
 
 The public Naruto catalog is built from NarutoDB's North American Kayou set list and eight set pages. `python scripts/build_naruto_catalog.py` validates expected set counts, rarity totals, IDs, numbers, names, and image hosts before writing `public/naruto-catalog.json`. The public file contains catalog metadata and remote image URLs, not ownership.
 
-The Naruto update adds all eight sets and verified card definitions. NREA02 and NREA03 retain their visibility choices; other sets start hidden. New definitions are Missing. The provisional inventory converter validates the user-provided ZIP and emits a schema-v8 backup with Boolean ownership and a private legacy source archive:
+The Naruto update adds all eight sets and verified card definitions. NREA02 and NREA03 retain their visibility choices; other sets start hidden. New definitions are Missing. The provisional inventory converter validates the user-provided ZIP and emits a schema-8 transfer backup with Boolean ownership and a private legacy source archive; the app migrates it to the current schema on import:
 
 ```sh
 python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-package.zip" private-data/card-vault-naruto-import.json
