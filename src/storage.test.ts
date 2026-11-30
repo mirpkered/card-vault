@@ -50,7 +50,7 @@ describe('IndexedDB ownership migration', () => {
     db.close();
 
     const migrated = await loadVault();
-    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.schemaVersion).toBe(9);
     expect(migrated.catalog.ownership).toEqual([{ cardId, owned: true, updatedAt: 'legacy' }]);
     expect(migrated.ownershipMigrationBackups[0].ownershipRecords).toEqual([legacyOwnership]);
     expect(migrated.ownershipMigrationBackups[0].acquisitionRecords).toEqual([{ id: 'incoming:test', cardId, quantity: 1, status: 'incoming' }]);
@@ -64,15 +64,17 @@ describe('IndexedDB ownership migration', () => {
     ]);
     verifyDb.close();
     expect(savedOriginal).toEqual(original);
-    expect((savedCurrent as VaultData).schemaVersion).toBe(8);
+    expect((savedCurrent as VaultData).schemaVersion).toBe(9);
 
     const edited: VaultData = {
       ...migrated,
+      ownershipMigrationAcknowledgments: [`ownership-migration:duplicate-only:${cardId}`],
       catalog: { ...migrated.catalog, ownership: [{ cardId, owned: false, updatedAt: 'later edit' }] },
     };
     await saveVault(edited);
     const reloaded = await loadVault();
     expect(reloaded.catalog.ownership[0]).toMatchObject({ cardId, owned: false, updatedAt: 'later edit' });
+    expect(reloaded.ownershipMigrationAcknowledgments).toEqual([`ownership-migration:duplicate-only:${cardId}`]);
     expect(reloaded.ownershipMigrationBackups).toHaveLength(1);
   });
 });

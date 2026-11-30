@@ -265,6 +265,8 @@ export function applyUnionArenaCatalogUpdate(vault: VaultData, update: UnionAren
   const next: VaultData = {
     schemaVersion: vault.schemaVersion, updatedAt: new Date().toISOString(),
     ownershipMigrationBackups: vault.ownershipMigrationBackups,
+    ownershipMigrationAcknowledgments: vault.ownershipMigrationAcknowledgments,
+    ...(vault.srgCatalogLastCheckedAt ? { srgCatalogLastCheckedAt: vault.srgCatalogLastCheckedAt } : {}),
     catalog: {
       ...vault.catalog,
       publishers: [...publishers.values()], franchises: [...franchises.values()], series: [...seriesRecords.values()],
