@@ -1,4 +1,4 @@
-import { emptyVault, type Catalog, type VaultData } from './domain';
+import { initialVault, type Catalog, type VaultData } from './domain';
 
 export type MergeChoice = 'device' | 'private';
 export type MergeConflict = {
@@ -31,11 +31,13 @@ export function vaultsEqual(left: VaultData, right: VaultData): boolean {
 }
 
 export function isPristineVault(value: VaultData): boolean {
-  return same(value.catalog, emptyVault().catalog);
+  return same(value.catalog, initialVault().catalog) && value.ownershipMigrationAcknowledgments.length === 0 && !value.srgCatalogLastCheckedAt;
 }
 
 export function shouldSaveRecoveryBeforeRemoteRefresh(device: VaultData, privateCopy: VaultData): boolean {
-  return !isPristineVault(device) && !same(device.catalog, privateCopy.catalog);
+  return !isPristineVault(device) && (!same(device.catalog, privateCopy.catalog)
+    || !same(device.ownershipMigrationAcknowledgments, privateCopy.ownershipMigrationAcknowledgments)
+    || device.srgCatalogLastCheckedAt !== privateCopy.srgCatalogLastCheckedAt);
 }
 
 /**
@@ -45,6 +47,9 @@ export function shouldSaveRecoveryBeforeRemoteRefresh(device: VaultData, private
 export function prepareVaultMerge(device: VaultData, privateCopy: VaultData): VaultMergePlan {
   const merged = { ...privateCopy, catalog: { ...privateCopy.catalog } } as VaultData;
   merged.ownershipMigrationBackups = [...privateCopy.ownershipMigrationBackups];
+  merged.ownershipMigrationAcknowledgments = [...new Set([...(privateCopy.ownershipMigrationAcknowledgments ?? []), ...(device.ownershipMigrationAcknowledgments ?? [])])];
+  const checkTimes = [device.srgCatalogLastCheckedAt, privateCopy.srgCatalogLastCheckedAt].filter((value): value is string => !!value).sort();
+  merged.srgCatalogLastCheckedAt = checkTimes.at(-1);
   const catalog = merged.catalog as unknown as Record<keyof Catalog, SyncRecord[]>;
   const conflicts: MergeConflict[] = [];
   let deviceOnly = 0;

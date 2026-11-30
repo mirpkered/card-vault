@@ -5,3 +5,4 @@ __pycache__/
 *.local
 private-data/
 worker/.dev.vars
+.wrangler/

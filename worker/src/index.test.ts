@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyVault } from '../../src/domain';
-import { assertExpectedRevision, migrateRemoteSnapshot, serializeCanonicalSnapshot } from './index';
+import worker, { assertExpectedRevision, migrateRemoteSnapshot, serializeCanonicalSnapshot, type Env } from './index';
 
 describe('canonical private snapshots', () => {
   it('serves schema 2 snapshots as migrated data without changing their source', () => {
@@ -16,7 +16,7 @@ describe('canonical private snapshots', () => {
 
     const migrated = migrateRemoteSnapshot(old);
 
-    expect(migrated.schemaVersion).toBe(8);
+    expect(migrated.schemaVersion).toBe(9);
     expect(migrated.catalog.cards).toContainEqual({ id: 'set:kayou-naruto-nrea02:R001', setId: 'set:kayou-naruto-nrea02', number: 'R001', name: 'Test card' });
     expect(migrated.catalog.ownership[0]).toMatchObject({ owned: true });
     expect(migrated.catalog.ownership[0]).not.toHaveProperty('personal');
@@ -55,5 +55,118 @@ describe('private snapshot storage', () => {
     expect(compact).not.toContain('\n  ');
     expect(JSON.parse(compact)).toEqual(vault);
     expect(compact.length).toBeLessThan(JSON.stringify(vault, null, 2).length);
+  });
+});
+
+describe('public Super Rare Games catalog discovery', () => {
+  const request = () => new Request('https://collect.example/api/catalog/srg/releases');
+  const env: Env = { ASSETS: { fetch: async () => new Response('not found', { status: 404 }) } };
+
+  it('parses both platform release formats from the official product feed and excludes bundles', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(JSON.stringify({ products: [
+      { id: 1, title: 'TC#152: Out of Sight - Trading Card Booster Pack', handle: 'tc-152-out-of-sight-trading-card-booster-pack', product_type: 'Trading Cards', body_html: '<p>Release Date: 12th March, 2026</p>' },
+      { id: 2, title: 'SW2 TC#04: Little Rocket Lab - Trading Card Pack', handle: 'sw2-tc-04-little-rocket-lab-trading-card-pack', product_type: 'Trading Cards' },
+      { id: 3, title: 'MTC#48: Bundle - Trading Card Bundle', handle: 'mtc-48-bundle', product_type: 'Trading Cards' },
+    ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    try {
+      const response = await worker.fetch(request(), env);
+      const body = await response.json() as { releases: Array<{ platformId: string; releaseNumber: string; gameTitle: string; releaseDate?: string; verificationStatus: string }> };
+      expect(response.status).toBe(200);
+      expect(body.releases).toHaveLength(2);
+      expect(body.releases).toEqual(expect.arrayContaining([
+        expect.objectContaining({ platformId: 'nintendo-switch', releaseNumber: '152', gameTitle: 'Out of Sight', releaseDate: '2026-03-12', verificationStatus: 'verified' }),
+        expect.objectContaining({ platformId: 'nintendo-switch-2', releaseNumber: '004', gameTitle: 'Little Rocket Lab', verificationStatus: 'verified' }),
+      ]));
+    } finally { globalThis.fetch = originalFetch; }
+  });
+
+  it('paginates the public all-products feed when Shopify omits Link headers', async () => {
+    const originalFetch = globalThis.fetch;
+    const requested: URL[] = [];
+    globalThis.fetch = async (input) => {
+      const url = new URL(String(input));
+      requested.push(url);
+      if (url.pathname !== '/collections/all/products.json') {
+        return new Response(JSON.stringify({ products: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (url.searchParams.get('page') === '2') {
+        return new Response(JSON.stringify({ products: [{ id: 164, title: 'TC#164: KILL KNIGHT - Trading Card Booster Pack', handle: 'tc-164-kill-knight-trading-card-booster-pack', product_type: 'Trading Cards' }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      const products = Array.from({ length: 250 }, (_, index) => ({ id: index + 1000, title: `Unrelated product ${index}`, handle: `unrelated-product-${index}`, product_type: 'Merch' }));
+      return new Response(JSON.stringify({ products }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      const response = await worker.fetch(request(), env);
+      const body = await response.json() as { releases: Array<{ platformId: string; releaseNumber: string; gameTitle: string }> };
+      expect(response.status).toBe(200);
+      expect(body.releases).toEqual([expect.objectContaining({ platformId: 'nintendo-switch', releaseNumber: '164', gameTitle: 'KILL KNIGHT' })]);
+      expect(requested.some((url) => url.pathname === '/collections/all/products.json' && url.searchParams.get('page') === '2')).toBe(true);
+    } finally { globalThis.fetch = originalFetch; }
+  });
+
+  it('honors Retry-After for a rate-limited official feed and retries safely', async () => {
+    const originalFetch = globalThis.fetch;
+    let attempts = 0;
+    globalThis.fetch = async () => {
+      attempts++;
+      if (attempts === 1) return new Response('rate limited', { status: 429, headers: { 'Retry-After': '0' } });
+      return new Response(JSON.stringify({ products: [{ id: 164, title: 'TC#164: KILL KNIGHT - Trading Card Booster Pack', handle: 'tc-164-kill-knight-trading-card-booster-pack', product_type: 'Trading Cards' }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      const response = await worker.fetch(request(), env);
+      const body = await response.json() as { releases: Array<{ releaseNumber: string }> };
+      expect(response.status).toBe(200);
+      expect(body.releases.map((release) => release.releaseNumber)).toEqual(['164']);
+      expect(attempts).toBe(2);
+    } finally { globalThis.fetch = originalFetch; }
+  });
+
+  it('reuses a successful discovery snapshot and deduplicates repeated product records', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalCaches = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+    const entries = new Map<string, Response>();
+    const cache = {
+      match: async (request: Request) => entries.get(request.url)?.clone(),
+      put: async (request: Request, response: Response) => { entries.set(request.url, response.clone()); },
+    };
+    Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: cache } });
+    let upstreamCalls = 0;
+    globalThis.fetch = async () => {
+      upstreamCalls++;
+      const product = { id: 152, title: 'TC#152: Out of Sight - Trading Card Booster Pack', handle: 'tc-152-out-of-sight-trading-card-booster-pack', product_type: 'Trading Cards' };
+      return new Response(JSON.stringify({ products: [product, product] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      const first = await worker.fetch(request(), env);
+      const firstBody = await first.json() as { releases: Array<{ platformId: string; releaseNumber: string; gameTitle: string }> };
+      const second = await worker.fetch(request(), env);
+      const secondBody = await second.json() as { releases: Array<{ platformId: string; releaseNumber: string; gameTitle: string }> };
+      expect(first.status).toBe(200);
+      expect(second.status).toBe(200);
+      expect(first.headers.get('Cache-Control')).toContain('max-age=900');
+      expect(firstBody.releases).toHaveLength(1);
+      expect(firstBody.releases[0]).toMatchObject({ platformId: 'nintendo-switch', releaseNumber: '152', gameTitle: 'Out of Sight' });
+      expect(secondBody.releases).toEqual(firstBody.releases);
+      expect(upstreamCalls).toBe(1);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalCaches) Object.defineProperty(globalThis, 'caches', originalCaches);
+      else Reflect.deleteProperty(globalThis, 'caches');
+    }
+  });
+
+  it('returns a safe error if all official catalog sources fail', async () => {
+    const originalFetch = globalThis.fetch;
+    let attempts = 0;
+    globalThis.fetch = async () => { attempts++; return new Response('unavailable', { status: 429, headers: { 'Retry-After': '0' } }); };
+    try {
+      const response = await worker.fetch(request(), env);
+      const body = await response.json() as { error: string; message: string };
+      expect(response.status).toBe(502);
+      expect(body.error).toBe('catalog_unavailable');
+      expect(body.message).toContain('existing collection was not changed');
+      expect(attempts).toBe(3);
+    } finally { globalThis.fetch = originalFetch; }
   });
 });

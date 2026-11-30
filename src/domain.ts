@@ -1,3 +1,7 @@
+import { initialSrgReleaseSeeds, type SrgPlatformId, type SrgReleaseSeed } from './srgCatalogManifest';
+import { legacySrgReleaseCorrection } from './srgLegacyReleaseCorrections';
+export type { SrgPlatformId } from './srgCatalogManifest';
+
 export type Catalog = {
   publishers: Publisher[];
   franchises: Franchise[];
@@ -12,7 +16,8 @@ export type Franchise = { id: string; publisherId: string; name: string };
 export type CollectionCategory = 'cards' | 'media' | 'misc';
 export type Series = { id: string; franchiseId?: string; name: string; category?: CollectionCategory; releaseYear?: number; platform?: string; collectionType?: string };
 export type SourceCompletionIndicator = 'complete' | 'incomplete' | 'unmarked';
-export type CardSet = { id: string; seriesId: string; name: string; releaseNumber?: string; expectedCardCount?: number; rarityScheme?: string[]; tracked: boolean; archived?: boolean; sourceCompletionIndicator?: SourceCompletionIndicator; sourceRow?: number };
+export type SrgCardStructure = { titleCard: true; numberedCards: string[]; holoNumbers: string[] };
+export type CardSet = { id: string; seriesId: string; name: string; releaseNumber?: string; expectedCardCount?: number; rarityScheme?: string[]; tracked: boolean; archived?: boolean; sourceCompletionIndicator?: SourceCompletionIndicator; sourceRow?: number; parentSetId?: string; platformId?: SrgPlatformId; setKind?: 'platform' | 'release'; cardStructure?: SrgCardStructure; releaseDate?: string; sourceUrl?: string; sourceVerification?: 'official' | 'manual' | 'review'; sourceArchiveSetId?: string };
 export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string };
 export type CardVariant = {
   id: string;
@@ -35,11 +40,16 @@ export type OwnershipMigrationBackup = {
   ambiguousDuplicateOnlyCardIds: string[];
   conflictingHoloCardIds: string[];
 };
-export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog; ownershipMigrationBackups: OwnershipMigrationBackup[] };
+export type MigrationWarningType = 'duplicate-only' | 'holo-conflict';
+export type MigrationWarning = { id: string; backupId: string; type: MigrationWarningType; cardId: string; cardName: string; cardNumber: string; setName: string; seriesName: string; explanation: string };
+export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog; ownershipMigrationBackups: OwnershipMigrationBackup[]; ownershipMigrationAcknowledgments: string[]; srgCatalogLastCheckedAt?: string };
 
-export const CURRENT_SCHEMA_VERSION = 8;
+export const CURRENT_SCHEMA_VERSION = 9;
 export const SRG_SERIES_ID = 'series:srg-switch';
 export const SRG_SET_ID = 'set:srg-switch:nintendo-switch-releases';
+export const SRG_SWITCH2_SET_ID = 'set:srg-switch:nintendo-switch-2';
+export const SRG_DEFAULT_CARD_STRUCTURE: SrgCardStructure = { titleCard: true, numberedCards: ['1', '2', '3', '4', '5'], holoNumbers: ['5'] };
+export const SRG_PLATFORM_SET_IDS: Record<SrgPlatformId, string> = { 'nintendo-switch': SRG_SET_ID, 'nintendo-switch-2': SRG_SWITCH2_SET_ID };
 export const emptyCatalog = (): Catalog => ({ publishers: [], franchises: [], series: [], sets: [], cards: [], variants: [], ownership: [] });
 export function starterCatalog(): Catalog {
   return {
@@ -53,12 +63,195 @@ export function starterCatalog(): Catalog {
     sets: [
       { id: 'set:kayou-naruto-nrea02', seriesId: 'series:kayou-naruto', name: 'NREA02', tracked: true },
       { id: 'set:kayou-naruto-nrea03', seriesId: 'series:kayou-naruto', name: 'NREA03', tracked: true },
-      { id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch releases', tracked: true },
+      { id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch', tracked: true, platformId: 'nintendo-switch', setKind: 'platform' },
+      { id: SRG_SWITCH2_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch 2', tracked: true, platformId: 'nintendo-switch-2', setKind: 'platform' },
       { id: 'set:media:snl-dvds:collection', seriesId: 'series:media:snl-dvds', name: 'DVD collection', tracked: true },
     ], cards: [], variants: [], ownership: [],
   };
 }
-export const emptyVault = (): VaultData => ({ schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), catalog: starterCatalog(), ownershipMigrationBackups: [] });
+export function emptyVault(): VaultData {
+  return { schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), catalog: starterCatalog(), ownershipMigrationBackups: [], ownershipMigrationAcknowledgments: [] };
+}
+
+/** A new local install starts with the verified current Super Rare Games release seeds. */
+export function initialVault(): VaultData {
+  const blank = emptyVault();
+  return { ...blank, catalog: ensureSrgPlatformCatalog(blank.catalog) };
+}
+
+export type SrgReleaseInput = Omit<SrgReleaseSeed, 'sourceUrl'> & { sourceUrl?: string; sourceVerification?: 'official' | 'manual'; tracked?: boolean; existingSetId?: string };
+export type SrgReleaseAddResult = { catalog: Catalog; set: CardSet; addedSet: boolean; cardsAdded: number; conflict?: string };
+
+export function normalizeSrgReleaseNumber(value: string | undefined): string | undefined {
+  if (!value?.trim()) return undefined;
+  const match = value.trim().match(/(?:TC#|SW2#|#)?\s*(\d{1,3}(?:\s*\/\s*\d{1,3})?)/i);
+  if (!match) return undefined;
+  return match[1].split('/').map((part) => part.trim().padStart(3, '0')).join('/');
+}
+
+export function formatSrgReleaseLabel(set: Pick<CardSet, 'name' | 'releaseNumber'>): string {
+  const number = normalizeSrgReleaseNumber(set.releaseNumber);
+  return number ? `#${number} - ${set.name}` : set.name;
+}
+
+function srgSlug(value: string): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'release';
+}
+
+function normalizedSrgTitle(value: string): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+export function srgReleaseSetId(platformId: SrgPlatformId, releaseNumber: string, gameTitle: string): string {
+  const number = normalizeSrgReleaseNumber(releaseNumber) ?? 'manual';
+  const platformSlug = platformId === 'nintendo-switch' ? 'nintendo-switch' : 'nintendo-switch-2';
+  const code = platformId === 'nintendo-switch' ? 'tc' : 'sw2';
+  return `set:srg-switch:${platformSlug}:${code}-${number.replace('/', '-')}:${srgSlug(gameTitle)}`;
+}
+
+function releaseSlots(): Omit<CardDefinition, 'id' | 'setId'>[] {
+  return [
+    { number: 'Title', slot: 'title', name: 'Title Card', category: 'Title' },
+    ...SRG_DEFAULT_CARD_STRUCTURE.numberedCards.map((number) => ({ number, slot: 'numbered' as const, name: `Card ${number}`, category: 'Numbered' })),
+  ];
+}
+
+export function addSrgRelease(catalog: Catalog, input: SrgReleaseInput): SrgReleaseAddResult {
+  if (!catalog.series.some((series) => series.id === SRG_SERIES_ID)) return { catalog, set: {} as CardSet, addedSet: false, cardsAdded: 0, conflict: 'The Super Rare Games collection is missing.' };
+  const parentSetId = SRG_PLATFORM_SET_IDS[input.platformId];
+  const canonicalNumber = normalizeSrgReleaseNumber(input.releaseNumber);
+  if (!canonicalNumber || !input.gameTitle.trim()) return { catalog, set: {} as CardSet, addedSet: false, cardsAdded: 0, conflict: 'A release number and game title are required.' };
+  const titleKey = normalizedSrgTitle(input.gameTitle);
+  const existing = catalog.sets.find((set) => set.id === input.existingSetId && set.seriesId === SRG_SERIES_ID && set.parentSetId === parentSetId)
+    ?? catalog.sets.find((set) => set.seriesId === SRG_SERIES_ID && set.parentSetId === parentSetId
+      && normalizedSrgTitle(set.name) === titleKey
+      && (!set.releaseNumber || normalizeSrgReleaseNumber(set.releaseNumber) === canonicalNumber));
+  const id = existing?.id ?? srgReleaseSetId(input.platformId, canonicalNumber, input.gameTitle);
+  const idCollision = catalog.sets.find((set) => set.id === id && set.id !== existing?.id && (!set.parentSetId || set.parentSetId !== parentSetId || normalizedSrgTitle(set.name) !== titleKey));
+  if (idCollision) return { catalog, set: idCollision, addedSet: false, cardsAdded: 0, conflict: `Release ID ${id} is already used by another set.` };
+
+  const previous = existing ?? catalog.sets.find((set) => set.id === id);
+  const set: CardSet = {
+    ...(previous ?? {} as CardSet),
+    id, seriesId: SRG_SERIES_ID, name: input.gameTitle.trim(), releaseNumber: canonicalNumber,
+    tracked: previous?.tracked ?? input.tracked ?? true, parentSetId, platformId: input.platformId,
+    setKind: 'release', cardStructure: SRG_DEFAULT_CARD_STRUCTURE, expectedCardCount: 6,
+    ...(input.releaseDate ? { releaseDate: input.releaseDate } : previous?.releaseDate ? { releaseDate: previous.releaseDate } : {}),
+    ...(input.sourceUrl ? { sourceUrl: input.sourceUrl } : previous?.sourceUrl ? { sourceUrl: previous.sourceUrl } : {}),
+    ...(input.sourceVerification ? { sourceVerification: input.sourceVerification } : previous?.sourceVerification ? { sourceVerification: previous.sourceVerification } : {}),
+  };
+  const groupCards = catalog.cards.filter((card) => card.setId === id);
+  const byNumber = new Map(groupCards.map((card) => [card.number.trim().toLowerCase(), card]));
+  const nextCards = [...catalog.cards];
+  const nextOwnership = [...catalog.ownership];
+  let cardsAdded = 0;
+  for (const slot of releaseSlots()) {
+    const key = slot.number.toLowerCase();
+    let card = byNumber.get(key);
+    if (!card) {
+      card = { ...slot, id: `${id}:${slot.number === 'Title' ? 'title' : slot.number}`, setId: id, releaseName: set.name, releaseNumber: canonicalNumber, releaseSourceCompletionIndicator: 'unmarked' };
+      if (nextCards.some((item) => item.id === card!.id)) return { catalog, set, addedSet: false, cardsAdded: 0, conflict: `Card ID ${card.id} is already used by another record.` };
+      nextCards.push(card);
+      cardsAdded++;
+    } else {
+      const index = nextCards.findIndex((item) => item.id === card!.id);
+      nextCards[index] = { ...card, setId: id, releaseName: set.name, releaseNumber: canonicalNumber, slot: slot.slot };
+    }
+  }
+  const sets = previous
+    ? catalog.sets.map((item) => item.id === id ? set : item)
+    : [...catalog.sets, set];
+  const withParent = catalog.sets.some((item) => item.id === parentSetId)
+    ? sets
+    : [...sets, { id: parentSetId, seriesId: SRG_SERIES_ID, name: input.platformId === 'nintendo-switch' ? 'Nintendo Switch' : 'Nintendo Switch 2', tracked: true, platformId: input.platformId, setKind: 'platform' as const }];
+  return { catalog: { ...catalog, sets: withParent, cards: nextCards, ownership: nextOwnership }, set, addedSet: !previous, cardsAdded };
+}
+
+function ensureSrgPlatformCatalog(source: Catalog): Catalog {
+  if (!source.series.some((series) => series.id === SRG_SERIES_ID)) return source;
+  let sets = [...source.sets];
+  const ensurePlatform = (platformId: SrgPlatformId, id: string, name: string, trackedDefault: boolean) => {
+    const existing = sets.find((set) => set.id === id);
+    const platform: CardSet = { ...(existing ?? {} as CardSet), id, seriesId: SRG_SERIES_ID, name, tracked: existing?.tracked ?? trackedDefault, platformId, setKind: 'platform' };
+    delete platform.parentSetId;
+    delete platform.expectedCardCount;
+    sets = existing ? sets.map((set) => set.id === id ? platform : set) : [...sets, platform];
+  };
+  const switchWasTracked = sets.find((set) => set.id === SRG_SET_ID)?.tracked ?? true;
+  ensurePlatform('nintendo-switch', SRG_SET_ID, 'Nintendo Switch', switchWasTracked);
+  ensurePlatform('nintendo-switch-2', SRG_SWITCH2_SET_ID, 'Nintendo Switch 2', true);
+
+  const cards = [...source.cards];
+  const archivedSources = sets.filter((set) => set.seriesId === SRG_SERIES_ID && set.archived === true && set.id !== SRG_SET_ID && set.id !== SRG_SWITCH2_SET_ID).sort((a, b) => b.id.length - a.id.length);
+  const legacyGroups = new Map<string, { sourceSet?: CardSet; title: string; releaseNumber?: string; cards: CardDefinition[] }>();
+  for (const card of cards) {
+    if (card.setId !== SRG_SET_ID && card.setId !== SRG_SWITCH2_SET_ID) continue;
+    const sourceSet = archivedSources.find((candidate) => card.id.startsWith(`${candidate.id}:`));
+    const title = card.releaseName?.trim() || sourceSet?.name || 'Unlabeled Super Rare release';
+    const groupKey = sourceSet?.id ?? `${card.setId}:${normalizedSrgTitle(title)}:${card.releaseNumber ?? ''}`;
+    const group = legacyGroups.get(groupKey) ?? { sourceSet, title, releaseNumber: card.releaseNumber ?? sourceSet?.releaseNumber, cards: [] };
+    group.cards.push(card);
+    legacyGroups.set(groupKey, group);
+  }
+  const cardsById = new Map(cards.map((card) => [card.id, card]));
+  const existingReleaseSets = sets.filter((set) => set.seriesId === SRG_SERIES_ID && set.setKind === 'release' && set.parentSetId);
+  const createdChildren: CardSet[] = [];
+  for (const group of legacyGroups.values()) {
+    const platformId: SrgPlatformId = group.cards[0]?.setId === SRG_SWITCH2_SET_ID ? 'nintendo-switch-2' : 'nintendo-switch';
+    const parentSetId = SRG_PLATFORM_SET_IDS[platformId];
+    const knownChild = existingReleaseSets.find((set) => (group.sourceSet && set.sourceArchiveSetId === group.sourceSet.id)
+      || (set.parentSetId === parentSetId && normalizedSrgTitle(set.name) === normalizedSrgTitle(group.title)
+        && (!group.releaseNumber || !set.releaseNumber || normalizeSrgReleaseNumber(group.releaseNumber) === normalizeSrgReleaseNumber(set.releaseNumber))));
+    const correction = group.sourceSet
+      ? legacySrgReleaseCorrection(group.sourceSet.name) ?? legacySrgReleaseCorrection(group.title)
+      : undefined;
+    const applyCorrection = correction && knownChild?.sourceVerification !== 'manual' ? correction : undefined;
+    const newId = knownChild?.id ?? `set:srg-switch:${platformId}:legacy:${srgSlug(group.sourceSet?.id ?? `${group.title}-${group.releaseNumber ?? ''}`)}`;
+    const child: CardSet = {
+      ...(knownChild ?? {} as CardSet), id: newId, seriesId: SRG_SERIES_ID,
+      name: applyCorrection?.verification === 'official' ? applyCorrection.officialTitle : knownChild?.name ?? group.title,
+      ...(applyCorrection ? { releaseNumber: applyCorrection.releaseNumber } : group.releaseNumber ? { releaseNumber: normalizeSrgReleaseNumber(group.releaseNumber) ?? group.releaseNumber } : knownChild?.releaseNumber ? { releaseNumber: knownChild.releaseNumber } : {}),
+      tracked: knownChild?.tracked ?? (sets.find((set) => set.id === parentSetId)?.tracked ?? true), parentSetId, platformId,
+      setKind: 'release', cardStructure: SRG_DEFAULT_CARD_STRUCTURE, expectedCardCount: 6,
+      ...(group.sourceSet ? { sourceArchiveSetId: group.sourceSet.id } : knownChild?.sourceArchiveSetId ? { sourceArchiveSetId: knownChild.sourceArchiveSetId } : {}),
+      ...(group.sourceSet?.sourceRow !== undefined ? { sourceRow: group.sourceSet.sourceRow } : knownChild?.sourceRow !== undefined ? { sourceRow: knownChild.sourceRow } : {}),
+      ...(group.sourceSet?.sourceCompletionIndicator ? { sourceCompletionIndicator: group.sourceSet.sourceCompletionIndicator } : knownChild?.sourceCompletionIndicator ? { sourceCompletionIndicator: knownChild.sourceCompletionIndicator } : {}),
+      ...(applyCorrection?.sourceUrl ? { sourceUrl: applyCorrection.sourceUrl } : knownChild?.sourceUrl ? { sourceUrl: knownChild.sourceUrl } : {}),
+      ...(applyCorrection ? { sourceVerification: applyCorrection.verification } : correction && knownChild?.sourceVerification === 'manual' ? { sourceVerification: 'manual' as const } : group.sourceSet ? { sourceVerification: 'review' as const } : knownChild?.sourceVerification ? { sourceVerification: knownChild.sourceVerification } : {}),
+      ...(knownChild?.releaseDate ? { releaseDate: knownChild.releaseDate } : {}),
+    };
+    const setIndex = sets.findIndex((set) => set.id === child.id);
+    if (setIndex < 0) createdChildren.push(child);
+    else sets[setIndex] = child;
+    for (const oldCard of group.cards) {
+      const current = cardsById.get(oldCard.id)!;
+      const canonical = {
+        ...current, setId: child.id,
+        releaseName: applyCorrection?.verification === 'official' ? child.name : current.releaseName ?? child.name,
+        ...(applyCorrection?.releaseNumber ?? current.releaseNumber ?? child.releaseNumber ? { releaseNumber: applyCorrection?.releaseNumber ?? current.releaseNumber ?? child.releaseNumber } : {}),
+      };
+      cardsById.set(current.id, canonical);
+    }
+  }
+  sets = [...sets.filter((set) => !createdChildren.some((child) => child.id === set.id)), ...createdChildren];
+
+  // Existing individual Switch sets are promoted to release children without changing IDs or status flags.
+  for (const set of [...sets]) {
+    if (set.seriesId !== SRG_SERIES_ID || set.id === SRG_SET_ID || set.id === SRG_SWITCH2_SET_ID || set.archived || set.setKind === 'release') continue;
+    const setCards = cardsById ? [...cardsById.values()].filter((card) => card.setId === set.id) : [];
+    if (!setCards.length) continue;
+    const promoted: CardSet = { ...set, parentSetId: SRG_SET_ID, platformId: 'nintendo-switch', setKind: 'release', cardStructure: SRG_DEFAULT_CARD_STRUCTURE, expectedCardCount: 6 };
+    sets = sets.map((candidate) => candidate.id === set.id ? promoted : candidate);
+  }
+  const rehomedCards = [...cardsById.values()];
+  let result: Catalog = { ...source, sets, cards: rehomedCards };
+  for (const seed of initialSrgReleaseSeeds) {
+    const added = addSrgRelease(result, { ...seed, sourceVerification: 'official', tracked: true });
+    if (added.conflict) throw new Error(`Super Rare Games catalog migration failed: ${added.conflict}`);
+    result = added.catalog;
+  }
+  return result;
+}
 
 function ensureSnlDvdCollection<T extends { series: Series[]; sets: CardSet[] }>(catalog: T): T {
   const seriesId = 'series:media:snl-dvds';
@@ -86,7 +279,7 @@ function consolidateSrgReleases(catalog: Catalog): Catalog {
     delete archived.expectedCardCount;
     return archived;
   });
-  const aggregate: CardSet = { ...(priorAggregate ?? {} as CardSet), id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch releases', tracked };
+  const aggregate: CardSet = { ...(priorAggregate ?? {} as CardSet), id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch', tracked, platformId: 'nintendo-switch', setKind: 'platform' };
   delete aggregate.expectedCardCount;
   delete aggregate.archived;
   const aggregateExists = sets.some((set) => set.id === SRG_SET_ID);
@@ -115,10 +308,13 @@ export type ReleaseMarkerReview = {
 };
 
 export function isSrgHoloEligible(card: CardDefinition, sets: CardSet[]): boolean {
-  return card.setId === SRG_SET_ID
-    && sets.some((set) => set.id === SRG_SET_ID && set.seriesId === SRG_SERIES_ID)
+  const set = sets.find((item) => item.id === card.setId);
+  const platformSet = set?.parentSetId ? sets.find((item) => item.id === set.parentSetId) : set;
+  const supportsHolo = set?.cardStructure?.holoNumbers ?? (platformSet?.id === SRG_SET_ID || platformSet?.id === SRG_SWITCH2_SET_ID ? ['5'] : []);
+  return !!set && set.seriesId === SRG_SERIES_ID
+    && (platformSet?.id === SRG_SET_ID || platformSet?.id === SRG_SWITCH2_SET_ID)
     && card.slot === 'numbered'
-    && card.number.trim() === '5';
+    && supportsHolo.includes(card.number.trim());
 }
 
 export function isHoloOwned(cardId: string, inventory: Ownership[]): boolean {
@@ -218,10 +414,39 @@ export function validateCatalog(catalog: Catalog): string[] {
     if (item.collectionType !== undefined && (typeof item.collectionType !== 'string' || !item.collectionType.trim())) errors.push(`Series ${item.id} has an invalid collection type.`);
   }
   for (const item of catalog.sets) if (!has('series', item.seriesId)) errors.push(`Set ${item.id} references missing series ${item.seriesId}.`);
-  for (const item of catalog.sets) if (typeof item.tracked !== 'boolean') errors.push(`Set ${item.id} must record whether it is tracked.`);
-  for (const item of catalog.sets) if (item.archived !== undefined && typeof item.archived !== 'boolean') errors.push(`Set ${item.id} has an invalid archive state.`);
+  const setsById = new Map(catalog.sets.map((set) => [set.id, set]));
+  for (const item of catalog.sets) {
+    if (typeof item.tracked !== 'boolean') errors.push(`Set ${item.id} must record whether it is tracked.`);
+    if (item.archived !== undefined && typeof item.archived !== 'boolean') errors.push(`Set ${item.id} has an invalid archive state.`);
+    if (item.parentSetId && !has('sets', item.parentSetId)) errors.push(`Set ${item.id} references missing parent set ${item.parentSetId}.`);
+    if (item.parentSetId && setsById.get(item.parentSetId)?.seriesId !== item.seriesId) errors.push(`Set ${item.id} and its parent must belong to the same collection.`);
+    if (item.platformId !== undefined && !['nintendo-switch', 'nintendo-switch-2'].includes(item.platformId)) errors.push(`Set ${item.id} has an invalid Super Rare Games platform.`);
+    if (item.releaseDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(item.releaseDate)) errors.push(`Set ${item.id} has an invalid release date.`);
+    if (item.sourceUrl !== undefined) {
+      try { if (new URL(item.sourceUrl).protocol !== 'https:') errors.push(`Set ${item.id} source URL must use HTTPS.`); }
+      catch { errors.push(`Set ${item.id} has an invalid source URL.`); }
+    }
+    if (item.sourceVerification !== undefined && !['official', 'manual', 'review'].includes(item.sourceVerification)) errors.push(`Set ${item.id} has an invalid source verification state.`);
+    if (item.cardStructure !== undefined) {
+      const structure = item.cardStructure;
+      if (!structure || structure.titleCard !== true || !Array.isArray(structure.numberedCards) || !structure.numberedCards.every((n) => typeof n === 'string' && /^\d+$/.test(n))
+        || !Array.isArray(structure.holoNumbers) || !structure.holoNumbers.every((n) => typeof n === 'string' && structure.numberedCards.includes(n))) errors.push(`Set ${item.id} has an invalid card structure.`);
+    }
+    if (item.setKind === 'release' && (!item.parentSetId || !item.platformId || !item.cardStructure?.titleCard)) errors.push(`Super Rare release ${item.id} must belong to a platform and define its card structure.`);
+    if (item.setKind !== undefined && item.setKind !== 'release' && item.setKind !== 'platform') errors.push(`Set ${item.id} has an invalid set kind.`);
+    if (item.sourceArchiveSetId && !has('sets', item.sourceArchiveSetId)) errors.push(`Set ${item.id} references missing source set ${item.sourceArchiveSetId}.`);
+  }
   for (const item of catalog.sets) if (item.expectedCardCount !== undefined && (requiredCardsBySet.get(item.id) ?? 0) !== item.expectedCardCount) errors.push(`Set ${item.id} must define exactly ${item.expectedCardCount} required cards.`);
   for (const item of catalog.cards) if (!has('sets', item.setId)) errors.push(`Card ${item.id} references missing set ${item.setId}.`);
+  for (const set of catalog.sets.filter((item) => item.seriesId === SRG_SERIES_ID && item.setKind === 'release')) {
+    const requiredNumbers = ['title', ...(set.cardStructure?.numberedCards ?? []).map((number) => number.toLowerCase())];
+    const releaseCards = catalog.cards.filter((card) => card.setId === set.id && card.countsTowardSetCompletion !== false);
+    const actualNumbers = releaseCards.map((card) => (card.slot === 'title' || card.number.toLowerCase() === 'title' ? 'title' : card.number.toLowerCase()));
+    if (new Set(requiredNumbers).size !== requiredNumbers.length || new Set(actualNumbers).size !== actualNumbers.length
+      || requiredNumbers.length !== actualNumbers.length || requiredNumbers.some((number) => !actualNumbers.includes(number))) {
+      errors.push(`Super Rare release ${set.id} must contain exactly its declared Title Card and numbered card slots.`);
+    }
+  }
   for (const item of catalog.cards) {
     if (item.character !== undefined && (typeof item.character !== 'string' || !item.character.trim())) errors.push(`Card ${item.id} has an invalid character.`);
     if (item.sport !== undefined && (typeof item.sport !== 'string' || !item.sport.trim())) errors.push(`Card ${item.id} has an invalid sport.`);
@@ -262,7 +487,42 @@ export function validateCatalog(catalog: Catalog): string[] {
 export function validateVault(value: unknown): value is VaultData {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as VaultData;
-  return candidate.schemaVersion === CURRENT_SCHEMA_VERSION && !!candidate.catalog && Array.isArray(candidate.ownershipMigrationBackups) && validateCatalog(candidate.catalog).length === 0;
+  return candidate.schemaVersion === CURRENT_SCHEMA_VERSION && !!candidate.catalog && Array.isArray(candidate.ownershipMigrationBackups)
+    && Array.isArray(candidate.ownershipMigrationAcknowledgments) && candidate.ownershipMigrationAcknowledgments.every((id) => typeof id === 'string')
+    && new Set(candidate.ownershipMigrationAcknowledgments).size === candidate.ownershipMigrationAcknowledgments.length
+    && (candidate.srgCatalogLastCheckedAt === undefined || (typeof candidate.srgCatalogLastCheckedAt === 'string' && !Number.isNaN(Date.parse(candidate.srgCatalogLastCheckedAt))))
+    && validateCatalog(candidate.catalog).length === 0;
+}
+
+export function migrationWarningId(type: MigrationWarningType, cardId: string): string {
+  return `ownership-migration:${type}:${cardId}`;
+}
+
+export function unresolvedMigrationWarnings(vault: VaultData): MigrationWarning[] {
+  const acknowledged = new Set(vault.ownershipMigrationAcknowledgments);
+  const cards = new Map(vault.catalog.cards.map((card) => [card.id, card]));
+  const sets = new Map(vault.catalog.sets.map((set) => [set.id, set]));
+  const series = new Map(vault.catalog.series.map((item) => [item.id, item]));
+  const warnings = new Map<string, MigrationWarning>();
+  for (const backup of vault.ownershipMigrationBackups) {
+    const entries: [MigrationWarningType, string[]][] = [
+      ['duplicate-only', backup.ambiguousDuplicateOnlyCardIds],
+      ['holo-conflict', backup.conflictingHoloCardIds],
+    ];
+    for (const [type, ids] of entries) for (const cardId of ids) {
+      const id = migrationWarningId(type, cardId);
+      if (acknowledged.has(id) || warnings.has(id)) continue;
+      const card = cards.get(cardId);
+      const set = card ? sets.get(card.setId) : undefined;
+      const collection = set ? series.get(set.seriesId) : undefined;
+      warnings.set(id, {
+        id, backupId: backup.id, type, cardId, cardName: card?.name ?? cardId,
+        cardNumber: card?.number ?? '', setName: set?.name ?? 'Unknown set', seriesName: collection?.name ?? 'Unknown collection',
+        explanation: type === 'duplicate-only' ? 'Older data recorded extra copies without a confirmed owned copy. This item remains Missing.' : 'Older records contained conflicting Holo values; the migrated value was retained for review.',
+      });
+    }
+  }
+  return [...warnings.values()];
 }
 
 function legacyQuantity(value: unknown, label: string): number {
@@ -382,6 +642,8 @@ export function migrateVault(value: unknown): VaultData {
 
   const timestamp = typeof source.updatedAt === 'string' ? source.updatedAt : new Date().toISOString();
   if (source.ownershipMigrationBackups !== undefined && !Array.isArray(source.ownershipMigrationBackups)) throw new Error('Migration failed: existing ownership migration backups are malformed.');
+  if (source.ownershipMigrationAcknowledgments !== undefined && (!Array.isArray(source.ownershipMigrationAcknowledgments) || !source.ownershipMigrationAcknowledgments.every((id) => typeof id === 'string'))) throw new Error('Migration failed: ownership migration acknowledgments are malformed.');
+  if (source.srgCatalogLastCheckedAt !== undefined && (typeof source.srgCatalogLastCheckedAt !== 'string' || Number.isNaN(Date.parse(source.srgCatalogLastCheckedAt)))) throw new Error('Migration failed: Super Rare Games catalog check timestamp is malformed.');
   const backups = Array.isArray(source.ownershipMigrationBackups) ? source.ownershipMigrationBackups as OwnershipMigrationBackup[] : [];
   for (const backup of backups) {
     if (!backup || typeof backup.id !== 'string' || !Number.isInteger(backup.sourceSchemaVersion) || typeof backup.migratedAt !== 'string'
@@ -392,11 +654,14 @@ export function migrateVault(value: unknown): VaultData {
     }
   }
   const converted = convertLegacyOwnership(catalog, schemaVersion, timestamp, backups);
+  const migratedCatalog = ensureSrgPlatformCatalog(converted.catalog);
   const migrated: VaultData = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     updatedAt: timestamp,
-    catalog: converted.catalog,
+    catalog: migratedCatalog,
     ownershipMigrationBackups: converted.backups,
+    ownershipMigrationAcknowledgments: [...new Set((source.ownershipMigrationAcknowledgments as string[] | undefined) ?? [])],
+    ...(source.srgCatalogLastCheckedAt ? { srgCatalogLastCheckedAt: source.srgCatalogLastCheckedAt as string } : {}),
   };
   const errors = validateCatalog(migrated.catalog);
   if (errors.length) throw new Error(`Migration failed: ${errors.join(' ')}`);
@@ -433,12 +698,82 @@ export function superRareFullCompletion(cards: CardDefinition[], inventory: Owne
   return { owned, total, percent: total ? Math.round(owned / total * 100) : 0, holoOwned, holoTotal: holoCards.length };
 }
 export function getTrackedCards(catalog: Pick<Catalog, 'sets' | 'cards'>): CardDefinition[] {
-  const trackedSetIds = new Set(catalog.sets.filter((set) => set.tracked && !set.archived).map((set) => set.id));
-  return catalog.cards.filter((card) => trackedSetIds.has(card.setId));
+  const sets = new Map(catalog.sets.map((set) => [set.id, set]));
+  const included = (setId: string) => {
+    let current = sets.get(setId);
+    const visited = new Set<string>();
+    while (current && !visited.has(current.id)) {
+      if (!current.tracked || current.archived) return false;
+      visited.add(current.id);
+      current = current.parentSetId ? sets.get(current.parentSetId) : undefined;
+    }
+    return !!sets.get(setId);
+  };
+  return catalog.cards.filter((card) => included(card.setId));
+}
+export function getCardsInSet(catalog: Pick<Catalog, 'sets' | 'cards'>, selectedSetId: string, trackedOnly = true): CardDefinition[] {
+  const setsById = new Map(catalog.sets.map((set) => [set.id, set]));
+  const selected = setsById.get(selectedSetId);
+  if (!selected) return [];
+  const belongs = (set: CardSet) => {
+    let current: CardSet | undefined = set;
+    const visited = new Set<string>();
+    while (current && !visited.has(current.id)) {
+      if (current.id === selectedSetId) return true;
+      visited.add(current.id);
+      current = current.parentSetId ? setsById.get(current.parentSetId) : undefined;
+    }
+    return false;
+  };
+  return catalog.cards.filter((card) => {
+    const set = setsById.get(card.setId);
+    if (!set || !belongs(set)) return false;
+    if (!trackedOnly) return true;
+    let current: CardSet | undefined = set;
+    const visited = new Set<string>();
+    while (current && !visited.has(current.id)) {
+      if (!current.tracked || current.archived) return false;
+      visited.add(current.id);
+      current = current.parentSetId ? setsById.get(current.parentSetId) : undefined;
+    }
+    return true;
+  });
 }
 const cardNumberCollator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 export function sortCardsByNumber(cards: CardDefinition[]): CardDefinition[] {
   return [...cards].sort((left, right) => cardNumberCollator.compare(left.number, right.number) || left.id.localeCompare(right.id));
+}
+export function sortSrgReleaseSets(sets: CardSet[]): CardSet[] {
+  const catalogOrder = new Map(sets.map((set, index) => [set.id, index]));
+  return [...sets].sort((left, right) => {
+    const leftNumber = normalizeSrgReleaseNumber(left.releaseNumber);
+    const rightNumber = normalizeSrgReleaseNumber(right.releaseNumber);
+    const byRelease = leftNumber && rightNumber ? cardNumberCollator.compare(leftNumber, rightNumber)
+      : leftNumber ? -1
+        : rightNumber ? 1
+          : (left.sourceRow ?? Number.MAX_SAFE_INTEGER) - (right.sourceRow ?? Number.MAX_SAFE_INTEGER);
+    return byRelease || (catalogOrder.get(left.id) ?? 0) - (catalogOrder.get(right.id) ?? 0);
+  });
+}
+export function sortSrgCards(cards: CardDefinition[], sets: CardSet[]): CardDefinition[] {
+  const setById = new Map(sets.map((set) => [set.id, set]));
+  const setCatalogOrder = new Map(sets.map((set, index) => [set.id, index]));
+  const slotOrder = (card: CardDefinition) => card.slot === 'title' || card.number.toLowerCase() === 'title' ? 0 : Number(card.number) || 99;
+  return [...cards].sort((left, right) => {
+    const leftSet = setById.get(left.setId);
+    const rightSet = setById.get(right.setId);
+    const leftNumber = normalizeSrgReleaseNumber(leftSet?.releaseNumber ?? left.releaseNumber ?? '999');
+    const rightNumber = normalizeSrgReleaseNumber(rightSet?.releaseNumber ?? right.releaseNumber ?? '999');
+    const byRelease = leftNumber && rightNumber ? cardNumberCollator.compare(leftNumber, rightNumber)
+      : leftNumber ? (rightSet?.sourceRow === undefined ? -1 : 1)
+        : rightNumber ? (leftSet?.sourceRow === undefined ? 1 : -1)
+          : (leftSet?.sourceRow ?? left.releaseSourceRow ?? Number.MAX_SAFE_INTEGER) - (rightSet?.sourceRow ?? right.releaseSourceRow ?? Number.MAX_SAFE_INTEGER);
+    const bySetOrder = (setCatalogOrder.get(left.setId) ?? Number.MAX_SAFE_INTEGER) - (setCatalogOrder.get(right.setId) ?? Number.MAX_SAFE_INTEGER);
+    return byRelease
+      || bySetOrder
+      || slotOrder(left) - slotOrder(right)
+      || left.id.localeCompare(right.id);
+  });
 }
 export function findConflicts(local: VaultData, remote: VaultData): string[] {
   const conflicts: string[] = [];
@@ -463,7 +798,7 @@ export function filterCards(cards: CardDefinition[], inventory: Ownership[], fil
 }
 
 export type InventoryImportValidation = { updates: Ownership[]; errors: string[]; ambiguousDuplicateOnlyCardIds: string[]; legacyRecords: LegacyOwnershipRecord[] };
-export function validateInventoryRows(rows: Record<string, string>[], cards: CardDefinition[], variants: CardVariant[] = []): InventoryImportValidation {
+export function validateInventoryRows(rows: Record<string, string>[], cards: CardDefinition[], variants: CardVariant[] = [], sets: CardSet[] = []): InventoryImportValidation {
   const errors: string[] = []; const known = new Set(cards.map((card) => card.id));
   const aggregates = new Map<string, { owned: boolean; holo?: boolean; updatedAt: string; personal: number; duplicates: number; legacy: LegacyOwnershipRecord[] }>();
   const cardsById = new Map(cards.map((card) => [card.id, card]));
@@ -477,7 +812,11 @@ export function validateInventoryRows(rows: Record<string, string>[], cards: Car
     const targetCardId = !canonicalFormat && variant?.treatment === 'full-art' && known.has(variant.cardId) ? variant.cardId : row.card_id;
     const existing = aggregates.get(targetCardId) ?? { owned: false, updatedAt: '', personal: 0, duplicates: 0, legacy: [] };
     const card = cardsById.get(row.card_id);
-    const eligibleHoloCard = !!card && isSrgHoloEligible(card, [{ id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch releases', tracked: true }]);
+    const eligibilitySets = sets.length ? sets : [
+      { id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch', tracked: true, platformId: 'nintendo-switch' as const, setKind: 'platform' as const },
+      { id: SRG_SWITCH2_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch 2', tracked: true, platformId: 'nintendo-switch-2' as const, setKind: 'platform' as const },
+    ];
+    const eligibleHoloCard = !!card && isSrgHoloEligible(card, eligibilitySets);
     const holoValue = row.holo?.trim().toLowerCase();
     if (holoValue && holoValue !== 'true' && holoValue !== 'false' && holoValue !== '1' && holoValue !== '0') errors.push(`Row ${line} has invalid Holo value; use true or false.`);
     else if (holoValue && cardsById.has(row.card_id)) {

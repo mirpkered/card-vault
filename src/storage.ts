@@ -1,4 +1,4 @@
-import { emptyVault, migrateVault, type VaultData } from './domain';
+import { initialVault, migrateVault, type VaultData } from './domain';
 
 const DB_NAME = 'card-vault';
 const STORE = 'vault';
@@ -16,13 +16,13 @@ function openVaultDb(): Promise<IDBDatabase> {
 }
 
 export async function loadVault(): Promise<VaultData> {
-  if (!('indexedDB' in globalThis)) return emptyVault();
+  if (!('indexedDB' in globalThis)) return initialVault();
   const db = await openVaultDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
     const get = store.get(KEY);
-    let result = emptyVault();
+    let result = initialVault();
     let failure: unknown;
     get.onsuccess = () => {
       try {
