@@ -25,7 +25,7 @@ The app stores the versioned vault in the current browser's IndexedDB. No accoun
 
 ## Ownership and catalog schema
 
-`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups` when needed. Schema v8 is current.
+`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups` and `ownershipMigrationAcknowledgments` when needed. Schema v9 is current.
 
 The catalog separates publishers, franchises, series, sets/lists, canonical collectible definitions, image variants and sources, and ownership. IDs are stable and namespaced, for example `publisher:kayou`, `set:kayou-naruto-nrea02`, and `set:kayou-naruto-nrea02:01`. A card number or title is never a global ID. Sets need not define rarity.
 
@@ -41,7 +41,7 @@ An absent ownership record is Missing. Extra artwork variants do not create addi
 { "variantOwnership": { "variant:super-rare-games:holo": true } }
 ```
 
-[Historical private-derived details removed; see current project documentation.]
+The Holo key is valid only for card number 5 in a release set below either stable SRG platform collection. Eligibility depends on the Super Rare series ID, platform parent, release-set metadata, and numbered slot, not display names or array order. No other variant controls are exposed.
 
 [Historical private-derived details removed; see current project documentation.]
 
@@ -49,7 +49,7 @@ An absent ownership record is Missing. Extra artwork variants do not create addi
 
 ## Migration and data preservation
 
-[Historical private-derived details removed; see current project documentation.]
+`migrateVault` upgrades supported older schemas through v9. Before IndexedDB replaces an older active vault, it stores the exact pre-migration value once under `before-ownership-v8`; the converted vault also keeps the original ownership and acquisition rows in `ownershipMigrationBackups`. Repeating migration does not reset later edits, and the same source snapshot is not archived twice. Reviewed migration warnings can be acknowledged by stable warning ID; the acknowledgment syncs and appears in JSON backups while the original migration rows remain recoverable.
 
 Migration rules:
 
@@ -60,7 +60,7 @@ Migration rules:
 - Explicit Holo ownership is preserved only for eligible SRG card #5 records. Duplicate quantities never imply Holo. Missing Holo data defaults to unchecked.
 - Contradictory saved Holo values are reported; the last saved value is used while the original rows remain archived.
 
-Invalid or conflicting records stop import/sync review rather than overwriting the vault. Retired fields may appear only in migration archives or while reading a legacy import; they are rejected from active v8 ownership data.
+Invalid or conflicting records stop import/sync review rather than overwriting the vault. Retired fields may appear only in migration archives or while reading a legacy import; they are rejected from active v9 ownership data.
 
 ## Backup, restore, and CSV
 
@@ -69,6 +69,14 @@ Invalid or conflicting records stop import/sync review rather than overwriting t
 - **CSV import** accepts the canonical Boolean format and older quantity-based CSV exports. Legacy rows are grouped by collectible ID; only Personal > 0 makes a collectible Owned. Incoming and duplicate-only rows do not. Old source rows are archived, ambiguous duplicate-only records are called out, and explicit Holo values remain independent. Imports update known catalog items only.
 - New manual items and catalog-added definitions default to Missing, unless an explicit first-time ownership confirmation is part of that catalog import. Reapplying a catalog preserves existing Owned/Missing and Holo choices.
 - Back up before moving browser profiles or clearing browser storage.
+
+## Super Rare Games catalog
+
+[Historical private-derived details removed; see current project documentation.]
+
+[Historical private-derived details removed; see current project documentation.]
+
+Only official product source URLs and metadata are stored. Pack/product photography is not assigned to individual card records because it does not verify the exact card face; missing images use the existing placeholder. Official imagery remains copyrighted by its respective rights holders and should not be copied into this repository without permission.
 
 ## Tests and build
 

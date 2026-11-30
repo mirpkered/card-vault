@@ -1,4 +1,5 @@
 import { migrateVault, type VaultData } from '../../src/domain';
+import { parseSrgShopifyProducts, SRG_ALL_PRODUCTS_FEED_URL } from '../../src/srgCatalog';
 
 export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -33,6 +34,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') return json({ ok: true, configured: isConfigured(env) });
+      if (url.pathname === '/api/catalog/srg/releases' && request.method === 'GET') return await discoverSrgReleases(request);
       const protectedRoutes = ['/api/auth/device/start', '/api/auth/device/poll', '/api/auth/sign-out', '/api/session', '/api/data', '/api/revision'];
       if (protectedRoutes.includes(url.pathname) && !isConfigured(env)) return json({ error: 'sync_not_configured', message: 'Private sync needs its GitHub App and encrypted session secrets configured on the Worker.' }, 503);
       if (url.pathname === '/api/auth/device/start' && request.method === 'POST') return await startDeviceFlow(request, env);
@@ -75,6 +77,99 @@ export default {
     }
   },
 };
+
+async function discoverSrgReleases(request: Request): Promise<Response> {
+  const cache = typeof caches === 'undefined' ? undefined : (caches as CacheStorage & { default?: Cache }).default;
+  const cacheKey = new Request(new URL('/api/catalog/srg/releases', request.url), { method: 'GET' });
+  let cached: Response | undefined;
+  try { cached = await cache?.match(cacheKey); } catch { /* Discovery remains available when edge caching is unavailable. */ }
+  if (cached) return cached;
+
+  const sourceUrls = [SRG_ALL_PRODUCTS_FEED_URL];
+  const outcomes = await Promise.all(sourceUrls.map(async (sourceUrl) => {
+    try { return { sourceUrl, products: await fetchShopifyProducts(sourceUrl), error: undefined }; }
+    catch (error) { return { sourceUrl, products: [] as Record<string, unknown>[], error: error instanceof Error ? error.message : 'Catalog source request failed.' }; }
+  }));
+  const successful = outcomes.filter((outcome) => !outcome.error);
+  for (const outcome of outcomes) if (outcome.error) console.warn(JSON.stringify({ event: 'srg_catalog_source_failed', source: new URL(outcome.sourceUrl).pathname, message: outcome.error }));
+  if (!successful.length) throw new ServiceError('Super Rare Games catalog is unavailable right now. Your existing collection was not changed.', 502, 'catalog_unavailable');
+
+  const unique = new Map<string, Record<string, unknown>>();
+  for (const product of successful.flatMap((outcome) => outcome.products)) {
+    const key = String(product.id ?? product.handle ?? '');
+    if (key) unique.set(key, product);
+  }
+  const checkedAt = new Date().toISOString();
+  const result = parseSrgShopifyProducts([...unique.values()], checkedAt);
+  result.warnings.push(...outcomes.filter((outcome) => outcome.error).map((outcome) => `${outcome.sourceUrl} could not be checked: ${outcome.error}`));
+  const response = json(result);
+  response.headers.set('Cache-Control', 'public, max-age=900');
+  if (outcomes.every((outcome) => !outcome.error)) {
+    try { await cache?.put(cacheKey, response.clone()); } catch { /* Caching is best effort; the official result remains usable. */ }
+  }
+  return response;
+}
+
+async function fetchShopifyProducts(firstPageUrl: string): Promise<Record<string, unknown>[]> {
+  const products: Record<string, unknown>[] = [];
+  let nextUrl: string | null = firstPageUrl;
+  let pageCount = 0;
+  while (nextUrl && pageCount < 4) {
+    const currentUrl: URL = new URL(nextUrl);
+    if (currentUrl.origin !== 'https://superraregames.com' || !currentUrl.pathname.endsWith('/products.json')) throw new ServiceError('The official product feed returned an unsafe pagination link.', 502, 'invalid_catalog_pagination');
+    const response = await fetchShopifyPage(currentUrl);
+    const length = Number(response.headers.get('content-length') ?? 0);
+    if (length > 2_000_000) throw new ServiceError('The official product feed exceeded the safe response size.', 502, 'catalog_source_too_large');
+    const text = await response.text();
+    if (new TextEncoder().encode(text).length > 2_000_000) throw new ServiceError('The official product feed exceeded the safe response size.', 502, 'catalog_source_too_large');
+    const data = JSON.parse(text) as { products?: unknown };
+    if (!Array.isArray(data.products)) throw new ServiceError('The official product feed has an unsupported format.', 502, 'invalid_catalog_feed');
+    for (const item of data.products) if (item && typeof item === 'object' && !Array.isArray(item)) products.push(item as Record<string, unknown>);
+    const nextLink = response.headers.get('link')?.split(',').find((part) => /rel\s*=\s*"?next"?/i.test(part));
+    const linkedNextUrl = nextLink?.match(/<([^>]+)>/)?.[1];
+    if (linkedNextUrl) nextUrl = linkedNextUrl;
+    else {
+      const limit = Number(currentUrl.searchParams.get('limit'));
+      // Shopify's public products.json feed may omit pagination links. When
+      // the page is full, advance using its documented `page` query parameter.
+      if (Number.isFinite(limit) && limit > 0 && Array.isArray(data.products) && data.products.length >= limit) {
+        const nextPage = Number(currentUrl.searchParams.get('page') ?? '1') + 1;
+        currentUrl.searchParams.set('page', String(nextPage));
+        nextUrl = currentUrl.toString();
+      } else nextUrl = null;
+    }
+    pageCount++;
+  }
+  if (nextUrl) throw new ServiceError('The official product feed has more pages than the safe discovery limit.', 502, 'catalog_feed_page_limit');
+  return products;
+}
+
+async function fetchShopifyPage(url: URL): Promise<Response> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'CollectEverything/0.1 personal collection catalog' } });
+    } catch {
+      if (attempt === 2) throw new ServiceError('The official product feed could not be reached after retrying.', 502, 'catalog_source_failed');
+      await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
+      continue;
+    }
+    if (response.ok) return response;
+    const retryable = response.status === 429 || response.status >= 500;
+    if (!retryable || attempt === 2) throw new ServiceError(`The official product feed returned HTTP ${response.status}.`, 502, 'catalog_source_failed');
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs(response.headers.get('retry-after'), attempt)));
+  }
+  throw new ServiceError('The official product feed could not be reached after retrying.', 502, 'catalog_source_failed');
+}
+
+function retryDelayMs(retryAfter: string | null, attempt: number): number {
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter) - Date.now();
+    if (Number.isFinite(requested)) return Math.max(0, Math.min(5000, requested));
+  }
+  return Math.min(1500, 250 * 2 ** attempt);
+}
 
 async function startDeviceFlow(request: Request, env: Env): Promise<Response> {
   assertSameOrigin(request);
