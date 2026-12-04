@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import snapshot from '../public/mtg-final-fantasy-catalog.json';
-import { cardStatus, completion, emptyVault, filterCards, migrateVault, sortCardsByNumber, validateCatalog } from './domain';
+import { cardStatus, completion, emptyVault, filterCards, migrateVault, MTG_COLORLESS_FILTER_VALUE, sortCardsByNumber, validateCatalog } from './domain';
 import { applyMtgCatalogUpdate, parseMtgCatalogUpdate, planMtgCatalogUpdate } from './mtgCatalog';
 
 const update = parseMtgCatalogUpdate(snapshot);
@@ -43,7 +43,11 @@ describe('Magic: The Gathering — Final Fantasy catalog', () => {
     const faceSources = update.variants.filter((variant) => variant.cardId === doubleFaced.id).flatMap((variant) => variant.imageUrls);
     expect(faceSources.some((source) => source.face === 'front')).toBe(true);
     expect(faceSources.some((source) => source.face === 'back')).toBe(true);
-    expect(update.imageCoverage).toMatchObject({ total: 1392, withImage: 1373, withoutImage: 19, percent: 98.6 });
+    expect(update.imageCoverage).toMatchObject({ total: 1392, withImage: 1392, withoutImage: 0, percent: 100 });
+    expect(update.cards.filter((card) => card.mtg?.setCode === 'FIN' && card.mtg.frontImageUrl === undefined)).toHaveLength(0);
+    const adventure = update.cards.find((card) => card.mtg?.setCode === 'FIN' && card.number === '283');
+    expect(adventure?.mtg?.frontImageUrl).toMatch(/^https:\/\/cards\.scryfall\.io\//);
+    expect(adventure?.mtg?.backImageUrl).toBeUndefined();
   });
 
   it('tracks source count discrepancies without silently filling numbering gaps', () => {
@@ -86,6 +90,13 @@ describe('Magic: The Gathering — Final Fantasy catalog', () => {
     });
     expect(results.map((card) => card.id)).toEqual(['mtg-filter-1']);
     expect(filterCards(cards, [], 'missing', 'Warrior', { mtg: { rarity: 'rare' } })).toHaveLength(1);
+  });
+
+  it('filters colorless cards independently from the all-colors option', () => {
+    const colorless = update.cards.find((card) => card.mtg?.colorIdentity.length === 0)!;
+    const colored = update.cards.find((card) => card.mtg?.colorIdentity.join('') === 'U')!;
+    expect(filterCards([colorless, colored], [], 'all', '', { mtg: { colorIdentity: MTG_COLORLESS_FILTER_VALUE } })).toEqual([colorless]);
+    expect(filterCards([colorless, colored], [], 'all', '', { mtg: { colorIdentity: 'U' } })).toEqual([colored]);
   });
 
   it('counts only required entries for ordinary set completion', () => {

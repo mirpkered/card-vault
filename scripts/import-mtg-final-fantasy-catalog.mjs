@@ -141,11 +141,16 @@ async function searchAll(query, uniqueBy = 'prints') {
 function imageFaces(card) {
   const faces = Array.isArray(card.card_faces) ? card.card_faces : [];
   if (faces.length > 1) {
-    return faces.map((face, index) => ({
+    const faceImages = faces.map((face, index) => ({
       face: index === 0 ? 'front' : 'back',
       name: face.name,
       url: face.image_uris?.normal ?? face.image_uris?.large ?? face.image_uris?.png,
-    })).filter((face) => face.url);
+    }));
+    if (faceImages.every((face) => face.url)) return faceImages;
+    const sharedImage = card.image_uris?.normal ?? card.image_uris?.large ?? card.image_uris?.png;
+    if (sharedImage) return [{ face: 'front', name: faces[0].name ?? card.name, url: sharedImage }];
+    if (faceImages[0]?.url) return [faceImages[0]];
+    return [];
   }
   const image = card.image_uris?.normal ?? card.image_uris?.large ?? card.image_uris?.png;
   return image ? [{ face: 'front', name: card.name, url: image }] : [];
