@@ -101,6 +101,7 @@ function setIdFor(code, group) {
 function cardId(id) { return `card:mtg-final-fantasy:${id}`; }
 function colorOrder(value) { return ['W', 'U', 'B', 'R', 'G'].filter((color) => value.includes(color)); }
 function unique(values) { return [...new Set(values.filter((value) => typeof value === 'string' && value.trim()))]; }
+function isPhysicalPaperCard(card) { return Array.isArray(card?.games) && card.games.includes('paper'); }
 function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
 async function requestJson(url) {
@@ -219,6 +220,7 @@ function makeCardRecord(card, set, overrides = {}) {
     colorIdentity,
     finishes,
     treatments: treatmentLabels(card),
+    games: unique(card.games ?? []).sort((a, b) => a.localeCompare(b)),
     ...(card.artist ? { artist: card.artist } : card.artist_ids?.length ? { artist: card.artist_ids.join(', ') } : {}),
     language: card.lang ?? 'en',
     sourceUrl,
@@ -298,7 +300,8 @@ async function loadBaseSets(setDirectory, sets, cards, variants, audit) {
     const apiSet = setDirectory.get(config.code);
     if (!apiSet) throw new Error(`Scryfall no longer lists required Final Fantasy set ${config.code}.`);
     const language = config.language ?? 'en';
-    const sourceCards = await searchAll(`set:${lowerSetCode(config.code)} lang:${language}`);
+    const queriedCards = await searchAll(`set:${lowerSetCode(config.code)} lang:${language}`);
+    const sourceCards = queriedCards.filter(isPhysicalPaperCard);
     const cardSet = makeSetRecord(apiSet, config.code, undefined, 0, config.tracked);
     const records = [];
     for (const sourceCard of sourceCards) {
@@ -318,7 +321,7 @@ async function loadBaseSets(setDirectory, sets, cards, variants, audit) {
     cardSet.expectedCardCount = requiredCount;
     sets.push(cardSet);
     for (const item of records) { cards.push(item.definition); variants.push(...item.variants); }
-    audit.push({ code: config.code, apiCardCount: apiSet.card_count, queryResultCount: sourceCards.length, importedCount: records.length,
+    audit.push({ code: config.code, apiCardCount: apiSet.card_count, queryResultCount: queriedCards.length, importedCount: records.length,
       requiredCount, optionalCount: records.length - requiredCount, ...(sourceCountNote(config.code, apiSet.card_count, sourceCards.length) ? { sourceCountDiscrepancy: sourceCountNote(config.code, apiSet.card_count, sourceCards.length) } : {}) });
     console.log(`${config.code}: ${records.length} ${language} printing records; ${requiredCount} standard, ${records.length - requiredCount} optional.`);
   }
@@ -326,7 +329,7 @@ async function loadBaseSets(setDirectory, sets, cards, variants, audit) {
 
 async function loadJapaneseOnlyChocobo(setDirectory, sets, cards, variants, audit) {
   const apiSet = setDirectory.get('FIN');
-  const sourceCards = await searchAll('set:fin number:551e lang:ja');
+  const sourceCards = (await searchAll('set:fin number:551e lang:ja')).filter(isPhysicalPaperCard);
   if (sourceCards.length !== 1 || sourceCards[0].collector_number !== '551') throw new Error('The verified Japanese-only FIN #551e printing was not found as expected.');
   const set = sets.find((item) => item.id === 'set:mtg-final-fantasy:fin');
   const record = makeCardRecord(sourceCards[0], { id: set.id, name: apiSet.name, required: () => false }, {

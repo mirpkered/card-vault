@@ -30,6 +30,7 @@ export type MtgCardMetadata = {
   colorIdentity: string[];
   finishes: string[];
   treatments: string[];
+  games: string[];
   artist?: string;
   language: string;
   sourceUrl: string;

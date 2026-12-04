@@ -22,6 +22,15 @@ describe('Magic: The Gathering — Final Fantasy catalog', () => {
     expect(update.sets.filter((set) => set.mtgSetCode !== 'FIN').every((set) => !set.tracked)).toBe(true);
   });
 
+  it('contains only individual physical paper printings; sealed product names stay in source metadata', () => {
+    expect(update.cards.every((card) => card.mtg?.games.includes('paper'))).toBe(true);
+    expect(update.cards.every((card) => /^card:mtg-final-fantasy:[0-9a-f-]{36}$/i.test(card.id)
+      && card.id === `card:mtg-final-fantasy:${card.mtg!.scryfallId}` && !!card.number && !!card.mtg!.sourceUrl)).toBe(true);
+    expect(new Set(update.cards.map((card) => card.id)).size).toBe(update.cards.length);
+    expect(update.cards.some((card) => /^(booster|collector|commander|starter|chocobo) (box|bundle|deck|kit)$/i.test(card.name))).toBe(false);
+    expect(update.cards.filter((card) => card.mtg?.productAssociations?.includes('Chocobo Bundle'))).toHaveLength(30);
+  });
+
   it('keeps normal and foil as image choices on one owned printing and supports double-faced cards', () => {
     const imageChoice = update.cards.find((card) => {
       const treatments = update.variants.filter((variant) => variant.cardId === card.id).map((variant) => variant.treatment);
@@ -42,6 +51,7 @@ describe('Magic: The Gathering — Final Fantasy catalog', () => {
     expect(update.audit.find((entry) => entry.code === 'FCA')?.sourceCountDiscrepancy).toMatch(/reports 65; English printing search returned 64/);
     expect(update.cards.some((card) => card.mtg?.serialized)).toBe(true);
     expect(() => parseMtgCatalogUpdate({ ...snapshot, cards: [snapshot.cards[0], snapshot.cards[0]] })).toThrow(/invalid printing identity/);
+    expect(() => parseMtgCatalogUpdate({ ...snapshot, cards: [{ ...snapshot.cards[0], mtg: { ...snapshot.cards[0].mtg, games: ['arena'] } }] })).toThrow(/invalid printing identity/);
   });
 
   it('identifies the documented Starter Kit, Chocobo Bundle, and Commander Game Edition printings', () => {
