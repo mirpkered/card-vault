@@ -1,0 +1,7295 @@
+{
+  "schemaVersion": 1,
+  "source": "Keepsake official Invincible card checklists",
+  "publisher": {
+    "id": "publisher:keepsake",
+    "name": "Keepsake Cards"
+  },
+  "franchise": {
+    "id": "franchise:invincible",
+    "publisherId": "publisher:keepsake",
+    "name": "Invincible"
+  },
+  "series": {
+    "id": "series:invincible-keepsake",
+    "franchiseId": "franchise:invincible",
+    "name": "Invincible",
+    "category": "cards",
+    "collectionType": "Keepsake trading cards"
+  },
+  "sets": [
+    {
+      "id": "set:invincible-keepsake:season-1",
+      "name": "Season 1",
+      "cardCount": 601,
+      "productUrl": "https://keepsaketradingcards.com/products/2025-invincible-season-1-keepsake-premiere-hobby-edition-box",
+      "checklistUrl": "https://docs.google.com/spreadsheets/d/1pM_9dfHehDdZ1g30NybcWQi05eywnrkm/edit",
+      "trackedByDefault": true
+    },
+    {
+      "id": "set:invincible-keepsake:season-2",
+      "name": "Season 2",
+      "cardCount": 608,
+      "productUrl": "https://keepsaketradingcards.com/products/2026-invincible-season-2-keepsake-premiere-breaker-edition-box",
+      "checklistUrl": "https://docs.google.com/spreadsheets/d/1KapN8dGAxHhqDWiyQAnrRto-M2WKef6Z/edit",
+      "trackedByDefault": true
+    }
+  ],
+  "cards": [
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "1",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "2",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "3",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "4",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "5",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "6",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "7",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "8",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "9",
+      "name": "Mark Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "10",
+      "name": "Mark Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "11",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "12",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "13",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "14",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "15",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "16",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "17",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "18",
+      "name": "Nolan Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "19",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "20",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "21",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "22",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "23",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "24",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "25",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "26",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "27",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "28",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "29",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "30",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "31",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "32",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "33",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "34",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "35",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "36",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "37",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "38",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "39",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "40",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "41",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "42",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "43",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "44",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "45",
+      "name": "Shrinking Rae",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "46",
+      "name": "Shrinking Rae",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "47",
+      "name": "Black Samson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "48",
+      "name": "Black Samson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "49",
+      "name": "The Immortal",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "50",
+      "name": "The Immortal",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "51",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "52",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "53",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "54",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "55",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "56",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "57",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "58",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "59",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "60",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "61",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "62",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "63",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "64",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "65",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "66",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "67",
+      "name": "Omni-Man/Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "68",
+      "name": "Omni-Man/Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "69",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "70",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "71",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "72",
+      "name": "Atom Eve/Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "73",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "74",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "75",
+      "name": "Robot/Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "76",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "77",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "78",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "79",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "80",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "81",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "82",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "83",
+      "name": "Black Samson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "84",
+      "name": "Black Samson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "85",
+      "name": "Shrinking Rae",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "86",
+      "name": "Shrinking Rae",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "87",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "88",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "89",
+      "name": "Doc Seismic",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "90",
+      "name": "Kaiju",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "91",
+      "name": "The Immortal",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "92",
+      "name": "Reanimen",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "93",
+      "name": "Reanimen",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "94",
+      "name": "William Clockwell",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "95",
+      "name": "Cecil Stedman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "96",
+      "name": "Titan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "97",
+      "name": "Titan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "98",
+      "name": "Killcannon",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "99",
+      "name": "The Flaxans",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "100",
+      "name": "The Flaxans",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "101",
+      "name": "Mark Grayson/Samantha Eve Wilkins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "102",
+      "name": "Omni-Man/Reanimen",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "103",
+      "name": "Mark Grayson/William Clockwell",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "104",
+      "name": "D.A. Sinclair/William Clockwell",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "105",
+      "name": "Rex Connors/Amanda",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "106",
+      "name": "Kursk",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "107",
+      "name": "Magmaniac",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "108",
+      "name": "Titan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "109",
+      "name": "Titan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "110",
+      "name": "Titan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "111",
+      "name": "The Flaxans",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "112",
+      "name": "The Flaxans",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "113",
+      "name": "The Flaxans",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "114",
+      "name": "Kaiju",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "115",
+      "name": "Kaiju",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "116",
+      "name": "Reanimen",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "117",
+      "name": "Reanimen",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "118",
+      "name": "Amanda",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "119",
+      "name": "Amanda",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "120",
+      "name": "Cecil Stedman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "121",
+      "name": "Cecil Stedman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "122",
+      "name": "Donald Ferguson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "123",
+      "name": "Killcannon",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "124",
+      "name": "Killcannon",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "125",
+      "name": "Isotope",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "126",
+      "name": "Isotope",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "127",
+      "name": "Furnace",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "128",
+      "name": "Magmaniac",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "129",
+      "name": "Tether Tyrant",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "130",
+      "name": "Kursk",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "131",
+      "name": "Machine Head",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "132",
+      "name": "Doc Seismic",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "133",
+      "name": "Allen The Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "134",
+      "name": "Allen The Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "135",
+      "name": "Battle Beast",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "136",
+      "name": "Battle Beast",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "137",
+      "name": "Battle Beast",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "138",
+      "name": "Samantha Eve Wilkins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "139",
+      "name": "William Clockwell",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "140",
+      "name": "Amber Bennett",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "141",
+      "name": "Amber Bennett",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "142",
+      "name": "Debbie Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "143",
+      "name": "Debbie Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "144",
+      "name": "Damien Darkblood",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "145",
+      "name": "Red Rush",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "146",
+      "name": "Martian Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "147",
+      "name": "Aquarus",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "148",
+      "name": "Green Ghost",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "149",
+      "name": "Darkwing",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "150",
+      "name": "War Woman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "151",
+      "name": "Invincible",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "152",
+      "name": "Omni-Man",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "153",
+      "name": "Atom Eve",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "154",
+      "name": "Robot",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "155",
+      "name": "Rex Splode",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "156",
+      "name": "Dupli-Kate",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "157",
+      "name": "Monster Girl",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "158",
+      "name": "Battle Beast",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "159",
+      "name": "Allen The Alien",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "160",
+      "name": "The Immortal",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "161",
+      "name": "Invincible",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "162",
+      "name": "Omni-Man",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "163",
+      "name": "Atom Eve",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "164",
+      "name": "Robot",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "165",
+      "name": "Dupli-Kate",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "166",
+      "name": "Rex Splode",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "167",
+      "name": "Monster Girl",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "168",
+      "name": "Doc Seismic",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "169",
+      "name": "The Mauler Twins",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "170",
+      "name": "Machine Head",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "171",
+      "name": "Invincible",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "172",
+      "name": "Invincible",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "173",
+      "name": "Omni-Man",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "174",
+      "name": "Atom Eve",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "175",
+      "name": "Robot",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "176",
+      "name": "Dupli-Kate",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "177",
+      "name": "Rex Splode",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "178",
+      "name": "Monster Girl",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "179",
+      "name": "Shrinking Rae",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "180",
+      "name": "Black Samson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "181",
+      "name": "Cecil Stedman",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "182",
+      "name": "Battle Beast",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "183",
+      "name": "The Mauler Twins",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "184",
+      "name": "The Immortal",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "185",
+      "name": "Mark Grayson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "186",
+      "name": "Titan",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "187",
+      "name": "Damien Darkblood",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "188",
+      "name": "Samantha Eve Wilkins",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "189",
+      "name": "Debbie Grayson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "190",
+      "name": "Amber Bennett",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "191",
+      "name": "Doc Seismic",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "192",
+      "name": "Doc Seismic",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "193",
+      "name": "Doc Seismic",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "194",
+      "name": "Omni-Man",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "195",
+      "name": "Omni-Man",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "196",
+      "name": "Omni-Man",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "197",
+      "name": "Battle Beast",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "198",
+      "name": "Reanimen",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "199",
+      "name": "The Flaxans",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "200",
+      "name": "The Flaxans",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "201",
+      "name": "The Flaxans",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "202",
+      "name": "The Mauler Twins",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "203",
+      "name": "The Mauler Twins",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "204",
+      "name": "The Mauler Twins",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "205",
+      "name": "The Mauler Twins",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "206",
+      "name": "Killcannon",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "207",
+      "name": "Killcannon",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "208",
+      "name": "Machine Head",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "209",
+      "name": "Isotope",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "210",
+      "name": "Titan",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "211",
+      "name": "Invincible/Mark Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "212",
+      "name": "Invincible/Mark Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "213",
+      "name": "Invincible/Mark Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "214",
+      "name": "Invincible/Mark Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "215",
+      "name": "Invincible/Mark Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "216",
+      "name": "Omni-Man/Nolan Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "217",
+      "name": "Omni-Man/Nolan Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "218",
+      "name": "Omni-Man/Nolan Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "219",
+      "name": "Omni-Man/Nolan Grayson",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "220",
+      "name": "Atom Eve/Samantha Eve Wilkins",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "221",
+      "name": "Atom Eve/Samantha Eve Wilkins",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "222",
+      "name": "Robot/Rex Connors",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "223",
+      "name": "Robot/Rex Connors",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "224",
+      "name": "Robot/Rex Connors",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "225",
+      "name": "Monster Girl/Amanda",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "226",
+      "name": "Monster Girl/Amanda",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "227",
+      "name": "The Mauler Twins/Clone",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "228",
+      "name": "The Mauler Twins/Clone",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "229",
+      "name": "Titan/Human Self",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "230",
+      "name": "Titan/Human Self",
+      "cardType": "Alter Egos"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "231",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "232",
+      "name": "Atom Eve",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "233",
+      "name": "Cast",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "234",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "235",
+      "name": "Cast",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "236",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "237",
+      "name": "Cast",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "238",
+      "name": "Invincible vs Omni-Man",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "239",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "240",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "241",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "242",
+      "name": "Omni-Man, Allen The Alien, Battle Beast",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "243",
+      "name": "Rex Splode",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "244",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "245",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "246",
+      "name": "The Guardians",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "247",
+      "name": "Invincible vs Cecil",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "248",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "249",
+      "name": "Omni Man vs Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "250",
+      "name": "Invincible",
+      "cardType": "Power Posters"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "251",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "252",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "253",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "254",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "255",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "256",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "257",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "258",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "259",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "260",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "261",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "262",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "263",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "264",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "265",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "266",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "267",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "268",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "269",
+      "name": "The Mauler Twins",
+      "cardType": "Mauler Twins"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "270",
+      "name": "The Original Mauler Twins",
+      "cardType": "Mauler Twins SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "271",
+      "name": "Red Rush",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "272",
+      "name": "War Woman",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "273",
+      "name": "Aquarus",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "274",
+      "name": "Darkwing",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "275",
+      "name": "Green Ghost",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "276",
+      "name": "Martian Man",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "277",
+      "name": "The Immortal",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "278",
+      "name": "The Immortal",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "279",
+      "name": "The Immortal",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "280",
+      "name": "The Immortal",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "281",
+      "name": "Omni-Man VS Guardians of the Globe V!",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "282",
+      "name": "Omni-Man VS Red Rush",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "283",
+      "name": "Omni-Man VS The Immortal",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "284",
+      "name": "Omni-Man VS Invincible",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "285",
+      "name": "Omni-Man VS Invincible",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "286",
+      "name": "Omni-Man VS Invincible",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "287",
+      "name": "Omni-Man VS Invincible",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "288",
+      "name": "Invincible VS Killcannon",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "289",
+      "name": "Duplikate VS The Flaxans",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "290",
+      "name": "Dupli-Kate VS The Flaxans",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "291",
+      "name": "Invincible",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "292",
+      "name": "Omni-Man",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "293",
+      "name": "Atom Eve",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "294",
+      "name": "Robot",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "295",
+      "name": "Dupli-Kate",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "296",
+      "name": "Monster Girl",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "297",
+      "name": "Rex Splode",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "298",
+      "name": "The Mauler Twins",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "299",
+      "name": "Battle Beast",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "300",
+      "name": "Cecil Stedman",
+      "cardType": "Gemstone"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "301",
+      "name": "Episode 1",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "302",
+      "name": "Episode 2",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "303",
+      "name": "Episode 3",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "304",
+      "name": "Episode 4",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "305",
+      "name": "Episode 5",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "306",
+      "name": "Episode 6",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "307",
+      "name": "Episode 7",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "308",
+      "name": "Episode 8",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "309",
+      "name": "Season 1",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "310",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "311",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "312",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "313",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "314",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "315",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "316",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "317",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "318",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "319",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "320",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "321",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "322",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "323",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "324",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "325",
+      "name": "Robot",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "326",
+      "name": "Rex Splode",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "327",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "328",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "329",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "330",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "331",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "332",
+      "name": "Damien Darkblood",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "333",
+      "name": "The Mauler Twins",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "334",
+      "name": "The Mauler Twins",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "335",
+      "name": "Isotope",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "336",
+      "name": "Machine Head",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "337",
+      "name": "Titan",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "338",
+      "name": "Battle Beast",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "339",
+      "name": "Killcannon",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "340",
+      "name": "Cecil Stedman",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "341",
+      "name": "Amber Bennett",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "342",
+      "name": "Nolan Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "343",
+      "name": "Debbie Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "344",
+      "name": "Mark Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "345",
+      "name": "William Clockwell",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "346",
+      "name": "Monster Girl",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "347",
+      "name": "Shrinking Rae",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "348",
+      "name": "The Immortal",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "349",
+      "name": "Allen the Alien",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "350",
+      "name": "Black Samson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "351",
+      "name": "The Flaxans",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "352",
+      "name": "Doc Seismic",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "353",
+      "name": "Donald Ferguson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "354",
+      "name": "Red Rush",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "355",
+      "name": "War Woman",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "356",
+      "name": "Martian Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "357",
+      "name": "Green Ghost",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "358",
+      "name": "Dark Wing",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "359",
+      "name": "Aquarus",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "360",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "361",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "362",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "363",
+      "name": "Invinvible/Robot",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "364",
+      "name": "Invincible/Doc Seismic",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "365",
+      "name": "Invincible/Cecil Stedman",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "366",
+      "name": "Omni-Man/The Immortal",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "367",
+      "name": "Invincible/The Immortal",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "368",
+      "name": "Invincible/Rex Splode",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "369",
+      "name": "Invincible/Dupli-Kate",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "370",
+      "name": "Omni-Man-Cecil Stedman",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "371",
+      "name": "Allen the Alien/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "372",
+      "name": "Allen the Alien/Omni-Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "373",
+      "name": "The Mauler Twins/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "374",
+      "name": "The Mauler Twins",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "375",
+      "name": "Dupli-Kate",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "376",
+      "name": "Dupli-Kate",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "377",
+      "name": "Dupli-Kate/Rex Splode",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "378",
+      "name": "Dupli--Kate/Atom Eve",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "379",
+      "name": "Dupli-Kate/Monster Girl",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "380",
+      "name": "Monster Girl/Robot",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "381",
+      "name": "Monster Girl/Rex Splode",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "382",
+      "name": "Rex Splode/Atom Eve",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "383",
+      "name": "Black Samson/Shrinking Rae",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "384",
+      "name": "The Flaxans/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "385",
+      "name": "The Flaxans/Dupli-Kate",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "386",
+      "name": "Shrinking Rae/Atom Eve",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "387",
+      "name": "Omni-Man/Damien Darkblood",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "388",
+      "name": "Cecil Stedman/Damien Darkblood",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "389",
+      "name": "Cecil Stedman/Donald Ferguson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "390",
+      "name": "The Mauler Twins/Robot",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "391",
+      "name": "Robot/Rex Splode",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "392",
+      "name": "Debbie Grayson/Nolan Grayson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "393",
+      "name": "Debbie Grayson/Mark Grayson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "394",
+      "name": "Mark Grayson/William Clockwell",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "395",
+      "name": "Mark Grayson/Amber Bennett",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "396",
+      "name": "William Clockwell/Amber Bennett",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "397",
+      "name": "Mark Grayson/Nolan Grayson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "398",
+      "name": "Machine Head/Battle Beast",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "399",
+      "name": "Battle Beast/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "400",
+      "name": "Machine Head/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "401",
+      "name": "Machine Head/Isotope",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "402",
+      "name": "Killcannon/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "403",
+      "name": "Killcannon/Doc Seismic",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "404",
+      "name": "Aquarus/Martian Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "405",
+      "name": "War Woman/Green Ghost",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "406",
+      "name": "Martian Man/Darkwing",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "407",
+      "name": "Red Rush/The Immortal",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "408",
+      "name": "Darkwing/Green Ghost",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "409",
+      "name": "Aquarus/War Woman",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "410",
+      "name": "Invincible/Omni-Man/Atom Eve",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "411",
+      "name": "Invincible/Atom Eve/Robot",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "412",
+      "name": "Invincible/Atom Eve/Rex Splode",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "413",
+      "name": "Invincible/Atom Eve/Dupli-Kate",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "414",
+      "name": "Atom Eve/Dupli-Kate/Rex Splode",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "415",
+      "name": "Robot/Moster Girl/Rex Splode",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "416",
+      "name": "Black Samson/Shrinking Rae/Monster Girl",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "417",
+      "name": "The Mauler Twins/Machine Head/Doc Seismic",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "418",
+      "name": "Invincible/Omni-Man/The Immortal",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "419",
+      "name": "Machine Head/Battle Beast/Titan",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "420",
+      "name": "Allen The Alien/Omni-Man/Invincible",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "421",
+      "name": "Mark Grayson/Debbie Grayson/Nolan Grayson",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "422",
+      "name": "Mark Grayson/Amber Bennett/William Clockwell",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "423",
+      "name": "Cecil Stedman/Donald Ferguson/Invincible",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "424",
+      "name": "Damien Darkblood/Omni-man/Cecil Stedman",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "425",
+      "name": "Battle Beast/Invincible/Robot",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "426",
+      "name": "Shrinking Rae/Dupli-Kate/Atom Eve",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "427",
+      "name": "Invincible/The Flaxans/Doc Seismic",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "428",
+      "name": "Martian Man/Darkwing/Red Rush",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "429",
+      "name": "Aquarus/War Woman/Green Ghost",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "430",
+      "name": "The Immortal/Atom Eve/Invincible/Omni-Man",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "431",
+      "name": "Atom Eve/Invincible/Dupli-Kate/Rex Splode",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "432",
+      "name": "Atom Eve/Invincible/Robot/Monster Girl",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "433",
+      "name": "Atom Eve/Invincible/Doc Seismic/Battle Beast",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "434",
+      "name": "Robot/Monster Girl/Rex Splode/Dupli-Kate",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "435",
+      "name": "Shrinking Rae/Black Samson/Rex Splode/Dupli-Kate",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "436",
+      "name": "Atom Eve/Monster Girl/Dupli-Kate/Shrinking Rae",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "437",
+      "name": "Tha Mauler Twins/Doc Seismic/Battle Beast/The Flaxans",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "438",
+      "name": "Cecil Stedman/Donald Ferguson/Invincible/Omni-Man",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "439",
+      "name": "Mark Grayson/Debbie Grayson/Nolan Grayson/Amber Bennett",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "440",
+      "name": "Mark Grayson/Amber Bennett/William Clockwell/Debbie Grayson",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "441",
+      "name": "Invincible/Atom Eve/Omni-Man/Allen the Alien",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "442",
+      "name": "The Immortal/Omni-Man/Cecil Stedman/Damien Darkblood",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "443",
+      "name": "The Immortal/Omni-man/Red Rush/Darkwing",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "444",
+      "name": "Machine Head/Titan/Isotope/Battle Beast",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "445",
+      "name": "Battle Beast/Invincible/Dupli-Kate/Rex Splode",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "446",
+      "name": "The Mauler Twins/Robot/Monster Girl/Invincible",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "447",
+      "name": "Aquarus/Green Ghost/War woman/The Immortal",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "448",
+      "name": "Martian Man/Red Rush/The Immortal/Darkwing",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "449",
+      "name": "Aquarus/Darkwing/War Woman/Martian Man",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "450",
+      "name": "Invincible",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "451",
+      "name": "Omni-Man",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "452",
+      "name": "Atom Eve",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "453",
+      "name": "Robot",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "454",
+      "name": "Dupli-Kate",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "455",
+      "name": "Rex Splode",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "456",
+      "name": "The Mauler Twins",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "457",
+      "name": "Cecil Stedman",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "458",
+      "name": "Battle Beast",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "459",
+      "name": "Debbie Grayson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "460",
+      "name": "Monster Girl",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "461",
+      "name": "Shrinking Rae",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "462",
+      "name": "The Immortal",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "463",
+      "name": "Allen the Alien",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "464",
+      "name": "Amber Bennett",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "465",
+      "name": "Black Samson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "466",
+      "name": "Titan",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "467",
+      "name": "Doc Seismic",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "468",
+      "name": "Donald Ferguson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "469",
+      "name": "Red Rush",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "470",
+      "name": "War Woman",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "471",
+      "name": "Martian Man",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "472",
+      "name": "Green Ghost",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "473",
+      "name": "Dark Wing",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "474",
+      "name": "Aquarus",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "475",
+      "name": "Invincible",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "476",
+      "name": "Omni-Man",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "477",
+      "name": "Atom Eve",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "478",
+      "name": "Robot",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "479",
+      "name": "Dupli-Kate",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "480",
+      "name": "Rex Splode",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "481",
+      "name": "The Mauler Twins",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "482",
+      "name": "Cecil Stedman",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "483",
+      "name": "Battle Beast",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "484",
+      "name": "Debbie Grayson",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "485",
+      "name": "Monster Girl",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "486",
+      "name": "Shrinking Rae",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "487",
+      "name": "The Immortal",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "488",
+      "name": "Allen the Alien",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "489",
+      "name": "Amber Bennett",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "490",
+      "name": "Black Samson",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "491",
+      "name": "Damien Darkblood",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "492",
+      "name": "Titan",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "493",
+      "name": "Doc Seismic",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "494",
+      "name": "Machine Head",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "495",
+      "name": "Donald Ferguson",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "496",
+      "name": "The Flaxans",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "497",
+      "name": "Mark Grayson",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "498",
+      "name": "William Clockwell",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "499",
+      "name": "Red Rush",
+      "cardType": "Single Relic - Alt"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "500",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "501",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "502",
+      "name": "Invincible/Robot",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "503",
+      "name": "Doc Seismic/Invincible",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "504",
+      "name": "Invincible/Allen the Alien",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "505",
+      "name": "Invincilbe/Cecil Stedman",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "506",
+      "name": "Mark Grayson/Amber Bennett",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "507",
+      "name": "Mark Grayson/Debbie Grayson",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "508",
+      "name": "Mark Grayson/William Clockwell",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "509",
+      "name": "Omni-Man/The Immortal",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "510",
+      "name": "Nolan Grayson/Debbie Grayson",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "511",
+      "name": "Omni-man/Damien Darkblood",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "512",
+      "name": "The Mauler Twins",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "513",
+      "name": "Robot/Monster Girl",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "514",
+      "name": "Dupli-Kate/Rex Splode",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "515",
+      "name": "Atom Eve/Rex Splode",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "516",
+      "name": "Monster Girl/Rex Splode",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "517",
+      "name": "Battle Beast/Machine Head",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "518",
+      "name": "The Flaxans/Invincible",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "519",
+      "name": "Titan/Invincible",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "520",
+      "name": "The Immortal/Red Rush",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "521",
+      "name": "Black Samson/Shrinking Rae",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "522",
+      "name": "Dupli-Kate/Atom Eve",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "523",
+      "name": "Robot/Atom Eve",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "524",
+      "name": "Battle Beast/Invincible",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "525",
+      "name": "Invincible/Atom Eve/Omni-Man",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "526",
+      "name": "Invincible/Atom Eve/Rex splode",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "527",
+      "name": "Invincible/Battle Beast/Machine Head",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "528",
+      "name": "Mark Grayson/Debbie Grayson/Nolan Grayson",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "529",
+      "name": "Invincible/Omni-Man/The Immortal",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "530",
+      "name": "Atom Eve/Dupli-Kate/Rex Splode",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "531",
+      "name": "Allen the Alien/Omni-Man/Invincible",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "532",
+      "name": "Robot/Monster Girl/Black Samson",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "533",
+      "name": "Machine Head/Isotope/Titan",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "534",
+      "name": "Invincible/Atom Eve/Dupli-Kate",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "535",
+      "name": "Atom Eve/The Immortal/Invincible/Omni-Man",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "536",
+      "name": "Invincible/Atom Eve/Allen the Alien/Omni-Man",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "537",
+      "name": "Invincible/Atom Eve/Dupli-Kate/Rex Splode",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "538",
+      "name": "Invincible/Atom Eve/Robot/Monster Girl",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "539",
+      "name": "Robot/Monster Girl/Dupli-Kate/Rex Splode",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "540",
+      "name": "Titan/Battle Beast/Isotope/Machine Head",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "541",
+      "name": "Invincible/The Flaxans/Dupli-Kate/Atom Eve",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "542",
+      "name": "Mark Grayson/Debbie Grayson/Nolan Grayson/Amber Bennett",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "543",
+      "name": "Cecil Stedman/Omni-Man/Invincible/Donald Ferguson",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "544",
+      "name": "Black Samson/Shrinking Rae/Robot/Monster Girl",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "545",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "546",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "547",
+      "name": "Invincible",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "548",
+      "name": "Invincible",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "549",
+      "name": "Invincible",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "550",
+      "name": "Invincible",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "551",
+      "name": "Omni-Man",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "552",
+      "name": "Omni-Man",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "553",
+      "name": "Omni-Man",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "554",
+      "name": "Robot",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "555",
+      "name": "Robot/Monster Girl",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "556",
+      "name": "Monster Girl",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "557",
+      "name": "Dupli-Kate",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "558",
+      "name": "Rex Splode",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "559",
+      "name": "Battle Beast",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "560",
+      "name": "The Mauler Twins",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "561",
+      "name": "Doc Seismic",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "562",
+      "name": "Machine Head",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "563",
+      "name": "Titan",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "564",
+      "name": "The Flaxans",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "565",
+      "name": "Black Samson",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "566",
+      "name": "Shrinking Rae",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "567",
+      "name": "Red Rush",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "568",
+      "name": "Amber Bennett",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "569",
+      "name": "Debbie Grayson",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "570",
+      "name": "Invincible",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "571",
+      "name": "Omni-Man",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "572",
+      "name": "Atom Eve",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "573",
+      "name": "Robot",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "574",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "575",
+      "name": "Rex Splode",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "576",
+      "name": "Monster Girl",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "577",
+      "name": "Shrinking Rae",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "578",
+      "name": "Black Samson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "579",
+      "name": "Doc Seismic",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "580",
+      "name": "Titan",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "581",
+      "name": "Machine Head",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "582",
+      "name": "Isotope",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "583",
+      "name": "Battle Beast",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "584",
+      "name": "Allen the Alien",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "585",
+      "name": "The Mauler Twins",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "586",
+      "name": "Cecil Stedman",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "587",
+      "name": "Debbie Grayson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "588",
+      "name": "Mark Grayson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "589",
+      "name": "Nolan Grayson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "590",
+      "name": "Amber Bennett",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "591",
+      "name": "William Clockwell",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "592",
+      "name": "The Flaxans",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "593",
+      "name": "Donald Ferguson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "594",
+      "name": "The Immortal",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "595",
+      "name": "Red Rush",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "596",
+      "name": "Martian Man",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "597",
+      "name": "War Woman",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "598",
+      "name": "Darkwing",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "599",
+      "name": "Green Ghost",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "600",
+      "name": "Aquarus",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-1",
+      "number": "Comic #1",
+      "name": "Invincible",
+      "cardType": "Laser Signapatch Comic #1"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "1",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "2",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "3",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "4",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "5",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "6",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "7",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "8",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "9",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "10",
+      "name": "Invincible",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "11",
+      "name": "Mark Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "12",
+      "name": "Mark Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "13",
+      "name": "Mark Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "14",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "15",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "16",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "17",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "18",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "19",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "20",
+      "name": "Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "21",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "22",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "23",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "24",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "25",
+      "name": "Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "26",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "27",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "28",
+      "name": "Robot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "29",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "30",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "31",
+      "name": "Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "32",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "33",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "34",
+      "name": "Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "35",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "36",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "37",
+      "name": "Monster Girl",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "38",
+      "name": "Shrinking Rae",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "39",
+      "name": "Shrinking Rae",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "40",
+      "name": "Black Samson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "41",
+      "name": "Black Samson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "42",
+      "name": "The Immortal",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "43",
+      "name": "The Immortal",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "44",
+      "name": "Bulletproof",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "45",
+      "name": "Bulletproof",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "46",
+      "name": "Shapesmith",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "47",
+      "name": "Shapesmith",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "48",
+      "name": "Allen the Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "49",
+      "name": "Allen the Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "50",
+      "name": "Allen the Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "51",
+      "name": "Allen the Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "52",
+      "name": "Allen the Alien",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "53",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "54",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "55",
+      "name": "The Mauler Twins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "56",
+      "name": "Angstrom Levy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "57",
+      "name": "Angstrom Levy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "58",
+      "name": "Angstrom Levy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "59",
+      "name": "Cecil Stedman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "60",
+      "name": "Cecil Stedman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "61",
+      "name": "Cecil Stedman",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "62",
+      "name": "Donald Ferguson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "63",
+      "name": "Donald Ferguson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "64",
+      "name": "Thaedus",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "65",
+      "name": "Thaedus",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "66",
+      "name": "Anissa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "67",
+      "name": "Anissa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "68",
+      "name": "Anissa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "69",
+      "name": "Lucan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "70",
+      "name": "Lucan",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "71",
+      "name": "Vidor",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "72",
+      "name": "Vidor",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "73",
+      "name": "Thula",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "74",
+      "name": "Kregg",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "75",
+      "name": "Kregg",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "76",
+      "name": "King Lizard",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "77",
+      "name": "King Lizard",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "78",
+      "name": "King Lizard",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "79",
+      "name": "Supreme Lizard",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "80",
+      "name": "Iguana",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "81",
+      "name": "Iguana",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "82",
+      "name": "Komodo Dragon",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "83",
+      "name": "Komodo Dragon",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "84",
+      "name": "Salamander",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "85",
+      "name": "Salamander",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "86",
+      "name": "Telia",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "87",
+      "name": "Andressa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "88",
+      "name": "Nuolzot",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "89",
+      "name": "The Giant",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "90",
+      "name": "Octoboss",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "91",
+      "name": "Doc Seismic",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "92",
+      "name": "D.A. Sinclair",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "93",
+      "name": "Reanimen",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "94",
+      "name": "Queen Aquaria",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "95",
+      "name": "Depth Dweller",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "96",
+      "name": "Depth Dweller",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "97",
+      "name": "Vorg",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "98",
+      "name": "Samantha Eve Wilkins",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "99",
+      "name": "William Clockwell",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "100",
+      "name": "Amber Bennett",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "101",
+      "name": "Amber Bennett",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "102",
+      "name": "Debbie Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "103",
+      "name": "Debbie Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "104",
+      "name": "Oliver Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "105",
+      "name": "Oliver Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "106",
+      "name": "Amanda",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "107",
+      "name": "Amanda",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "108",
+      "name": "Rudy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "109",
+      "name": "Rudy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "110",
+      "name": "Art Rosenbaum",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "111",
+      "name": "Agent Spider",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "112",
+      "name": "Agent Spider",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "113",
+      "name": "Darkwing II",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "114",
+      "name": "Filip Schaff",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "115",
+      "name": "Seance Dog",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "116",
+      "name": "Seance Dog",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "117",
+      "name": "Rus Livingston",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "118",
+      "name": "Rus Livingston",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "119",
+      "name": "Killcannon",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "120",
+      "name": "Omnipotus",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "121",
+      "name": "Allen the Alien/Vorg",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "122",
+      "name": "Invincible/Darkwing II",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "123",
+      "name": "Omni-Man/Oliver Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "124",
+      "name": "Oliver Grayson/Andressa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "125",
+      "name": "Debbie Grayson/Oliver Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "126",
+      "name": "Invincible/Anissa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "127",
+      "name": "Invincible/Anissa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "128",
+      "name": "Invincible/Angstrom Levy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "129",
+      "name": "Invincible/Agent Spider",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "130",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "131",
+      "name": "Allen the Alien/Telia",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "132",
+      "name": "Mark Grayson/Amber Bennett",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "133",
+      "name": "Mark Grayson/Debbie Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "134",
+      "name": "Rex Splode/Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "135",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "136",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "137",
+      "name": "Monster Girl/Dupli-Kate",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "138",
+      "name": "Invincible/William Clockwell",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "139",
+      "name": "Invincible/Rex Splode",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "140",
+      "name": "Omni-Man/Vidor",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "141",
+      "name": "Angstrom Levy/Debbie Grayson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "142",
+      "name": "Lizard League",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "143",
+      "name": "The Immortal/Rudy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "144",
+      "name": "Cecil Stedman/Donald Ferguson",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "145",
+      "name": "Invincible/Angstrom Levy",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "146",
+      "name": "Martians",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "147",
+      "name": "Omni-Man/Kregg",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "148",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "149",
+      "name": "Amber Bennett/Anissa",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "150",
+      "name": "Kaiju",
+      "cardType": "Base"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "151",
+      "name": "Invincible",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "152",
+      "name": "Omni Man",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "153",
+      "name": "Rex Splode",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "154",
+      "name": "Allen the Alien",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "155",
+      "name": "Anissa",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "156",
+      "name": "Kregg",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "157",
+      "name": "Angstrom Levy",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "158",
+      "name": "Oliver Grayson",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "159",
+      "name": "Atom Eve",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "160",
+      "name": "The Immortal",
+      "cardType": "Ovalocity"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "161",
+      "name": "Invincible",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "162",
+      "name": "Omni-Man",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "163",
+      "name": "Atom Eve",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "164",
+      "name": "Rex Splode",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "165",
+      "name": "Shapesmith",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "166",
+      "name": "Bulletproof",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "167",
+      "name": "Angstrom Levy",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "168",
+      "name": "Kregg",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "169",
+      "name": "Anissa",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "170",
+      "name": "Allen the Alien",
+      "cardType": "Punch Outs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "171",
+      "name": "Invincible",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "172",
+      "name": "Omni-Man",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "173",
+      "name": "Atom Eve",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "174",
+      "name": "Robot",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "175",
+      "name": "Dupli-Kate",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "176",
+      "name": "Rex Splode",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "177",
+      "name": "Monster Girl",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "178",
+      "name": "Shapesmith",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "179",
+      "name": "Oliver Grayson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "180",
+      "name": "Seance Dog",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "181",
+      "name": "Cecil Stedman",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "182",
+      "name": "Thaedus",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "183",
+      "name": "Allen the Alien",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "184",
+      "name": "The Immortal",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "185",
+      "name": "Donald Ferguson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "186",
+      "name": "Angstrom Levy",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "187",
+      "name": "Bulletproof",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "188",
+      "name": "The Mauler Twins",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "189",
+      "name": "Mark Grayson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "190",
+      "name": "Debbie Grayson",
+      "cardType": "Pop Art"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "191",
+      "name": "Kregg",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "192",
+      "name": "Thula",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "193",
+      "name": "Lucan",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "194",
+      "name": "Vidor",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "195",
+      "name": "Anissa",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "196",
+      "name": "Anissa",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "197",
+      "name": "Angstrom Levy",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "198",
+      "name": "Angstrom Levy",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "199",
+      "name": "Mauler Twins",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "200",
+      "name": "Mauler Twins",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "201",
+      "name": "Darkwing II",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "202",
+      "name": "King Lizard",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "203",
+      "name": "Supreme Lizard",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "204",
+      "name": "Iguana",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "205",
+      "name": "Komodo Dragon",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "206",
+      "name": "Salamander",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "207",
+      "name": "Octoboss",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "208",
+      "name": "Doc Seismic",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "209",
+      "name": "Kill Cannon",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "210",
+      "name": "Rus Livingston/Sequids",
+      "cardType": "Extraterrestrial Threats"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "211",
+      "name": "Invincible",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "212",
+      "name": "Invincible",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "213",
+      "name": "Omni-Man",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "214",
+      "name": "Atom Eve",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "215",
+      "name": "Allen The Alien",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "216",
+      "name": "Allen The Alien",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "217",
+      "name": "Robot",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "218",
+      "name": "Monster Girl",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "219",
+      "name": "Bulletproof",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "220",
+      "name": "Shapesmith",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "221",
+      "name": "The Immortal",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "222",
+      "name": "Black Samson",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "223",
+      "name": "Rudy",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "224",
+      "name": "Amanda",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "225",
+      "name": "Rus Livingston/Sequids",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "226",
+      "name": "Anissa",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "227",
+      "name": "Thula",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "228",
+      "name": "Lucan",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "229",
+      "name": "Vidor",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "230",
+      "name": "General Kregg",
+      "cardType": "Outer Space"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "231",
+      "name": "Atom Eve",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "232",
+      "name": "Invincible",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "233",
+      "name": "Agent Spider",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "234",
+      "name": "Zombies",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "235",
+      "name": "Dinosaurs",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "236",
+      "name": "Invicible/Agent spider",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "237",
+      "name": "Invincible/ Prof. Ock",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "238",
+      "name": "Invincible",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "239",
+      "name": "Invincible/Angstrom Levy",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "240",
+      "name": "Invincible",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "241",
+      "name": "Angstrom Levy",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "242",
+      "name": "Debbie Grayson/Oliver Grayson",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "243",
+      "name": "Angstrom Levy/Debbie Grayson",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "244",
+      "name": "Invincible/Cavemen",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "245",
+      "name": "Invincible",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "246",
+      "name": "Invincible/Angstrom Levy",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "247",
+      "name": "Invincible",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "248",
+      "name": "Invincible",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "249",
+      "name": "The Guardians of the Globe",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "250",
+      "name": "The Guardians of the Globe",
+      "cardType": "Angstrom's Portal"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "251",
+      "name": "episode variation 1",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "252",
+      "name": "episode variation 1",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "253",
+      "name": "episode variation 2",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "254",
+      "name": "episode variation 3",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "255",
+      "name": "episode variation 4",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "256",
+      "name": "episode variation 5",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "257",
+      "name": "episode variation 6",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "258",
+      "name": "episode variation 7",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "259",
+      "name": "episode variation 8",
+      "cardType": "Title Card"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "260",
+      "name": "episode variation GOLD FOIL LOGO 1 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "261",
+      "name": "episode variation GOLD FOIL LOGO 1 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "262",
+      "name": "episode variation GOLD FOIL LOGO 2 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "263",
+      "name": "episode variation GOLD FOIL LOGO 3 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "264",
+      "name": "episode variation GOLD FOIL LOGO 4 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "265",
+      "name": "episode variation GOLD FOIL LOGO 5 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "266",
+      "name": "episode variation GOLD FOIL LOGO 6 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "267",
+      "name": "episode variation GOLD FOIL LOGO 7 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "268",
+      "name": "episode variation GOLD FOIL LOGO 8 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "269",
+      "name": "episode variation BLUE FOIL LOGO 1 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "270",
+      "name": "episode variation RED FOIL LOGO 1 SSP",
+      "cardType": "Title Card SSP"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "271",
+      "name": "Invincible",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "272",
+      "name": "The Immortal",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "273",
+      "name": "Robot",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "274",
+      "name": "Black Samson",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "275",
+      "name": "Rex Splode",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "276",
+      "name": "Dupli-Kate",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "277",
+      "name": "Monster Girl",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "278",
+      "name": "Shrinking Rae",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "279",
+      "name": "Bulletproof",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "280",
+      "name": "Shapesmith",
+      "cardType": "The Guardians"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "281",
+      "name": "Immortal vs Omni-Man",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "282",
+      "name": "Allen vs The Viltrumites",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "283",
+      "name": "Allen vs The Viltrumites",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "284",
+      "name": "Vidor",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "285",
+      "name": "Thula",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "286",
+      "name": "Komodo Dragon vs Dupli-Kate",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "287",
+      "name": "King Lizard vs Rex Splode",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "288",
+      "name": "Invincible vs Anissa",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "289",
+      "name": "Invincible vs Angstrom Levy",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "290",
+      "name": "Invincible vs Angstrom Levy",
+      "cardType": "Kill Splatter"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "291",
+      "name": "Invincible",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "292",
+      "name": "Omni-Man",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "293",
+      "name": "Atom Eve",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "294",
+      "name": "Anissa",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "295",
+      "name": "Thula",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "296",
+      "name": "Lucan",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "297",
+      "name": "Vidor",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "298",
+      "name": "General Kregg",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "299",
+      "name": "Angstrom Levy",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "300",
+      "name": "Allen the Alien",
+      "cardType": "Power Gems"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "301",
+      "name": "Episode 1",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "302",
+      "name": "Episode 2",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "303",
+      "name": "Episode 3",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "304",
+      "name": "Episode 4",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "305",
+      "name": "Episode 5",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "306",
+      "name": "Episode 6",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "307",
+      "name": "Episode 7",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "308",
+      "name": "Episode 8",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "309",
+      "name": "Season 2",
+      "cardType": "Invincible Moments"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "310",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "311",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "312",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "313",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "314",
+      "name": "Invincible",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "315",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "316",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "317",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "318",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "319",
+      "name": "Omni-Man",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "320",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "321",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "322",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "323",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "324",
+      "name": "Atom Eve",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "325",
+      "name": "Rex Splode",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "326",
+      "name": "Rex Splode",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "327",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "328",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "329",
+      "name": "Shapesmith",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "330",
+      "name": "Shapesmith",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "331",
+      "name": "Bulletproof",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "332",
+      "name": "Bulletproof",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "333",
+      "name": "Seance Dog",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "334",
+      "name": "Filip Schaff",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "335",
+      "name": "The Mauler Twins",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "336",
+      "name": "The Mauler Twins",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "337",
+      "name": "Rus Livingston",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "338",
+      "name": "Andressa",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "339",
+      "name": "Amber Bennett",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "340",
+      "name": "William Clockwell",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "341",
+      "name": "Debbie Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "342",
+      "name": "Mark Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "343",
+      "name": "Monster Girl",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "344",
+      "name": "Shrinking Rae",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "345",
+      "name": "The Immortal",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "346",
+      "name": "The Immortal",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "347",
+      "name": "Allen the Alien",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "348",
+      "name": "Allen the Alien",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "349",
+      "name": "Allen the Alien",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "350",
+      "name": "Black Samson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "351",
+      "name": "Doc Seismic",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "352",
+      "name": "Donald Ferguson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "353",
+      "name": "General Kregg",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "354",
+      "name": "General Kregg",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "355",
+      "name": "Thula",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "356",
+      "name": "Lucan",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "357",
+      "name": "Vidor",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "358",
+      "name": "Anissa",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "359",
+      "name": "Anissa",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "360",
+      "name": "Thaedus",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "361",
+      "name": "Angstrom Levy",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "362",
+      "name": "Angstrom Levy",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "363",
+      "name": "Angstrom Levy",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "364",
+      "name": "King Lizard",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "365",
+      "name": "Supreme Lizard",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "366",
+      "name": "Komodo Dragon",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "367",
+      "name": "Iguana",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "368",
+      "name": "Salamander",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "369",
+      "name": "Octoboss",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "370",
+      "name": "Agent Spider",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "371",
+      "name": "Queen Aquaria",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "372",
+      "name": "Telia",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "373",
+      "name": "Samantha Eve Wilkins",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "374",
+      "name": "Darkwing II",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "375",
+      "name": "Killcannon",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "376",
+      "name": "Oliver Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "377",
+      "name": "Oliver Grayson",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "378",
+      "name": "Cecil Stedman",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "379",
+      "name": "Cecil Stedman",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "380",
+      "name": "Robot",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "381",
+      "name": "Robot",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "382",
+      "name": "Art Rosenbaum",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "383",
+      "name": "D.A. Sinclair",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "384",
+      "name": "Rudy",
+      "cardType": "Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "385",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "386",
+      "name": "Invincible/Omni Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "387",
+      "name": "Invincible/Angstrom Levy",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "388",
+      "name": "Invincible/Allen the Alien",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "389",
+      "name": "Invincible/Anissa",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "390",
+      "name": "Invincible/Cecil",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "391",
+      "name": "Omni Man/Oliver Grayson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "392",
+      "name": "Omni Man/General Kregg",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "393",
+      "name": "Robot/The Mauler Twins",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "394",
+      "name": "Shapesmith/Rus Livingston",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "395",
+      "name": "Immortal/Dupli Kate",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "396",
+      "name": "Allen the Alien/Thaedus",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "397",
+      "name": "Allen the Alien/General Kregg",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "398",
+      "name": "Thaedus/Omni Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "399",
+      "name": "Angstrom Levy/The Mauler twins",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "400",
+      "name": "The Immortal/Allen the Alien",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "401",
+      "name": "Seance Dog/Invincible",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "402",
+      "name": "Allen the Alien/Anissa",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "403",
+      "name": "General Kregg/Lucan",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "404",
+      "name": "General Kregg/Thula",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "405",
+      "name": "General Kregg/Vidor",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "406",
+      "name": "Anissa/General Kregg",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "407",
+      "name": "Andressa/Omni Man",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "408",
+      "name": "Andressa/Oliver Grayson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "409",
+      "name": "Cecil Stedman/Donald Ferguson",
+      "cardType": "Dual Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "410",
+      "name": "Invincible/Atom Eve/Omni Man",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "411",
+      "name": "Invincible/Atom Eve/Cecil Stedman",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "412",
+      "name": "Mark Grayson/Oliver Grayson/Debbie Grayson",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "413",
+      "name": "Rex Splode/Atom Eve/The Immortal",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "414",
+      "name": "Anissa/Kregg/Omni Man",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "415",
+      "name": "Vidor/Lucan/Thula",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "416",
+      "name": "Mauler Twin 1/ Mauler Twin 2/ Angstrom Levy",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "417",
+      "name": "Invincible/Angstrom Levy/Debbie Grayson",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "418",
+      "name": "Allen the Alien/Thaedus/Kregg",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "419",
+      "name": "Donald Ferguson/Cecil Stedman/Invincible",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "420",
+      "name": "Robot/Monster Girl/The Immortal",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "421",
+      "name": "Omni-Man/Oliver Grayson/Andressa",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "422",
+      "name": "Invincible/Shapesmith/Bulletproof",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "423",
+      "name": "Kregg/Invincible/Omni Man",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "424",
+      "name": "Shrinking Rae/Rex Splode/Dupli Kate",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "425",
+      "name": "Invincible/Vidor/Thula",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "426",
+      "name": "Omni Man/ Lucan/ Thula",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "427",
+      "name": "Allen the Alien/Invincible/The Immortal",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "428",
+      "name": "Salamander/Komodo Dragon/Iguana",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "429",
+      "name": "Angstrom Levy/Oliver Grayson/Invincible",
+      "cardType": "Triple Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "430",
+      "name": "Invincible/Anissa/Atom Eve/Omni Man",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "431",
+      "name": "Allen the Alien/Kregg/Anissa/Omni Man",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "432",
+      "name": "Invincible/Oliver Grayson/Angstrom Levy/Debbie Grayson",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "433",
+      "name": "Donald Ferguson/Atom Eve/Cecil Stedman/Invincible",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "434",
+      "name": "Kregg/Lucan/Vidor/Thula",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "435",
+      "name": "Anissa/Lucan/Vidor/Thula",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "436",
+      "name": "Omni Man/Thaedus/Anissa/Invincible",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "437",
+      "name": "Robot/The Immortal/Rex Splode/Monster Girl",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "438",
+      "name": "Shapesmith/Bulletproof/Shrinking Rae/Black Samson",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "439",
+      "name": "Angstrom Levy/Invincible/Cecil Stedman/Mauler Twins",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "440",
+      "name": "Mauler Twin 1/ Mauler Twin 2/Angstrom Levy/Robot",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "441",
+      "name": "Telia/Allen the Alien/Thaedus/Anissa",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "442",
+      "name": "Darkwing II/Doc Seismic/Angstrom Levy/Invincible",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "443",
+      "name": "King Lizard/Komodo Dragon/Iguana/Salamander",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "444",
+      "name": "Rus Livingston/Shapesmith/Invincible/Atom Eve",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "445",
+      "name": "Atom Eve/Invincible/Dupli-Kate/Rex Splode",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "446",
+      "name": "Invincible/Omni-Man/Andressa/Oliver Grayson",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "447",
+      "name": "Rex Splode/King Lizard/Dupli-Kate/Komodo Dragon",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "448",
+      "name": "Invincible/Atom Eve/Omni-Man/Allen the Alien",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "449",
+      "name": "Invincible/Omni-man/Vidor/Thula",
+      "cardType": "Quad Laser Signagraph"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "450",
+      "name": "Invincible",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "451",
+      "name": "Omni-Man",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "452",
+      "name": "Atom Eve",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "453",
+      "name": "Robot",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "454",
+      "name": "Dupli-Kate",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "455",
+      "name": "Rex Splode",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "456",
+      "name": "Monster Girl",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "457",
+      "name": "The Immortal",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "458",
+      "name": "Black Samson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "459",
+      "name": "Bulletproof",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "460",
+      "name": "Shapesmith",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "461",
+      "name": "Shrinking Rae",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "462",
+      "name": "Mark Grayson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "463",
+      "name": "Oliver Grayson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "464",
+      "name": "Debbie Grayson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "465",
+      "name": "Samantha Eve Wilkins",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "466",
+      "name": "William Clockwell",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "467",
+      "name": "Amber Bennett",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "468",
+      "name": "Allen The Alien",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "469",
+      "name": "Thaedus",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "470",
+      "name": "Anissa",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "471",
+      "name": "Kregg",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "472",
+      "name": "Lucan",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "473",
+      "name": "Vidor",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "474",
+      "name": "Thula",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "475",
+      "name": "Angstrom Levy",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "476",
+      "name": "The Mauler Twins",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "477",
+      "name": "Darkwing II",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "478",
+      "name": "Octoboss",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "479",
+      "name": "Russ Livingston",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "480",
+      "name": "King Lizard",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "481",
+      "name": "Supreme Lizard",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "482",
+      "name": "Komodo Dragon",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "483",
+      "name": "Iguana",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "484",
+      "name": "Salamander",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "485",
+      "name": "Doc Seismic",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "486",
+      "name": "Amanda",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "487",
+      "name": "Rudy",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "488",
+      "name": "Agent Spider",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "489",
+      "name": "Queen Aquaria",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "490",
+      "name": "Telia",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "491",
+      "name": "Killcannon",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "492",
+      "name": "Art Rosenbaum",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "493",
+      "name": "Andressa",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "494",
+      "name": "Seance Dog",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "495",
+      "name": "D.A. Sinclair",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "496",
+      "name": "Reanimen",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "497",
+      "name": "Cecil Stedman",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "498",
+      "name": "Donald Ferguson",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "499",
+      "name": "Filip Schaff",
+      "cardType": "Single Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "500",
+      "name": "Invincible/Omni-Man",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "501",
+      "name": "Invincible/Atom Eve",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "502",
+      "name": "Invincible/Allen The Alien",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "503",
+      "name": "Invincible/Angstrom Levy",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "504",
+      "name": "Invincible/Seance Dog",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "505",
+      "name": "Invincible/Cecil Stedman",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "506",
+      "name": "Omni-Man/Andressa",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "507",
+      "name": "Donald Ferguson/Cecil Stedman",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "508",
+      "name": "Anissa/Invincible",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "509",
+      "name": "Atom Eve/Killcannon",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "510",
+      "name": "Immortal/Dupli-kate",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "511",
+      "name": "Robot/Monster Girl",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "512",
+      "name": "General Kregg/Vidor",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "513",
+      "name": "General Kregg/Thula",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "514",
+      "name": "General Kregg/Lucan",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "515",
+      "name": "Allen The Alien/Telia",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "516",
+      "name": "Allen The Alien/Thaedus",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "517",
+      "name": "Debbie Grayson/Oliver Grayson",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "518",
+      "name": "Mark Grayson/Amber Bennett",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "519",
+      "name": "Invincible/Agent Spider",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "520",
+      "name": "Angstrom Levy/The Mauler Twins",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "521",
+      "name": "King Lizard/Rex Splode",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "522",
+      "name": "Dupli-Kate/Komodo Dragon",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "523",
+      "name": "Shrinking Rae/Salamander",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "524",
+      "name": "Shapesmith/Rus Livingston",
+      "cardType": "Dual Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "525",
+      "name": "Invincible/Atom Eve/Omni-Man",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "526",
+      "name": "Invincible/Allen the Alien/The Immortal",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "527",
+      "name": "Invincible/Omni-Man/Oliver Grayson",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "528",
+      "name": "Rex Splode/Dupli-Kate/Shrinking Rae",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "529",
+      "name": "Cecil Stedman/Donald Ferguson/Invincible",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "530",
+      "name": "Mauler 1/Mauler 2/Angstrom Levy",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "531",
+      "name": "Mark Grayson/Debbie Grayson/Oliver Grayson",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "532",
+      "name": "Allen the Alien/Thaedus/Kregg",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "533",
+      "name": "Kregg/Anissa/Invincible",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "534",
+      "name": "Lucan/Thula/Vidor",
+      "cardType": "Triple Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "535",
+      "name": "Invincible/Atom Eve/Omni Man/Anissa",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "536",
+      "name": "Cecil Stedman/Donald Ferguson/Invincible/Atom Eve",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "537",
+      "name": "Rus Livingston/Shapesmith/Invincible/Atom Eve",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "538",
+      "name": "Robot/The Immortal/Rex Splode/Monster Girl",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "539",
+      "name": "Anissa/Lucan/Vidor/Thula",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "540",
+      "name": "Atom Eve/Invincible/Dupli-Kate/Rex Splode",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "541",
+      "name": "Shapesmith/Bulletproof/Shrinking Rae/Black Samson",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "542",
+      "name": "Invincible/Omni-Man/Andressa/Oliver Grayson",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "543",
+      "name": "Kregg/Thula/Vidor/Lucan",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "544",
+      "name": "King Lizard/Komodo Dragon/Salamander/Iguana",
+      "cardType": "Quad Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "545",
+      "name": "Invincible",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "546",
+      "name": "Omni-Man",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "547",
+      "name": "Atom Eve",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "548",
+      "name": "Robot",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "549",
+      "name": "Dupli-Kate",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "550",
+      "name": "Rex Splode",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "551",
+      "name": "Monster Girl",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "552",
+      "name": "The Immortal",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "553",
+      "name": "Black Samson",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "554",
+      "name": "Bulletproof",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "555",
+      "name": "Shapesmith",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "556",
+      "name": "Shrinking Rae",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "557",
+      "name": "Allen The Alien",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "558",
+      "name": "Anissa",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "559",
+      "name": "General Kregg",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "560",
+      "name": "Lucan",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "561",
+      "name": "Vidor",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "562",
+      "name": "Thula",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "563",
+      "name": "Angstrom Levy",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "564",
+      "name": "The Mauler Twins",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "565",
+      "name": "King Lizard",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "566",
+      "name": "Supreme Lizard",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "567",
+      "name": "Cecil Stedman",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "568",
+      "name": "Donald Ferguson",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "569",
+      "name": "Seance Dog",
+      "cardType": "Jumbo Relic"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "570",
+      "name": "Invincible",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "571",
+      "name": "Omni-Man",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "572",
+      "name": "Atom Eve",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "573",
+      "name": "Robot",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "574",
+      "name": "Dupli-Kate",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "575",
+      "name": "Rex Splode",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "576",
+      "name": "Monster Girl",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "577",
+      "name": "The Immortal",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "578",
+      "name": "Black Samson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "579",
+      "name": "Bulletproof",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "580",
+      "name": "Shapesmith",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "581",
+      "name": "Shrinking Rae",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "582",
+      "name": "Mark Grayson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "583",
+      "name": "Oliver Grayson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "584",
+      "name": "Debbie Grayson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "585",
+      "name": "Amber Bennett",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "586",
+      "name": "Allen The Alien",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "587",
+      "name": "Thaedus",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "588",
+      "name": "Anissa",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "589",
+      "name": "General Kregg",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "590",
+      "name": "Lucan",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "591",
+      "name": "Vidor",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "592",
+      "name": "Thula",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "593",
+      "name": "Angstrom Levy",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "594",
+      "name": "The Mauler Twins",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "595",
+      "name": "Cecil Stedman",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "596",
+      "name": "Donald Ferguson",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "597",
+      "name": "Seance Dog",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "598",
+      "name": "King Lizard",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "599",
+      "name": "Doc Sesimic",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "600",
+      "name": "Agent Spider",
+      "cardType": "Laser Signapatch"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "Comic #1",
+      "name": "Atom Eve",
+      "cardType": "Laser Signapatch Comic #1"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "3D-1",
+      "name": "Invincible Season 2",
+      "cardType": "3D/4D Insert"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "AUTO",
+      "name": "Robert Kirkman - Invincible",
+      "cardType": "On Card Autographs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "AUTO",
+      "name": "Robert Kirkman - Atom Eve",
+      "cardType": "On Card Autographs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "AUTO",
+      "name": "Robert Kirkman - Omni-Man",
+      "cardType": "On Card Autographs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "AUTO",
+      "name": "Ryan Ottley - Invincible",
+      "cardType": "On Card Autographs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "AUTO",
+      "name": "Ryan Ottley - Atom Eve",
+      "cardType": "On Card Autographs"
+    },
+    {
+      "setId": "set:invincible-keepsake:season-2",
+      "number": "AUTO",
+      "name": "Ryan Ottley - Omni-Man",
+      "cardType": "On Card Autographs"
+    }
+  ],
+  "imageNote": "The official checklists do not provide verified individual card-face images. Product images are not used as substitutes; missing images use the app placeholder."
+}
