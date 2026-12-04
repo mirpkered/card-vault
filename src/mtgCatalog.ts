@@ -70,6 +70,7 @@ export function parseMtgCatalogUpdate(value: unknown): MtgCatalogUpdate {
       || !Array.isArray(meta.colorIdentity) || !meta.colorIdentity.every((color) => typeof color === 'string' && /^[WUBRG]$/.test(color))
       || !Array.isArray(meta.finishes) || !meta.finishes.every((finish) => typeof finish === 'string')
       || !Array.isArray(meta.treatments) || !meta.treatments.every((treatment) => typeof treatment === 'string')
+      || !Array.isArray(meta.games) || !meta.games.every((game) => typeof game === 'string') || !meta.games.includes('paper')
       || typeof meta.language !== 'string' || !meta.language
       || (meta.optional !== undefined && typeof meta.optional !== 'boolean')
       || (meta.optionalReason !== undefined && typeof meta.optionalReason !== 'string')
