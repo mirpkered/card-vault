@@ -134,6 +134,14 @@ describe('Super Rare Games Holo ownership', () => {
     expect(superRareFullCompletion(releaseCards, regular, vault.catalog.sets)).toMatchObject({ owned: 6, total: 7, holoOwned: 1, holoTotal: 1 });
   });
 
+  it('counts the Title Card in the six-card standard completion total', () => {
+    const regular: Ownership[] = releaseCards.map((card) => ({ cardId: card.id, owned: true, updatedAt: '' }));
+    expect(completion(releaseCards, regular)).toEqual({ owned: 6, total: 6, percent: 100 });
+    const withoutTitle = regular.filter((record) => record.cardId !== releaseCards[0].id);
+    expect(completion(releaseCards, withoutTitle)).toEqual({ owned: 5, total: 6, percent: 83 });
+    expect(superRareFullCompletion(releaseCards, withoutTitle, vault.catalog.sets)).toMatchObject({ owned: 5, total: 7, holoOwned: 0, holoTotal: 1 });
+  });
+
   it('validates SRG release source markers from Boolean ownership', () => {
     const review = reviewReleaseMarkers(releaseCards.map((card) => ({ ...card, releaseSourceCompletionIndicator: 'complete' as const })), releaseCards.slice(0, 5).map((card) => ({ cardId: card.id, owned: true, updatedAt: '' })));
     expect(review).toEqual([{ name: 'Game', indicator: 'complete', missingSlots: ['5'], mismatch: true }]);

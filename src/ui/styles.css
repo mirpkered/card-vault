@@ -171,3 +171,28 @@
   .cards-heading>.heading-actions>.set-picker-label select{width:100%;max-width:none;min-width:0}
   .cards-heading>.heading-actions>.button{width:100%;min-width:0;justify-content:center;padding-inline:6px;line-height:1.25;text-align:center;white-space:normal}
 }
+/* Historical Super Rare workbook comparison. Only unresolved, marked conflicts use the warning treatment. */
+.source-review.has-actionable{border-color:#5b5236;background:#25231b;color:#d2c89e}
+.source-review.reconciled{border-color:#343c33;background:#191d1a;color:#aeb7a8}
+.source-review.reconciled b{color:var(--lime)}
+.srg-workbook-comparison{max-height:68vh;overflow:auto;padding:0 2px 3px}
+.srg-workbook-comparison>p:first-child{color:#c3c9bd}
+.workbook-audit-section{margin:12px 0 16px}
+.workbook-audit-section h3{display:flex;align-items:center;gap:8px}
+.workbook-audit-section h3 span,.workbook-audit-group summary span{color:var(--lime);font:10px var(--mono)}
+.workbook-finding,.workbook-audit-row{border:1px solid #303632;border-radius:9px;background:#191d1b;padding:12px;margin:8px 0;color:#d9ded5}
+.workbook-finding.actionable{border-color:#5b5236;background:#211f19}
+.workbook-finding header{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.workbook-finding header span,.workbook-audit-row>span{color:#aab1a5;font:10px var(--mono)}
+.workbook-finding p{margin:8px 0;color:#b8beb3}
+.workbook-card-links{display:grid;gap:6px;margin:8px 0}
+.workbook-card-link{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;background:#171a18;border-radius:6px;color:#c8cec4}
+.workbook-card-link .button{min-height:36px;padding:6px 10px}
+.workbook-review-action{min-height:40px;margin-top:4px}
+.workbook-finding>small,.workbook-audit-row>small{display:block;color:#939c90;margin-top:7px}
+.workbook-audit-group{margin:10px 0;border:1px solid #303632;border-radius:8px;background:#171a18}
+.workbook-audit-group summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px;cursor:pointer;color:#d4dbd0;font-weight:600;list-style-position:inside}
+.workbook-audit-group>div{padding:0 9px 8px}
+.workbook-audit-row{display:grid;gap:4px;margin:6px 0;padding:9px 10px}
+.workbook-audit-row.resolved{border-color:#394537}
+@media(max-width:720px){.source-review{gap:6px}.source-review.reconciled{font-size:10px}.source-review button{min-height:38px}.srg-workbook-comparison{max-height:68vh}.workbook-finding header{align-items:flex-start;flex-direction:column;gap:4px}.workbook-finding{padding:10px}.workbook-card-link{align-items:flex-start}.workbook-audit-group summary{font-size:12px;padding:10px}}
