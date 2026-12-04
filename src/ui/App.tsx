@@ -32,6 +32,7 @@ export default function App() {
   const [showFilters, setShowFilters] = useState(false);
   const [manageSetsSearch, setManageSetsSearch] = useState('');
   const [manageSetsExpanded, setManageSetsExpanded] = useState<Set<string>>(() => new Set());
+  const [manageSetsSearchCollapsed, setManageSetsSearchCollapsed] = useState<Set<string>>(() => new Set());
   const [narutoCatalogUpdate, setNarutoCatalogUpdate] = useState<NarutoCatalogUpdate | null>(null);
   const [showNarutoUpdateReview, setShowNarutoUpdateReview] = useState(false);
   const [finalFantasyCatalogUpdate, setFinalFantasyCatalogUpdate] = useState<FinalFantasyCatalogUpdate | null>(null);
@@ -152,8 +153,21 @@ export default function App() {
   const categoryManagerSets = visibleSets.filter((set) => seriesCategory(set.seriesId) === activeCategory);
   const managerSearchTerm = manageSetsSearch.trim().toLowerCase();
   const managerMatchingSets = categoryManagerSets.filter((set) => !managerSearchTerm || `${seriesMap.get(set.seriesId)?.name ?? ''} ${displaySetName(set)}`.toLowerCase().includes(managerSearchTerm));
-  const setManagerRowIds = new Set(managerMatchingSets.map((set) => set.id));
   const categorySetById = new Map(categoryManagerSets.map((set) => [set.id, set]));
+  const managerSearchExpandedKeys = new Set<string>();
+  if (managerSearchTerm) {
+    for (const matchedSet of managerMatchingSets) {
+      managerSearchExpandedKeys.add(`series:${matchedSet.seriesId}`);
+      const seriesName = seriesMap.get(matchedSet.seriesId)?.name.toLowerCase() ?? '';
+      if (seriesName.includes(managerSearchTerm)) continue;
+      let parent = matchedSet.parentSetId ? categorySetById.get(matchedSet.parentSetId) : undefined;
+      while (parent) {
+        managerSearchExpandedKeys.add(`set:${parent.id}`);
+        parent = parent.parentSetId ? categorySetById.get(parent.parentSetId) : undefined;
+      }
+    }
+  }
+  const setManagerRowIds = new Set(managerMatchingSets.map((set) => set.id));
   for (const matchedSet of managerMatchingSets) {
     let parent = matchedSet.parentSetId ? categorySetById.get(matchedSet.parentSetId) : undefined;
     while (parent) {
@@ -196,15 +210,69 @@ export default function App() {
   function selectCategory(category: CollectionCategory) {
     setActiveCategory(category);
     setReleaseSetId('');
+    setManageSetsSearchCollapsed(new Set());
     const firstSet = trackedNavigationSets.find((set) => seriesCategory(set.seriesId) === category);
     setSetId(firstSet?.id ?? '');
   }
 
+  function updateManageSetsSearch(value: string) {
+    setManageSetsSearch(value);
+    setManageSetsSearchCollapsed(new Set());
+  }
+
+  function isManageSectionExpanded(key: string) {
+    return manageSetsExpanded.has(key) || (managerSearchExpandedKeys.has(key) && !manageSetsSearchCollapsed.has(key));
+  }
+
+  function manageSectionDescendantKeys(key: string) {
+    if (key.startsWith('series:')) {
+      const seriesId = key.slice('series:'.length);
+      return vault.catalog.sets.filter((set) => set.seriesId === seriesId).map((set) => `set:${set.id}`);
+    }
+    if (!key.startsWith('set:')) return [];
+    const ancestors = new Set([key.slice('set:'.length)]);
+    const descendants = new Set<string>();
+    let foundChild = true;
+    while (foundChild) {
+      foundChild = false;
+      for (const set of vault.catalog.sets) {
+        if (set.parentSetId && ancestors.has(set.parentSetId) && !ancestors.has(set.id)) {
+          ancestors.add(set.id);
+          descendants.add(`set:${set.id}`);
+          foundChild = true;
+        }
+      }
+    }
+    return [...descendants];
+  }
+
   function toggleManageSection(key: string) {
+    const descendantKeys = manageSectionDescendantKeys(key);
+    if (managerSearchExpandedKeys.has(key)) {
+      const isExpanded = manageSetsExpanded.has(key) || !manageSetsSearchCollapsed.has(key);
+      if (isExpanded) {
+        setManageSetsSearchCollapsed((current) => new Set([...current, key, ...descendantKeys]));
+        setManageSetsExpanded((current) => {
+          const next = new Set(current);
+          next.delete(key);
+          descendantKeys.forEach((descendantKey) => next.delete(descendantKey));
+          return next;
+        });
+      } else {
+        setManageSetsSearchCollapsed((current) => {
+          const next = new Set(current);
+          next.delete(key);
+          return next;
+        });
+      }
+      return;
+    }
     setManageSetsExpanded((current) => {
       const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
+      if (next.has(key)) {
+        next.delete(key);
+        descendantKeys.forEach((descendantKey) => next.delete(descendantKey));
+      } else next.add(key);
       return next;
     });
   }
@@ -212,7 +280,7 @@ export default function App() {
   function renderManageSet(series: Series, set: CardSet, seriesRows: CardSet[], depth = 0): ReactNode {
     const sectionKey = `set:${set.id}`;
     const sectionId = `manage-set-${set.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-    const expanded = manageSetsExpanded.has(sectionKey);
+    const expanded = isManageSectionExpanded(sectionKey);
     const children = seriesRows.filter((candidate) => candidate.parentSetId === set.id);
     const setCards = getCardsInSet(vault.catalog, set.id, false);
     const requiredCardCount = setCards.filter((card) => card.countsTowardSetCompletion !== false).length;
@@ -221,7 +289,7 @@ export default function App() {
     const setLabel = `${series.name} ${displaySetName(set)}`;
 
     return <section className={`set-manager-set${set.parentSetId ? ' nested' : ''}`} key={set.id} style={{ '--set-depth': depth } as CSSProperties}>
-      <button className="set-manager-set-heading" type="button" aria-expanded={expanded} aria-controls={sectionId} aria-label={`${expanded ? 'Collapse' : 'Expand'} ${setLabel}`} onClick={() => toggleManageSection(sectionKey)}>
+      <button className="set-manager-set-heading" type="button" aria-expanded={expanded} aria-controls={expanded ? sectionId : undefined} aria-label={`${expanded ? 'Collapse' : 'Expand'} ${setLabel}`} onClick={() => toggleManageSection(sectionKey)}>
         <span className="set-manager-set-copy"><strong>{displaySetName(set)}</strong><small>{requiredCardCount} required{bonusCardCount ? ` · ${bonusCardCount} bonus` : ''} · {setProgress.owned} owned</small></span>
         <ChevronDown size={15} aria-hidden="true" className="set-manager-chevron"/>
       </button>
@@ -557,7 +625,7 @@ export default function App() {
     </main>
     {notice && <div className="toast success"><Check size={16}/>{notice}</div>}
     {error && <div className="toast error"><X size={16}/><span>{error}</span><button aria-label="Dismiss error" onClick={() => setError('')}><X size={14}/></button></div>}
-    {modal && modal !== 'srg-discovery' && modal !== 'add-srg-release' && modal !== 'migration-warning' && <Modal title={modal === 'add-card' ? `Add a ${currentItemLabel}` : modal === 'add-set' ? 'Add a set or list' : modal === 'add-collection' ? 'Start a collection' : modal === 'manage-sets' ? 'Manage sets' : modal === 'bulk-ownership' ? `Bulk ownership · ${selectedSeries?.name ?? 'collection'}` : modal === 'sync' ? 'Private sync' : 'A little about your vault'} onClose={() => setModal(null)}>{modal === 'sync' ? <SyncPanel sync={cloudSync}/> : modal === 'bulk-ownership' ? <div className="form-stack"><p>Change Owned status for {bulkCollectionCards.length} items across the tracked sets in this collection. Holo status is kept unchanged.</p><button className="button primary full" onClick={() => applyCollectionOwnership(true)}>Mark collection Owned</button><button className="button outline full" onClick={() => applyCollectionOwnership(false)}>Mark collection Missing</button></div> : modal === 'manage-sets' ? <div className="set-management"><p>Choose which sets you want to see and include in progress totals. Turning a set off keeps its cards and ownership states in your vault.</p><div className="manage-category-picker" role="group" aria-label="Manage Sets category">{categories.map((category) => <button key={category.id} type="button" aria-pressed={activeCategory === category.id} className={activeCategory === category.id ? 'active' : ''} onClick={() => selectCategory(category.id)}>{category.label}</button>)}</div><div className="set-search"><Search size={15}/><input type="search" aria-label="Search sets" placeholder="Find a collection or set" value={manageSetsSearch} onChange={(e) => setManageSetsSearch(e.target.value)}/></div>{setManagerSeries.length ? <div className="set-manager-groups">{setManagerSeries.map((series) => { const seriesRows = setManagerRows.filter((set) => set.seriesId === series.id); const allSeriesSets = categoryManagerSets.filter((set) => set.seriesId === series.id); const groupKey = 'series:' + series.id; const groupId = 'manage-series-' + series.id.replace(/[^a-zA-Z0-9_-]/g, '-'); const expanded = manageSetsExpanded.has(groupKey); const rootSets = seriesRows.filter((set) => !set.parentSetId || !seriesRows.some((candidate) => candidate.id === set.parentSetId)); return <section className="set-manager-group" key={series.id}><button className="set-manager-group-heading" type="button" aria-expanded={expanded} aria-controls={groupId} aria-label={(expanded ? 'Collapse ' : 'Expand ') + series.name} onClick={() => toggleManageSection(groupKey)}><span className="set-manager-group-copy"><strong>{series.name}</strong><small>{allSeriesSets.filter((set) => set.tracked).length} of {allSeriesSets.length} on</small></span><ChevronDown size={16} aria-hidden="true" className="set-manager-chevron"/></button>{expanded && <div className="set-manager-group-content" id={groupId}>{rootSets.map((set) => renderManageSet(series, set, seriesRows))}</div>}</section>; })}</div> : <div className="set-manager-empty"><p>{categoryManagerSets.length ? 'No ' + categoryLabel(activeCategory).toLowerCase() + ' sets match your search.' : 'No ' + categoryLabel(activeCategory).toLowerCase() + ' sets yet.'}</p>{!categoryManagerSets.length && <button type="button" className="button outline" onClick={() => setModal('add-collection')}><Plus size={14}/> Add a {categoryLabel(activeCategory).toLowerCase()} collection</button>}</div>}<div className="set-management-actions">{activeCategory === 'cards' && categorySeries.some((series) => series.id === SRG_SERIES_ID) && <button type="button" className="button outline" onClick={() => { setError(''); setModal('add-srg-release'); }}><Plus size={14}/> Add New Card Set</button>}{addSetSeries.length > 0 && <button type="button" className="button outline" onClick={() => { setError(''); setModal('add-set'); }}><Plus size={14}/> Add set or list</button>}<button type="button" className="button primary" onClick={() => setModal('add-collection')}><Plus size={14}/> Add collection</button></div></div> : modal === 'add-card' ? <form onSubmit={addCard} className="form-stack"><p>{activeCategory === 'cards' ? 'Card IDs are namespaced to this set, so the same number can exist in another collection.' : `Each ${currentItemLabel} gets a stable ID within its collection. Leave the identifier blank to use the title.`}</p><label>Collection list<select value={selectedSet?.id ?? ''} onChange={(e) => { setSetId(e.target.value); setReleaseSetId(''); }}>{trackedNavigationSets.filter((s) => seriesCategory(s.seriesId) === activeCategory && s.seriesId !== SRG_SERIES_ID).map((s) => <option value={s.id} key={s.id}>{seriesMap.get(s.seriesId)?.name} · {displaySetName(s)}</option>)}</select></label><div className="form-row"><label>{activeCategory === 'cards' ? 'Card number' : 'Identifier'}<input name="number" placeholder={activeCategory === 'cards' ? 'e.g. 01' : 'Optional'} required={activeCategory === 'cards'}/></label>{activeCategory === 'cards' && <label>Rarity <span className="optional">OPTIONAL</span><input name="rarity" placeholder="Leave blank if none"/></label>}</div><label>{activeCategory === 'cards' ? 'Card name' : activeCategory === 'media' ? 'DVD title or season' : 'Item name'}<input name="name" placeholder={activeCategory === 'cards' ? 'Name on the card' : activeCategory === 'media' ? 'Enter the title shown on the DVD' : 'Name this item'} required/></label><button className="button primary full"><Plus size={16}/> Add {currentItemLabel}</button></form> : modal === 'add-collection' ? <form onSubmit={addCollection} className="form-stack"><p>Choose where this collection belongs. You can add more sets or lists later.</p><label>Category<select name="category" value={activeCategory} onChange={(e) => setActiveCategory(e.target.value as CollectionCategory)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}</select></label><label>Collection name<input name="name" placeholder="e.g. My collection" required/></label><label>First set or list<input name="firstSet" placeholder={activeCategory === 'cards' ? 'e.g. Base set' : activeCategory === 'media' ? 'e.g. DVD collection' : 'e.g. Items'} required/></label><button className="button primary full"><Plus size={16}/> Create collection</button></form> : modal === 'add-set' ? <form onSubmit={addSet} className="form-stack"><p>Create a set or list within an existing collection.</p><label>Collection<select name="seriesId" required defaultValue={addSetDefaultSeriesId}>{addSetSeries.map((s) => <option value={s.id} key={s.id}>{s.name}</option>)}</select></label><label>Set or list name<input name="name" placeholder="Set name, season, or list" required/></label><label>Release number <span className="optional">OPTIONAL</span><input name="releaseNumber" placeholder="Optional"/></label><button className="button primary full"><Plus size={16}/> Add set or list</button></form> : <div className="help-copy"><p><b>Local-first.</b> Your collections and Owned status are stored in this browser’s IndexedDB. They work offline after the first load.</p><p><b>Move your data.</b> JSON includes the versioned catalog. Ownership CSV uses namespaced item IDs and can only update known records.</p><p><b>Private sync.</b> GitHub is the master copy. Connected devices load newer saves automatically, and edits made here save back to the private repository. A previous device copy is kept on that device before replacement.</p><p><b>Images.</b> Add verified remote image URLs or user-provided images. Remote images are cached after viewing.</p></div>}</Modal>}
+    {modal && modal !== 'srg-discovery' && modal !== 'add-srg-release' && modal !== 'migration-warning' && <Modal title={modal === 'add-card' ? `Add a ${currentItemLabel}` : modal === 'add-set' ? 'Add a set or list' : modal === 'add-collection' ? 'Start a collection' : modal === 'manage-sets' ? 'Manage sets' : modal === 'bulk-ownership' ? `Bulk ownership · ${selectedSeries?.name ?? 'collection'}` : modal === 'sync' ? 'Private sync' : 'A little about your vault'} onClose={() => setModal(null)}>{modal === 'sync' ? <SyncPanel sync={cloudSync}/> : modal === 'bulk-ownership' ? <div className="form-stack"><p>Change Owned status for {bulkCollectionCards.length} items across the tracked sets in this collection. Holo status is kept unchanged.</p><button className="button primary full" onClick={() => applyCollectionOwnership(true)}>Mark collection Owned</button><button className="button outline full" onClick={() => applyCollectionOwnership(false)}>Mark collection Missing</button></div> : modal === 'manage-sets' ? <div className="set-management"><p>Choose which sets you want to see and include in progress totals. Turning a set off keeps its cards and ownership states in your vault.</p><div className="manage-category-picker" role="group" aria-label="Manage Sets category">{categories.map((category) => <button key={category.id} type="button" aria-pressed={activeCategory === category.id} className={activeCategory === category.id ? 'active' : ''} onClick={() => selectCategory(category.id)}>{category.label}</button>)}</div><div className="set-search"><Search size={15}/><input type="search" aria-label="Search sets" placeholder="Find a collection or set" value={manageSetsSearch} onChange={(e) => updateManageSetsSearch(e.target.value)}/></div>{setManagerSeries.length ? <div className="set-manager-groups">{setManagerSeries.map((series) => { const seriesRows = setManagerRows.filter((set) => set.seriesId === series.id); const allSeriesSets = categoryManagerSets.filter((set) => set.seriesId === series.id); const groupKey = 'series:' + series.id; const groupId = 'manage-series-' + series.id.replace(/[^a-zA-Z0-9_-]/g, '-'); const expanded = isManageSectionExpanded(groupKey); const rootSets = seriesRows.filter((set) => !set.parentSetId || !seriesRows.some((candidate) => candidate.id === set.parentSetId)); return <section className="set-manager-group" key={series.id}><button className="set-manager-group-heading" type="button" aria-expanded={expanded} aria-controls={expanded ? groupId : undefined} aria-label={(expanded ? 'Collapse ' : 'Expand ') + series.name} onClick={() => toggleManageSection(groupKey)}><span className="set-manager-group-copy"><strong>{series.name}</strong><small>{allSeriesSets.filter((set) => set.tracked).length} of {allSeriesSets.length} on</small></span><ChevronDown size={16} aria-hidden="true" className="set-manager-chevron"/></button>{expanded && <div className="set-manager-group-content" id={groupId}>{rootSets.map((set) => renderManageSet(series, set, seriesRows))}</div>}</section>; })}</div> : <div className="set-manager-empty"><p>{categoryManagerSets.length ? 'No ' + categoryLabel(activeCategory).toLowerCase() + ' sets match your search.' : 'No ' + categoryLabel(activeCategory).toLowerCase() + ' sets yet.'}</p>{!categoryManagerSets.length && <button type="button" className="button outline" onClick={() => setModal('add-collection')}><Plus size={14}/> Add a {categoryLabel(activeCategory).toLowerCase()} collection</button>}</div>}<div className="set-management-actions">{activeCategory === 'cards' && categorySeries.some((series) => series.id === SRG_SERIES_ID) && <button type="button" className="button outline" onClick={() => { setError(''); setModal('add-srg-release'); }}><Plus size={14}/> Add New Card Set</button>}{addSetSeries.length > 0 && <button type="button" className="button outline" onClick={() => { setError(''); setModal('add-set'); }}><Plus size={14}/> Add set or list</button>}<button type="button" className="button primary" onClick={() => setModal('add-collection')}><Plus size={14}/> Add collection</button></div></div> : modal === 'add-card' ? <form onSubmit={addCard} className="form-stack"><p>{activeCategory === 'cards' ? 'Card IDs are namespaced to this set, so the same number can exist in another collection.' : `Each ${currentItemLabel} gets a stable ID within its collection. Leave the identifier blank to use the title.`}</p><label>Collection list<select value={selectedSet?.id ?? ''} onChange={(e) => { setSetId(e.target.value); setReleaseSetId(''); }}>{trackedNavigationSets.filter((s) => seriesCategory(s.seriesId) === activeCategory && s.seriesId !== SRG_SERIES_ID).map((s) => <option value={s.id} key={s.id}>{seriesMap.get(s.seriesId)?.name} · {displaySetName(s)}</option>)}</select></label><div className="form-row"><label>{activeCategory === 'cards' ? 'Card number' : 'Identifier'}<input name="number" placeholder={activeCategory === 'cards' ? 'e.g. 01' : 'Optional'} required={activeCategory === 'cards'}/></label>{activeCategory === 'cards' && <label>Rarity <span className="optional">OPTIONAL</span><input name="rarity" placeholder="Leave blank if none"/></label>}</div><label>{activeCategory === 'cards' ? 'Card name' : activeCategory === 'media' ? 'DVD title or season' : 'Item name'}<input name="name" placeholder={activeCategory === 'cards' ? 'Name on the card' : activeCategory === 'media' ? 'Enter the title shown on the DVD' : 'Name this item'} required/></label><button className="button primary full"><Plus size={16}/> Add {currentItemLabel}</button></form> : modal === 'add-collection' ? <form onSubmit={addCollection} className="form-stack"><p>Choose where this collection belongs. You can add more sets or lists later.</p><label>Category<select name="category" value={activeCategory} onChange={(e) => setActiveCategory(e.target.value as CollectionCategory)}>{categories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}</select></label><label>Collection name<input name="name" placeholder="e.g. My collection" required/></label><label>First set or list<input name="firstSet" placeholder={activeCategory === 'cards' ? 'e.g. Base set' : activeCategory === 'media' ? 'e.g. DVD collection' : 'e.g. Items'} required/></label><button className="button primary full"><Plus size={16}/> Create collection</button></form> : modal === 'add-set' ? <form onSubmit={addSet} className="form-stack"><p>Create a set or list within an existing collection.</p><label>Collection<select name="seriesId" required defaultValue={addSetDefaultSeriesId}>{addSetSeries.map((s) => <option value={s.id} key={s.id}>{s.name}</option>)}</select></label><label>Set or list name<input name="name" placeholder="Set name, season, or list" required/></label><label>Release number <span className="optional">OPTIONAL</span><input name="releaseNumber" placeholder="Optional"/></label><button className="button primary full"><Plus size={16}/> Add set or list</button></form> : <div className="help-copy"><p><b>Local-first.</b> Your collections and Owned status are stored in this browser’s IndexedDB. They work offline after the first load.</p><p><b>Move your data.</b> JSON includes the versioned catalog. Ownership CSV uses namespaced item IDs and can only update known records.</p><p><b>Private sync.</b> GitHub is the master copy. Connected devices load newer saves automatically, and edits made here save back to the private repository. A previous device copy is kept on that device before replacement.</p><p><b>Images.</b> Add verified remote image URLs or user-provided images. Remote images are cached after viewing.</p></div>}</Modal>}
     {modal === 'migration-warning' && warningToDismiss && <Modal title="Confirm migration warning" onClose={() => { setModal(null); setWarningToDismiss(null); }}><div className="report-copy migration-confirm"><p><b>{warningToDismiss.seriesName} · {warningToDismiss.setName}</b><br/>{warningToDismiss.cardName}{warningToDismiss.cardNumber ? ` · ${warningToDismiss.cardNumber}` : ''}</p><p>{warningToDismiss.type === 'duplicate-only' && cardStatus(warningToDismiss.cardId, vault.catalog.ownership) === 'missing' ? 'This item has been reviewed and confirmed as missing. Dismissing this warning will not change your collection or remove the original migration backup.' : 'Dismissing this warning will not change your collection or remove the original migration backup.'}</p><p>Current status: <strong>{cardStatus(warningToDismiss.cardId, vault.catalog.ownership) === 'owned' ? 'Owned' : 'Missing'}</strong></p><div className="catalog-update-actions"><button className="button subtle" onClick={() => { setModal(null); setWarningToDismiss(null); }}>Cancel</button><button className="button primary" onClick={confirmDismissMigrationWarning}>Confirm &amp; Dismiss</button></div><p className="report-foot">The original migration record remains in your JSON backup. Dismissing this notice does not change ownership.</p></div></Modal>}
     {modal === 'add-srg-release' && <Modal title="Add New Card Set" onClose={() => setModal(null)}><form onSubmit={addSrgManualRelease} className="form-stack"><p>Enter an official release number and game title. New cards start Missing. Structure: Title Card, cards {SRG_DEFAULT_CARD_STRUCTURE.numberedCards.join(', ')}, plus an independent Holo checkbox for card #5.</p><label>Platform<select name="platformId" defaultValue={selectedSet?.id === SRG_SWITCH2_SET_ID ? 'nintendo-switch-2' : 'nintendo-switch'}><option value="nintendo-switch">Nintendo Switch</option><option value="nintendo-switch-2">Nintendo Switch 2</option></select></label><label>Release number<input name="releaseNumber" placeholder="e.g. 152 or 004" required/></label><label>Game title<input name="gameTitle" placeholder="Official game title" required/></label><label>Release date <span className="optional">OPTIONAL</span><input type="date" name="releaseDate"/></label><label>Official source URL <span className="optional">OPTIONAL</span><input type="url" name="sourceUrl" placeholder="https://superraregames.com/products/..."/></label><button className="button primary full"><Plus size={16}/> Add New Card Set</button></form></Modal>}
     {modal === 'srg-discovery' && <Modal title="Check for New Releases" onClose={() => { setModal(null); setSrgDiscoveryError(''); }}><div className="report-copy srg-discovery-review"><p>Checks the public Super Rare Games product catalog directly. Sold-out individual card products are included. Bundles and multi-packs are excluded.</p>{vault.srgCatalogLastCheckedAt && <p className="report-foot">Last successful catalog check: {new Date(vault.srgCatalogLastCheckedAt).toLocaleString()}.</p>}{srgDiscoveryLoading && <p className="discovery-status"><RefreshCw size={15} className="spin"/> Checking official product feeds…</p>}{srgDiscoveryError && <div className="sync-error" role="alert">{srgDiscoveryError}</div>}{srgDiscovery && <><p className="report-foot">Checked {new Date(srgDiscovery.checkedAt).toLocaleString()}. Your collection changes only if you add a release.</p>{srgDiscovery.warnings.map((warning) => <div className="sync-warning" key={warning}>{warning}</div>)}{(['nintendo-switch', 'nintendo-switch-2'] as SrgPlatformId[]).map((platformId) => {
