@@ -173,13 +173,6 @@ export default function App() {
   if (managerSearchTerm) {
     for (const matchedSet of managerMatchingSets) {
       managerSearchExpandedKeys.add(`series:${matchedSet.seriesId}`);
-      const seriesName = seriesMap.get(matchedSet.seriesId)?.name.toLowerCase() ?? '';
-      if (seriesName.includes(managerSearchTerm)) continue;
-      let parent = matchedSet.parentSetId ? categorySetById.get(matchedSet.parentSetId) : undefined;
-      while (parent) {
-        managerSearchExpandedKeys.add(`set:${parent.id}`);
-        parent = parent.parentSetId ? categorySetById.get(parent.parentSetId) : undefined;
-      }
     }
   }
   const setManagerRowIds = new Set(managerMatchingSets.map((set) => set.id));
@@ -243,40 +236,11 @@ export default function App() {
     return manageSetsExpanded.has(key) || (managerSearchExpandedKeys.has(key) && !manageSetsSearchCollapsed.has(key));
   }
 
-  function manageSectionDescendantKeys(key: string) {
-    if (key.startsWith('series:')) {
-      const seriesId = key.slice('series:'.length);
-      return vault.catalog.sets.filter((set) => set.seriesId === seriesId).map((set) => `set:${set.id}`);
-    }
-    if (!key.startsWith('set:')) return [];
-    const ancestors = new Set([key.slice('set:'.length)]);
-    const descendants = new Set<string>();
-    let foundChild = true;
-    while (foundChild) {
-      foundChild = false;
-      for (const set of vault.catalog.sets) {
-        if (set.parentSetId && ancestors.has(set.parentSetId) && !ancestors.has(set.id)) {
-          ancestors.add(set.id);
-          descendants.add(`set:${set.id}`);
-          foundChild = true;
-        }
-      }
-    }
-    return [...descendants];
-  }
-
   function toggleManageSection(key: string) {
-    const descendantKeys = manageSectionDescendantKeys(key);
     if (managerSearchExpandedKeys.has(key)) {
       const isExpanded = manageSetsExpanded.has(key) || !manageSetsSearchCollapsed.has(key);
       if (isExpanded) {
-        setManageSetsSearchCollapsed((current) => new Set([...current, key, ...descendantKeys]));
-        setManageSetsExpanded((current) => {
-          const next = new Set(current);
-          next.delete(key);
-          descendantKeys.forEach((descendantKey) => next.delete(descendantKey));
-          return next;
-        });
+        setManageSetsSearchCollapsed((current) => new Set([...current, key]));
       } else {
         setManageSetsSearchCollapsed((current) => {
           const next = new Set(current);
@@ -288,40 +252,42 @@ export default function App() {
     }
     setManageSetsExpanded((current) => {
       const next = new Set(current);
-      if (next.has(key)) {
-        next.delete(key);
-        descendantKeys.forEach((descendantKey) => next.delete(descendantKey));
-      } else next.add(key);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
   }
 
   function renderManageSet(series: Series, set: CardSet, seriesRows: CardSet[], depth = 0): ReactNode {
-    const sectionKey = `set:${set.id}`;
-    const sectionId = `manage-set-${set.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-    const expanded = isManageSectionExpanded(sectionKey);
     const children = seriesRows.filter((candidate) => candidate.parentSetId === set.id);
-    const setCards = getCardsInSet(vault.catalog, set.id, false);
+    const descendantSetIds = new Set([set.id]);
+    let foundChild = true;
+    while (foundChild) {
+      foundChild = false;
+      for (const candidate of seriesRows) {
+        if (candidate.parentSetId && descendantSetIds.has(candidate.parentSetId) && !descendantSetIds.has(candidate.id)) {
+          descendantSetIds.add(candidate.id);
+          foundChild = true;
+        }
+      }
+    }
+    const setCards = [...new Map(vault.catalog.cards.filter((card) => descendantSetIds.has(card.setId)).map((card) => [card.id, card])).values()];
     const requiredCardCount = setCards.filter((card) => card.countsTowardSetCompletion !== false).length;
     const bonusCardCount = setCards.length - requiredCardCount;
     const setProgress = completion(setCards, vault.catalog.ownership);
     const setLabel = `${series.name} ${displaySetName(set)}`;
 
     return <section className={`set-manager-set${set.parentSetId ? ' nested' : ''}`} key={set.id} style={{ '--set-depth': depth } as CSSProperties}>
-      <button className="set-manager-set-heading" type="button" aria-expanded={expanded} aria-controls={expanded ? sectionId : undefined} aria-label={`${expanded ? 'Collapse' : 'Expand'} ${setLabel}`} onClick={() => toggleManageSection(sectionKey)}>
+      <label className="set-manager-row set-manager-set-row">
         <span className="set-manager-set-copy"><strong>{displaySetName(set)}</strong><small>{requiredCardCount} required{bonusCardCount ? ` · ${bonusCardCount} bonus` : ''} · {setProgress.owned} owned</small></span>
-        <ChevronDown size={15} aria-hidden="true" className="set-manager-chevron"/>
-      </button>
-      {expanded && <div className="set-manager-set-content" id={sectionId}>
-        <label className="set-manager-row">
-          <span><strong>Include in collection</strong><small>{requiredCardCount} required{bonusCardCount ? ` · ${bonusCardCount} bonus` : ''} · {setProgress.owned} owned</small></span>
+        <span className="set-manager-switch-control"><small>Include in collection</small>
           <span className="set-switch">
             <input type="checkbox" role="switch" aria-label={`Track ${setLabel}`} checked={!!set.tracked} onChange={(event) => updateSetTracking(set.id, event.target.checked)}/>
             <i aria-hidden="true"/>
           </span>
-        </label>
-        {children.map((child) => renderManageSet(series, child, seriesRows, depth + 1))}
-      </div>}
+        </span>
+      </label>
+      {children.length > 0 && <div className="set-manager-children">{children.map((child) => renderManageSet(series, child, seriesRows, depth + 1))}</div>}
     </section>;
   }
 
