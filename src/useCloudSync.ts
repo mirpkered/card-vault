@@ -307,5 +307,8 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
 
   const getRecoveryCopy = useCallback(() => loadRecoveryVault(), []);
 
-  return { status, configured, login, message, error, device, lastSavedAt, recoveryAvailable, beginSignIn, checkSignIn, syncNow, disconnect, refreshRemote, getRecoveryCopy };
+  const updateInProgress = status === 'checking' || status === 'syncing'
+    || (status === 'synced' && !!remote?.exists && !!remote.data && !vaultsEqual(vault, remote.data));
+
+  return { status, configured, login, message, error, device, lastSavedAt, recoveryAvailable, updateInProgress, beginSignIn, checkSignIn, syncNow, disconnect, refreshRemote, getRecoveryCopy };
 }

@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const workerTemplate = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
+
+class MockResponse {
+  constructor(body = '', { ok = true, type = 'basic' } = {}) { this.body = body; this.ok = ok; this.type = type; }
+  clone() { return new MockResponse(this.body, { ok: this.ok, type: this.type }); }
+  async text() { return this.body; }
+  static error() { return new MockResponse('', { ok: false }); }
+}
+
+class MockCache {
+  constructor() { this.records = new Map(); }
+  key(request) { return typeof request === 'string' ? request : request.url ?? String(request); }
+  async addAll(requests) {
+    for (const request of requests) this.records.set(this.key(request), { request: { url: this.key(request), destination: '' }, response: new MockResponse() });
+  }
+  async put(request, response) {
+    const key = this.key(request);
+    const storedRequest = typeof request === 'string' || !request.url ? { url: key, destination: '' } : request;
+    this.records.set(key, { request: storedRequest, response });
+  }
+  async match(request) { return this.records.get(this.key(request))?.response; }
+  async keys() { return [...this.records.values()].map(({ request }) => request); }
+}
+
+class MockCacheStorage {
+  constructor(initial = {}) { this.stores = new Map(Object.entries(initial)); }
+  async open(name) {
+    if (!this.stores.has(name)) this.stores.set(name, new MockCache());
+    return this.stores.get(name);
+  }
+  async keys() { return [...this.stores.keys()]; }
+  async delete(name) { return this.stores.delete(name); }
+}
+
+function setupWorker({ buildId, cacheStorage, activeScriptURL = null, fetcher } = {}) {
+  const events = new Map();
+  const calls = { skipWaiting: 0, claim: 0 };
+  const self = {
+    location: { href: 'https://vault.example/card-vault/sw.js', origin: 'https://vault.example' },
+    registration: { active: activeScriptURL ? { scriptURL: activeScriptURL } : null },
+    addEventListener(type, listener) { events.set(type, listener); },
+    skipWaiting: async () => { calls.skipWaiting += 1; },
+    clients: { claim: async () => { calls.claim += 1; } },
+  };
+  const caches = cacheStorage ?? new MockCacheStorage();
+  const fetch = fetcher ?? (async (request) => {
+    const url = typeof request === 'string' ? request : request.url ?? request.href;
+    if (url.endsWith('/index.html')) return new MockResponse('<link rel="stylesheet" href="/card-vault/assets/app.css"><script src="/card-vault/assets/app.js"></script>');
+    return new MockResponse();
+  });
+  const workerSource = workerTemplate.replace("const BUILD_ID = '__APP_BUILD_ID__';", `const BUILD_ID = ${JSON.stringify(buildId)};`);
+  vm.runInNewContext(workerSource, { self, caches, fetch, URL, Response: MockResponse, Promise });
+  return {
+    self, caches, calls,
+    async dispatch(type, detail = {}) {
+      const waits = [];
+      let responsePromise;
+      const event = { ...detail, waitUntil(promise) { waits.push(promise); }, respondWith(promise) { responsePromise = Promise.resolve(promise); } };
+      events.get(type)(event);
+      await Promise.all(waits);
+      return responsePromise ? responsePromise : undefined;
+    },
+  };
+}
+
+test('migrates the legacy v9 app cache, preserves remote card images, and leaves unrelated caches intact', async () => {
+  const legacy = new MockCache();
+  const imageRequest = { url: 'https://images.example/card-001.jpg', method: 'GET', destination: 'image' };
+  const imageResponse = new MockResponse('old card artwork', { type: 'opaque' });
+  await legacy.put(imageRequest, imageResponse);
+  const cacheStorage = new MockCacheStorage({
+    'collect-everything-v9': legacy,
+    'some-other-app-cache': new MockCache(),
+  });
+  const worker = setupWorker({
+    buildId: 'build-1234567890',
+    activeScriptURL: 'https://vault.example/card-vault/sw.js',
+    cacheStorage,
+  });
+
+  await worker.dispatch('install');
+  assert.equal(worker.calls.skipWaiting, 1, 'the old v9 app has no update prompt, so its first migration activates safely');
+  assert.ok((await cacheStorage.keys()).includes('collect-everything-app-build-1234567890'));
+
+  await worker.dispatch('activate');
+  const keys = await cacheStorage.keys();
+  assert.ok(!keys.includes('collect-everything-v9'));
+  assert.ok(keys.includes('some-other-app-cache'));
+  const current = await cacheStorage.open('collect-everything-app-build-1234567890');
+  assert.equal((await current.match(imageRequest)).body, 'old card artwork');
+  assert.equal(worker.calls.claim, 1);
+});
+
+test('fresh installs do not skip waiting and later updates wait for the user command', async () => {
+  const freshInstall = setupWorker({ buildId: 'fresh-install' });
+  await freshInstall.dispatch('install');
+  assert.equal(freshInstall.calls.skipWaiting, 0, 'a first installation uses the browser’s normal install lifecycle');
+
+  const worker = setupWorker({
+    buildId: 'build-abcdef123456',
+    activeScriptURL: 'https://vault.example/card-vault/sw.js',
+    cacheStorage: new MockCacheStorage({ 'collect-everything-app-build-older': new MockCache() }),
+  });
+  await worker.dispatch('install');
+  assert.equal(worker.calls.skipWaiting, 0, 'subsequent app versions stay waiting until Update now is chosen');
+
+  await worker.dispatch('message', { data: { type: 'SKIP_WAITING' } });
+  assert.equal(worker.calls.skipWaiting, 1);
+
+  let versionReply;
+  await worker.dispatch('message', { data: { type: 'GET_BUILD_ID' }, ports: [{ postMessage(value) { versionReply = value; } }] });
+  assert.deepEqual(JSON.parse(JSON.stringify(versionReply)), { buildId: 'build-abcdef123456' });
+});
+
+test('a changed build stamp versions the stable worker URL and its application cache', async () => {
+  const firstBuild = setupWorker({ buildId: 'commit-first123' });
+  const secondBuild = setupWorker({ buildId: 'commit-second456' });
+  await firstBuild.dispatch('install');
+  await secondBuild.dispatch('install');
+  assert.equal(firstBuild.self.location.href, secondBuild.self.location.href, 'registrations keep one stable URL');
+  assert.ok((await firstBuild.caches.keys()).includes('collect-everything-app-commit-first123'));
+  assert.ok((await secondBuild.caches.keys()).includes('collect-everything-app-commit-second456'));
+  assert.equal(firstBuild.calls.skipWaiting, 0);
+  assert.equal(secondBuild.calls.skipWaiting, 0);
+});
+
+test('the cached index is available for offline navigation after activation', async () => {
+  let offline = false;
+  const worker = setupWorker({
+    buildId: 'offline-check',
+    fetcher: async (request) => {
+      const url = typeof request === 'string' ? request : request.url ?? request.href;
+      if (url.endsWith('/index.html')) return new MockResponse('<script src="/assets/app.js"></script>');
+      if (offline) throw new Error('offline');
+      return new MockResponse();
+    },
+  });
+  await worker.dispatch('install');
+  await worker.dispatch('activate');
+  offline = true;
+  const fallback = await worker.dispatch('fetch', {
+    request: { method: 'GET', mode: 'navigate', url: 'https://vault.example/card-vault/', destination: 'document' },
+  });
+  assert.equal(fallback.body.includes('/assets/app.js'), true);
+});

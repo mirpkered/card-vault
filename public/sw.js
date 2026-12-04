@@ -1,30 +1,111 @@
-const CACHE = 'collect-everything-v9';
+const BUILD_ID = '__APP_BUILD_ID__';
+const CACHE = `collect-everything-app-${BUILD_ID}`;
+const LEGACY_CACHE = /^collect-everything-v\d+$/;
+const APP_CACHE = /^(?:collect-everything-v\d+|collect-everything-app-)/;
+const SHELL_ASSETS = [
+  './manifest.webmanifest',
+  './favicon.png',
+  './apple-touch-icon.png',
+  './collect-icon-192.png',
+  './collect-icon-512.png',
+  './collect-icon.svg',
+  './collect-wordmark.svg',
+  './collect-wordmark.png',
+  './vault.svg',
+  './naruto-catalog.json',
+  './fftcg-catalog.json',
+  './union-arena-catalog.json',
+  './mario-sports-superstars-catalog.json',
+];
+
+async function cacheCurrentShell(cache) {
+  const indexUrl = new URL('./index.html', self.location.href);
+  const response = await fetch(indexUrl, { cache: 'reload' });
+  if (!response.ok) throw new Error(`Could not cache the application shell (${response.status}).`);
+  await cache.put(indexUrl, response.clone());
+
+  const html = await response.text();
+  const bundleUrls = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
+    .map((match) => new URL(match[1], indexUrl).href);
+  await cache.addAll([...new Set([...SHELL_ASSETS.map((path) => new URL(path, self.location.href).href), ...bundleUrls])]);
+}
+
+function updateHasLegacyOwner(keys) {
+  return keys.some((key) => LEGACY_CACHE.test(key))
+    || keys.includes('collect-everything-app-unversioned');
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./', './index.html', './manifest.webmanifest', './favicon.png', './apple-touch-icon.png', './collect-icon-192.png', './collect-icon-512.png', './collect-wordmark.svg', './collect-wordmark.png', './naruto-catalog.json', './fftcg-catalog.json', './union-arena-catalog.json'])));
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cacheCurrentShell(cache);
+
+    // The v9 app has no update UI. Activate this first migration after it has
+    // cached the new shell so the next Home Screen launch can use the new app.
+    // Subsequent builds wait for the user to choose Update now.
+    if (updateHasLegacyOwner(await caches.keys())) await self.skipWaiting();
+  })());
 });
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))));
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const current = await caches.open(CACHE);
+
+    // The old v9 cache also held viewed card artwork. Carry its cross-origin
+    // image responses forward before removing only app-owned cache versions.
+    for (const key of keys.filter((name) => name !== CACHE && APP_CACHE.test(name))) {
+      const oldCache = await caches.open(key);
+      for (const request of await oldCache.keys()) {
+        if (new URL(request.url).origin === self.location.origin) continue;
+        const response = await oldCache.match(request);
+        if (response && !(await current.match(request))) await current.put(request, response);
+      }
+    }
+
+    await Promise.all(keys.filter((key) => key !== CACHE && APP_CACHE.test(key)).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
+  if (event.data?.type === 'GET_BUILD_ID') event.ports?.[0]?.postMessage({ buildId: BUILD_ID });
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   if (url.origin !== self.location.origin && !request.destination.includes('image')) return;
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then((response) => { const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(request, copy)); return response; }).catch(() => caches.match(request).then((hit) => hit || caches.match('./index.html'))));
-    return;
-  }
-  event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((response) => {
-    if (response.ok || response.type === 'opaque') caches.open(CACHE).then(async (cache) => {
-      if (request.destination === 'image' && url.origin !== self.location.origin) {
-        const keys = await cache.keys(); const remoteImages = keys.filter((key) => key.destination === 'image' && new URL(key.url).origin !== self.location.origin);
-        if (remoteImages.length > 60) await cache.delete(remoteImages[0]);
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    if (request.mode === 'navigate') {
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return await cache.match(request)
+          || await cache.match(new URL('./index.html', self.location.href))
+          || Response.error();
       }
-      cache.put(request, response.clone());
-    });
+    }
+
+    const hit = await cache.match(request);
+    if (hit) return hit;
+
+    const response = await fetch(request);
+    if (response.ok || response.type === 'opaque') {
+      if (request.destination === 'image' && url.origin !== self.location.origin) {
+        const keys = await cache.keys();
+        const remoteImages = keys.filter((key) => key.destination === 'image' && new URL(key.url).origin !== self.location.origin);
+        if (remoteImages.length >= 60) await cache.delete(remoteImages[0]);
+      }
+      await cache.put(request, response.clone());
+    }
     return response;
-  })));
+  })());
 });
