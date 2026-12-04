@@ -818,6 +818,7 @@ export function findConflicts(local: VaultData, remote: VaultData): string[] {
 }
 
 export type MtgCardFilterFacets = { rarity?: string; colorIdentity?: string; treatment?: string; associatedGame?: string; productAssociation?: string };
+export const MTG_COLORLESS_FILTER_VALUE = '__colorless__';
 export type CardFilterFacets = { character?: string; sport?: string; holo?: 'all' | 'owned' | 'missing'; mtg?: MtgCardFilterFacets };
 export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}, sets: CardSet[] = []): CardDefinition[] {
   const normalized = query.trim().toLowerCase();
@@ -826,7 +827,9 @@ export function filterCards(cards: CardDefinition[], inventory: Ownership[], fil
     && (!facets.character || card.character === facets.character)
     && (!facets.sport || card.sport === facets.sport)
     && (!facets.mtg?.rarity || card.rarity === facets.mtg.rarity)
-    && (!facets.mtg?.colorIdentity || (card.mtg?.colorIdentity ?? []).join('') === facets.mtg.colorIdentity)
+    && (!facets.mtg?.colorIdentity || (facets.mtg.colorIdentity === MTG_COLORLESS_FILTER_VALUE
+      ? (card.mtg?.colorIdentity ?? []).length === 0
+      : (card.mtg?.colorIdentity ?? []).join('') === facets.mtg.colorIdentity))
     && (!facets.mtg?.treatment || card.mtg?.treatments.includes(facets.mtg.treatment))
     && (!facets.mtg?.associatedGame || card.mtg?.associatedGames?.includes(facets.mtg.associatedGame))
     && (!facets.mtg?.productAssociation || card.mtg?.productAssociations?.includes(facets.mtg.productAssociation))
