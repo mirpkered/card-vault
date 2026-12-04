@@ -7,6 +7,7 @@ import { applyNarutoCatalogUpdate, parseNarutoCatalogUpdate, planNarutoCatalogUp
 import { applyFinalFantasyCatalogUpdate, parseFinalFantasyCatalogUpdate, planFinalFantasyCatalogUpdate, type FinalFantasyCatalogUpdate } from '../finalFantasyCatalog';
 import { applyUnionArenaCatalogUpdate, parseUnionArenaCatalogUpdate, planUnionArenaCatalogUpdate, type UnionArenaCatalogUpdate } from '../unionArenaCatalog';
 import { applyMarioSportsCatalogUpdate, parseMarioSportsCatalogUpdate, planMarioSportsCatalogUpdate, type MarioSportsCatalogUpdate } from '../marioSportsCatalog';
+import { applyInvincibleCatalogUpdate, parseInvincibleCatalogUpdate, planInvincibleCatalogUpdate, INVINCIBLE_SERIES_ID, type InvincibleCatalogUpdate } from '../invincibleCatalog';
 import { addVerifiedSrgDiscoveryItem, fetchSrgOfficialCatalog, planSrgDiscovery, srgCatalogGapWarnings, validateSrgDiscoveryResult, type SrgDiscoveryPlanItem, type SrgDiscoveryResult, type SrgDiscoveredRelease } from '../srgCatalog';
 import { useCloudSync } from '../useCloudSync';
 import { SyncPanel } from './SyncPanel';
@@ -46,6 +47,8 @@ export default function App() {
   const [showUnionArenaUpdateReview, setShowUnionArenaUpdateReview] = useState(false);
   const [marioSportsCatalogUpdate, setMarioSportsCatalogUpdate] = useState<MarioSportsCatalogUpdate | null>(null);
   const [showMarioSportsUpdateReview, setShowMarioSportsUpdateReview] = useState(false);
+  const [invincibleCatalogUpdate, setInvincibleCatalogUpdate] = useState<InvincibleCatalogUpdate | null>(null);
+  const [showInvincibleUpdateReview, setShowInvincibleUpdateReview] = useState(false);
   const [characterFilter, setCharacterFilter] = useState('');
   const [sportFilter, setSportFilter] = useState('');
   const [holoFilter, setHoloFilter] = useState<'all' | 'owned' | 'missing'>('all');
@@ -105,6 +108,15 @@ export default function App() {
       .catch(() => { /* Local collection use continues if the update file is unavailable. */ });
     return () => { active = false; };
   }, [ready]);
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    fetch(import.meta.env.BASE_URL + 'invincible-catalog.json')
+      .then((response) => { if (!response.ok) throw new Error('Catalog update is unavailable.'); return response.json(); })
+      .then((value: unknown) => { if (active) setInvincibleCatalogUpdate(parseInvincibleCatalogUpdate(value)); })
+      .catch(() => { /* Local collection use continues if the catalog file is unavailable. */ });
+    return () => { active = false; };
+  }, [ready]);
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''), 3600); return () => window.clearTimeout(timer); }, [notice]);
 
   const seriesMap = new Map(vault.catalog.series.map((x) => [x.id, x]));
@@ -148,7 +160,7 @@ export default function App() {
       ? vault.catalog.cards.filter((card) => card.setId === selectedReleaseSet.id)
       : selectedSet ? getCardsInSet(vault.catalog, selectedSet.id, true) : trackedCards;
     return selectedSeries?.id === SRG_SERIES_ID ? sortSrgCards(inSet, vault.catalog.sets)
-      : selectedSeries?.id === 'series:final-fantasy-tcg' || selectedSeries?.id === 'series:amiibo:mario-sports-superstars' ? sortCardsByNumber(inSet) : inSet;
+      : selectedSeries?.id === 'series:final-fantasy-tcg' || selectedSeries?.id === 'series:amiibo:mario-sports-superstars' || selectedSeries?.id === INVINCIBLE_SERIES_ID ? sortCardsByNumber(inSet) : inSet;
   }, [vault.catalog, selectedSet, selectedReleaseSet, selectedSeries, trackedCards]);
   const characterOptions = useMemo(() => [...new Set(cards.map((card) => card.character).filter((value): value is string => !!value))].sort(), [cards]);
   const sportOptions = useMemo(() => [...new Set(cards.map((card) => card.sport).filter((value): value is string => !!value))].sort(), [cards]);
@@ -193,6 +205,7 @@ export default function App() {
   const finalFantasyUpdatePlan = useMemo(() => finalFantasyCatalogUpdate ? planFinalFantasyCatalogUpdate(vault, finalFantasyCatalogUpdate) : null, [vault, finalFantasyCatalogUpdate]);
   const unionArenaUpdatePlan = useMemo(() => unionArenaCatalogUpdate ? planUnionArenaCatalogUpdate(vault, unionArenaCatalogUpdate) : null, [vault, unionArenaCatalogUpdate]);
   const marioSportsUpdatePlan = useMemo(() => marioSportsCatalogUpdate ? planMarioSportsCatalogUpdate(vault, marioSportsCatalogUpdate) : null, [vault, marioSportsCatalogUpdate]);
+  const invincibleUpdatePlan = useMemo(() => invincibleCatalogUpdate ? planInvincibleCatalogUpdate(vault, invincibleCatalogUpdate) : null, [vault, invincibleCatalogUpdate]);
   const srgWorkbookComparison = compareSrgWorkbook(vault.catalog, vault.catalog.ownership, vault.srgWorkbookReviewDecisions ?? []);
   const migrationWarnings = unresolvedMigrationWarnings(vault);
   const srgDiscoveryPlan: SrgDiscoveryPlanItem[] = srgDiscovery ? planSrgDiscovery(vault, srgDiscovery) : [];
@@ -563,6 +576,22 @@ export default function App() {
     }
   }
 
+  function applyInvincibleUpdate() {
+    if (!invincibleCatalogUpdate || !invincibleUpdatePlan?.hasChanges || invincibleUpdatePlan.conflicts.length) return;
+    try {
+      setVault(applyInvincibleCatalogUpdate(vault, invincibleCatalogUpdate));
+      setActiveCategory('cards');
+      const firstSeason = invincibleCatalogUpdate.sets.find((set) => set.trackedByDefault);
+      if (firstSeason) setSetId(firstSeason.id);
+      setReleaseSetId('');
+      setShowInvincibleUpdateReview(false);
+      setNotice(`Added ${invincibleCatalogUpdate.cards.length.toLocaleString()} Invincible checklist cards across ${invincibleCatalogUpdate.sets.length} seasons. All are Missing.`);
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invincible catalog update failed.');
+    }
+  }
+
   const activeName = selectedSet ? `${selectedSeries?.name ?? 'Collection'} ${displaySetName(selectedReleaseSet ?? selectedSet)}` : categoryLabel(activeCategory);
 
   return <div className="app-shell">
@@ -582,6 +611,7 @@ export default function App() {
         {ready && finalFantasyUpdatePlan && (finalFantasyUpdatePlan.hasChanges || finalFantasyUpdatePlan.conflicts.length > 0) && <section className="catalog-update-banner" aria-label="Final Fantasy TCG catalog update available"><div><strong>Final Fantasy TCG catalog is ready</strong><p>{finalFantasyCatalogUpdate?.sets.length} sets · {finalFantasyCatalogUpdate?.cards.length.toLocaleString()} card definitions · Normal, Foil, and sourced Full Art versions</p></div><button className="button primary" onClick={() => setShowFinalFantasyUpdateReview(true)}>{finalFantasyUpdatePlan.conflicts.length ? 'Review conflict' : 'Review update'}</button></section>}
         {ready && unionArenaUpdatePlan && (unionArenaUpdatePlan.hasChanges || unionArenaUpdatePlan.conflicts.length > 0) && <section className="catalog-update-banner" aria-label="Union Arena catalog update available"><div><strong>Union Arena English catalog is ready</strong><p>{unionArenaCatalogUpdate?.sets.length} products · {unionArenaCatalogUpdate?.cards.length.toLocaleString()} required cards · {unionArenaUpdatePlan.optionalCardsToAdd.toLocaleString()} optional parallel prints</p></div><button className="button primary" onClick={() => setShowUnionArenaUpdateReview(true)}>{unionArenaUpdatePlan.conflicts.length ? 'Review conflict' : 'Review update'}</button></section>}
         {ready && marioSportsUpdatePlan && (marioSportsUpdatePlan.hasChanges || marioSportsUpdatePlan.conflicts.length > 0) && <section className="catalog-update-banner" aria-label="Mario Sports Superstars collection ready"><div><strong>Mario Sports Superstars is ready</strong><p>90 amiibo cards · {marioSportsUpdatePlan.ownershipToMarkOwned} catalog entries to mark owned · five sports</p></div><button className="button primary" onClick={() => setShowMarioSportsUpdateReview(true)}>{marioSportsUpdatePlan.conflicts.length ? 'Review conflict' : 'Review collection'}</button></section>}
+        {ready && invincibleUpdatePlan && (invincibleUpdatePlan.hasChanges || invincibleUpdatePlan.conflicts.length > 0) && <section className="catalog-update-banner" aria-label="Invincible card catalog available"><div><strong>Invincible trading cards are ready</strong><p>{invincibleCatalogUpdate?.sets.map((set) => `${set.name}: ${set.cardCount}`).join(' · ')} · {invincibleCatalogUpdate?.cards.length.toLocaleString()} checklist entries · parallel variants excluded</p></div><button className="button primary" onClick={() => setShowInvincibleUpdateReview(true)}>{invincibleUpdatePlan.conflicts.length ? 'Review conflict' : 'Review catalog'}</button></section>}
         <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14} /> YOUR COLLECTION, IN FOCUS</div><h1>Good to see you.<br/><span>Let’s make some room.</span></h1><p className="lede">A considered home for everything you collect.</p></div><div className="progress-orbit" aria-label={`${allProgress.owned} of ${allProgress.total} collectible items owned`}><div><strong>{allProgress.percent}<small>%</small></strong><span>COMPLETE</span></div><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="51"/><circle className="orbit-progress" cx="60" cy="60" r="51" style={{ strokeDashoffset: 320 - 320 * allProgress.percent / 100 }}/></svg></div></section>
 
         <section className="category-picker" aria-label="Choose a collection category"><div className="eyebrow">START WITH A TYPE</div><div className="category-choice" role="group" aria-label="Collection category">{categories.map((category) => <button key={category.id} aria-pressed={activeCategory === category.id} className={activeCategory === category.id ? 'active' : ''} onClick={() => selectCategory(category.id)}>{category.label}</button>)}</div></section>
@@ -632,6 +662,7 @@ export default function App() {
     {showUnionArenaUpdateReview && unionArenaCatalogUpdate && unionArenaUpdatePlan && <Modal title="Union Arena English sets" onClose={() => setShowUnionArenaUpdateReview(false)}><div className="report-copy"><p>This catalog uses Bandai’s English (U.S./Canada) Card Browser: {unionArenaCatalogUpdate.sets.length} products with {unionArenaCatalogUpdate.cards.length.toLocaleString()} required card numbers and {unionArenaCatalogUpdate.sourceCardCount.toLocaleString()} source card-list rows.</p><ul><li>{unionArenaUpdatePlan.setsToAdd} products and {unionArenaUpdatePlan.cardsToAdd.toLocaleString()} required or optional card entries will be added.</li><li>{unionArenaUpdatePlan.variantsToAdd.toLocaleString()} Normal, Foil, and Full Art image versions will be added, with {unionArenaUpdatePlan.imagesToAdd.toLocaleString()} verified links to Bandai-hosted card images.</li><li>Normal and Foil select artwork for one shared Owned status. The Foil button uses the official card image and notes that the foil finish is not shown.</li><li>Official parallel prints are separate optional Full Art entries, each with one Owned checkbox, and do not count toward set completion. If a product lists only a parallel print for a card number, it stays as that product’s required card.</li><li>Every Union Arena product set will start turned off. Turn on only the ones you want in Manage sets.</li></ul><p>No ownership is added and no image files are copied into the app. Your existing collections and visibility choices are preserved.</p>{unionArenaUpdatePlan.conflicts.length > 0 && <div className="sync-error" role="alert">This import is paused because some current records need review: {unionArenaUpdatePlan.conflicts.join(' ')}</div>}<p className="report-foot"><a href={unionArenaCatalogUpdate.browserUrl} target="_blank" rel="noreferrer">Bandai English Card Browser</a></p><div className="catalog-update-actions"><button className="button subtle" onClick={() => setShowUnionArenaUpdateReview(false)}>Not now</button><button className="button primary" disabled={!unionArenaUpdatePlan.hasChanges || unionArenaUpdatePlan.conflicts.length > 0} onClick={applyUnionArenaUpdate}>Add all sets</button></div></div></Modal>}
     {reviewImport && <Modal title="Workbook comparison" onClose={() => setReviewImport(false)}><SrgWorkbookComparisonView comparison={srgWorkbookComparison} onOpenCard={openSrgWorkbookCard} onReview={(entry) => setSrgWorkbookReview(entry, 'reviewed')} onReopen={(entry) => setSrgWorkbookReview(entry, 'reopened')}/></Modal>}
     {showMarioSportsUpdateReview && marioSportsCatalogUpdate && marioSportsUpdatePlan && <Modal title="Mario Sports Superstars amiibo cards" onClose={() => setShowMarioSportsUpdateReview(false)}><div className="report-copy"><p>This catalog has all 90 officially numbered cards, covering 18 characters and five sports. It is Nintendo amiibo card merchandise released in 2017 for Nintendo 3DS.</p><ul><li>{marioSportsUpdatePlan.cardsToAdd} card definitions and {marioSportsUpdatePlan.imagesToAdd} verified original image links will be added.</li><li>{marioSportsUpdatePlan.ownershipToMarkOwned} cards without an ownership record will be marked Owned, based on your earlier confirmation. Existing Owned or Missing choices are kept.</li><li>Every image links to its MarioWiki file page and original scan. MarioWiki labels the scans “Fair use scan”; image files are not copied into this public repository.</li><li>Repeat imports preserve existing ownership, custom names, user images, and set visibility.</li></ul>{marioSportsUpdatePlan.conflicts.length > 0 && <div className="sync-error" role="alert">This update is paused for review: {marioSportsUpdatePlan.conflicts.join(' ')}</div>}<p className="report-foot"><a href={marioSportsCatalogUpdate.numberingSourceUrl} target="_blank" rel="noreferrer">Card numbering · amiibo life</a> · <a href={marioSportsCatalogUpdate.categoryUrl} target="_blank" rel="noreferrer">Card image source · Super Mario Wiki</a></p><div className="catalog-update-actions"><button className="button subtle" onClick={() => setShowMarioSportsUpdateReview(false)}>Not now</button><button className="button primary" disabled={!marioSportsUpdatePlan.hasChanges || marioSportsUpdatePlan.conflicts.length > 0} onClick={applyMarioSportsUpdate}>Add all 90 as owned</button></div></div></Modal>}
+    {showInvincibleUpdateReview && invincibleCatalogUpdate && invincibleUpdatePlan && <Modal title="Invincible trading cards" onClose={() => setShowInvincibleUpdateReview(false)}><div className="report-copy"><p>This catalog uses the official Keepsake checklists: 601 Season 1 entries and 608 Season 2 entries.</p><ul><li>{invincibleUpdatePlan.setsToAdd} seasons and {invincibleUpdatePlan.cardsToAdd.toLocaleString()} checklist card entries will be added.</li><li>Each checklist row is one collectible, including the listed base cards, inserts, autographs, and relics. Parallel color/finish columns are excluded as separate collectibles.</li><li>All newly added cards start Missing. Existing Owned status, user-added images, and set visibility are kept on repeat imports.</li><li>No individual card-face images were available in the official checklist files. The app placeholder is used; product photography is not substituted for exact card art.</li></ul>{invincibleUpdatePlan.conflicts.length > 0 && <div className="sync-error" role="alert">This update is paused for review: {invincibleUpdatePlan.conflicts.join(' ')}</div>}<p className="report-foot">{invincibleCatalogUpdate.sets.map((set) => <span key={set.id}><a href={set.productUrl} target="_blank" rel="noreferrer">Official {set.name} product page</a> · <a href={set.checklistUrl} target="_blank" rel="noreferrer">checklist</a> · </span>)}</p><div className="catalog-update-actions"><button className="button subtle" onClick={() => setShowInvincibleUpdateReview(false)}>Not now</button><button className="button primary" disabled={!invincibleUpdatePlan.hasChanges || invincibleUpdatePlan.conflicts.length > 0} onClick={applyInvincibleUpdate}>Add both seasons</button></div></div></Modal>}
     {selected && <CardDetail key={selected.id} card={selected} inventory={inventoryForCard(selected.id)} variants={vault.catalog.variants.filter((v) => v.cardId === selected.id)} sets={vault.catalog.sets} initialVariantId={selectedVersionId} itemLabel={currentItemLabel} onClose={() => setSelected(null)} onOwnershipChange={updateOwnership} onImage={addImage}/>}
   </div>;
 }
