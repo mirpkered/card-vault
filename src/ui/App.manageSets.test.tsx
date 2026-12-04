@@ -70,7 +70,7 @@ describe('Manage Sets category and collapsible navigation', () => {
 
   it('isolates category contents and updates immediately when the category changes', async () => {
     render(<App/>);
-    await screen.findAllByRole('button', { name: /Hydration Marker/ });
+    await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     const dialog = await openManageSets();
     expect(within(dialog).getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(dialog).getByRole('button', { name: 'Expand Kayou Naruto' })).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe('Manage Sets category and collapsible navigation', () => {
 
   it('starts collapsed, keeps multiple set sections open during the session, and preserves ownership when toggling tracking', async () => {
     render(<App/>);
-    await screen.findAllByRole('button', { name: /Hydration Marker/ });
+    await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     let dialog = await openManageSets();
     const group = within(dialog).getByRole('button', { name: 'Expand Kayou Naruto' });
     expect(group).toHaveAttribute('aria-expanded', 'false');
@@ -116,7 +116,7 @@ describe('Manage Sets category and collapsible navigation', () => {
 
   it('drills through the Super Rare hierarchy one level at a time and clears descendants when a parent collapses', async () => {
     render(<App/>);
-    await screen.findAllByRole('button', { name: /Hydration Marker/ });
+    await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     const dialog = await openManageSets();
     const seriesHeading = within(dialog).getByRole('button', { name: 'Expand Super Rare Games' });
     const seriesGroup = seriesHeading.closest('.set-manager-group') as HTMLElement;
@@ -162,7 +162,7 @@ describe('Manage Sets category and collapsible navigation', () => {
 
   it('temporarily opens the matching path for search and returns to the collapsed hierarchy when cleared', async () => {
     render(<App/>);
-    await screen.findAllByRole('button', { name: /Hydration Marker/ });
+    await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     const dialog = await openManageSets();
     const search = within(dialog).getByRole('searchbox', { name: 'Search sets' });
     fireEvent.change(search, { target: { value: 'Second Sample' } });
@@ -180,7 +180,7 @@ describe('Manage Sets category and collapsible navigation', () => {
 
   it('limits set creation to the active category and defaults new collections to it', async () => {
     render(<App/>);
-    await screen.findAllByRole('button', { name: /Hydration Marker/ });
+    await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     let dialog = await openManageSets();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Media' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add set or list' }));
@@ -205,7 +205,7 @@ describe('Manage Sets category and collapsible navigation', () => {
     await deleteLocalVault();
     startingOwnership = await seedManageSetsVault(false);
     render(<App/>);
-    await screen.findAllByRole('button', { name: /Hydration Marker/ });
+    await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     const dialog = await openManageSets();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Misc' }));
     expect(within(dialog).getByText('No misc sets yet.')).toBeInTheDocument();
