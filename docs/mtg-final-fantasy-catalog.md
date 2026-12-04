@@ -6,7 +6,7 @@ This catalog is a scoped Magic collection for the Final Fantasy crossover. It do
 
 The generated snapshot is `public/mtg-final-fantasy-catalog.json`. It contains 1,392 unique printing definitions across 17 collection sets: 1,021 required checklist entries and 371 optional printings. The main FIN set is enabled initially; all supplementary sets start hidden and can be enabled in **Manage sets**.
 
-| Set/product group | Required | Optional | Initial visibility |
+| Individual card checklist | Required cards | Optional cards | Initial visibility |
 | --- | ---: | ---: | --- |
 | Final Fantasy (FIN) | 309 | 285 | Visible |
 | Final Fantasy Commander (FIC) | 400 | 86 | Hidden |
@@ -26,7 +26,9 @@ The generated snapshot is `public/mtg-final-fantasy-catalog.json`. It contains 1
 | Secret Lair Weapons | 5 | 0 | Hidden |
 | Secret Lair bundle bonus | 1 | 0 | Hidden |
 
-Optional FIN and FIC entries include alternate printings, treatments, product exclusives, and serialized printings. They can be tracked separately but do not make the standard set checklist harder to complete. The 12 FIN #552–563 Starter Kit printings are tagged as Starter Kit items; verified Chocobo Bundle card and land printings are tagged to that product. The Game Edition promo is tagged separately from other PMEI records. The separate SLD groups cover only the three documented Final Fantasy drops and the verified Gilded Lotus bundle bonus. Targeted PMEI, PPRO, and PW25 imports contain only identified Final Fantasy records; those whole-set Scryfall counts are not imported wholesale.
+Every collectible entry is one individual physical card printing returned by Scryfall with `games` containing `paper`; sealed boxes, bundles, decks, kits, and other products never receive entries, ownership controls, or completion credit. The groups above are navigation and card-checklist containers whose totals count their individual card entries only. Product names such as Starter Kit, Chocobo Bundle, Game Edition, or Secret Lair drop are source metadata attached to the relevant card printings.
+
+Optional FIN and FIC entries include alternate printings, treatments, product exclusives, and serialized printings. They can be tracked separately but do not make the standard set checklist harder to complete. The 12 FIN #552–563 Starter Kit printings are tagged as Starter Kit distribution sources; verified Chocobo Bundle card and land printings are tagged to that product. The Game Edition promo is tagged separately from other PMEI records. The separate SLD groups are card checklists for the three documented Final Fantasy drops and the verified Gilded Lotus bonus card. Targeted PMEI, PPRO, and PW25 imports contain only identified individual Final Fantasy cards; sealed products are not imported.
 
 No physical ownership has been inferred. New MTG collectibles have no ownership row, which means Missing. A normal/foil control selects the printing image only and never creates another ownership state. Special artwork with a distinct Scryfall printing ID is a separate optional collectible. Double-faced printings keep one ownership record and expose front/back image choices in detail view. Serialized printings represent one catalog definition, not one definition per serial number.
 
@@ -51,7 +53,7 @@ Run:
 npm run catalog:mtg
 ```
 
-The script queries Scryfall’s structured API, follows paginated searches, sends a descriptive User-Agent, spaces requests by at least 700 ms, and retries transient failures. It writes deterministic output to the static public snapshot, then reports record additions, removals, and metadata changes. If a source refresh removes an existing printing, generation stops without replacing the snapshot. Review the source change before intentionally allowing removals.
+The script queries Scryfall’s structured API, follows paginated searches, sends a descriptive User-Agent, spaces requests by at least 700 ms, retries transient failures, and excludes any record whose Scryfall `games` list does not include `paper`. The runtime catalog validator also requires a Scryfall printing UUID, collector number, and paper-game metadata, so a sealed product cannot enter through the catalog import path. It writes deterministic output to the static public snapshot, then reports record additions, removals, and metadata changes. If a source refresh removes an existing printing, generation stops without replacing the snapshot. Review the source change before intentionally allowing removals.
 
 The app fetches the static snapshot for preview; it does not make browser requests to Scryfall. A person must review and apply catalog updates in the app. Catalog application is idempotent, adds no ownership rows, preserves existing Owned values, hidden/archived choices, and user-provided images, and never deletes catalog records. Source corrections can update canonical metadata without changing ownership.
 
@@ -59,7 +61,7 @@ When adding future products:
 
 1. Confirm the product and checklist from Wizards’ official pages.
 2. Identify its Scryfall set code or use a tightly scoped Scryfall search for a documented promo group.
-3. Add a builder rule with the verified product boundary and required checklist count. Do not infer cards from collector-number gaps.
+3. Add a builder rule for the verified individual physical card printings distributed in the product. Store the sealed product name only as source metadata; never create a product entry. Do not infer cards from collector-number gaps.
 4. Mark optional releases/printings optional, supply a visible `bonusLabel`, and keep separate product progress where it is a separate checklist.
 5. Regenerate the snapshot, inspect the diff and audit, then add or update tests before merging.
 
