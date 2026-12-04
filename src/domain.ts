@@ -17,8 +17,37 @@ export type CollectionCategory = 'cards' | 'media' | 'misc';
 export type Series = { id: string; franchiseId?: string; name: string; category?: CollectionCategory; releaseYear?: number; platform?: string; collectionType?: string };
 export type SourceCompletionIndicator = 'complete' | 'incomplete' | 'unmarked';
 export type SrgCardStructure = { titleCard: true; numberedCards: string[]; holoNumbers: string[] };
-export type CardSet = { id: string; seriesId: string; name: string; releaseNumber?: string; expectedCardCount?: number; rarityScheme?: string[]; tracked: boolean; archived?: boolean; sourceCompletionIndicator?: SourceCompletionIndicator; sourceRow?: number; parentSetId?: string; platformId?: SrgPlatformId; setKind?: 'platform' | 'release'; cardStructure?: SrgCardStructure; releaseDate?: string; sourceUrl?: string; sourceVerification?: 'official' | 'manual' | 'review'; sourceArchiveSetId?: string };
-export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string };
+export type CardSet = { id: string; seriesId: string; name: string; releaseNumber?: string; expectedCardCount?: number; rarityScheme?: string[]; tracked: boolean; archived?: boolean; sourceCompletionIndicator?: SourceCompletionIndicator; sourceRow?: number; parentSetId?: string; platformId?: SrgPlatformId; setKind?: 'platform' | 'release'; cardStructure?: SrgCardStructure; releaseDate?: string; sourceUrl?: string; sourceVerification?: 'official' | 'manual' | 'review'; sourceArchiveSetId?: string; mtgSetCode?: string };
+export type MtgCardMetadata = {
+  scryfallId: string;
+  oracleId?: string;
+  setCode: string;
+  setName: string;
+  collectorNumber: string;
+  scryfallCollectorNumber?: string;
+  releaseDate?: string;
+  typeLine?: string;
+  colorIdentity: string[];
+  finishes: string[];
+  treatments: string[];
+  games: string[];
+  artist?: string;
+  language: string;
+  sourceUrl: string;
+  frontImageUrl?: string;
+  backImageUrl?: string;
+  faceNames?: string[];
+  canonicalName?: string;
+  alternateName?: string;
+  associatedGames?: string[];
+  productAssociations?: string[];
+  promoTypes?: string[];
+  serialized?: boolean;
+  optional?: boolean;
+  optionalReason?: string;
+  illustrationId?: string;
+};
+export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string; mtg?: MtgCardMetadata };
 export type CardVariant = {
   id: string;
   cardId: string;
@@ -27,7 +56,7 @@ export type CardVariant = {
   treatment?: 'normal' | 'foil' | 'full-art' | 'special';
   imageNote?: string;
 };
-export type ImageSource = { url: string; source: 'verified-remote' | 'user-provided'; verifiedAt?: string };
+export type ImageSource = { url: string; source: 'verified-remote' | 'user-provided'; verifiedAt?: string; face?: 'front' | 'back' };
 export const SRG_HOLO_VARIANT_ID = 'variant:super-rare-games:holo';
 export type Ownership = { cardId: string; owned: boolean; variantOwnership?: Record<string, boolean>; updatedAt: string };
 export type LegacyOwnershipRecord = Record<string, unknown> & { cardId: string };
@@ -427,6 +456,7 @@ export function validateCatalog(catalog: Catalog): string[] {
       catch { errors.push(`Set ${item.id} has an invalid source URL.`); }
     }
     if (item.sourceVerification !== undefined && !['official', 'manual', 'review'].includes(item.sourceVerification)) errors.push(`Set ${item.id} has an invalid source verification state.`);
+    if (item.mtgSetCode !== undefined && (typeof item.mtgSetCode !== 'string' || !/^[A-Z0-9]{3,5}$/.test(item.mtgSetCode))) errors.push(`Set ${item.id} has an invalid Magic set code.`);
     if (item.cardStructure !== undefined) {
       const structure = item.cardStructure;
       if (!structure || structure.titleCard !== true || !Array.isArray(structure.numberedCards) || !structure.numberedCards.every((n) => typeof n === 'string' && /^\d+$/.test(n))
@@ -787,13 +817,22 @@ export function findConflicts(local: VaultData, remote: VaultData): string[] {
   return conflicts;
 }
 
-export type CardFilterFacets = { character?: string; sport?: string; holo?: 'all' | 'owned' | 'missing' };
+export type MtgCardFilterFacets = { rarity?: string; colorIdentity?: string; treatment?: string; associatedGame?: string; productAssociation?: string };
+export const MTG_COLORLESS_FILTER_VALUE = '__colorless__';
+export type CardFilterFacets = { character?: string; sport?: string; holo?: 'all' | 'owned' | 'missing'; mtg?: MtgCardFilterFacets };
 export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}, sets: CardSet[] = []): CardDefinition[] {
   const normalized = query.trim().toLowerCase();
   return cards.filter((card) => (filter === 'all' || cardStatus(card.id, inventory) === filter)
-    && (!normalized || `${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''}`.toLowerCase().includes(normalized))
+    && (!normalized || `${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''} ${card.mtg?.setCode ?? ''} ${card.mtg?.setName ?? ''} ${card.mtg?.collectorNumber ?? ''} ${card.mtg?.canonicalName ?? ''} ${card.mtg?.alternateName ?? ''} ${card.mtg?.typeLine ?? ''} ${card.mtg?.colorIdentity.join(' ') ?? ''} ${card.mtg?.treatments.join(' ') ?? ''} ${card.mtg?.associatedGames?.join(' ') ?? ''} ${card.mtg?.productAssociations?.join(' ') ?? ''}`.toLowerCase().includes(normalized))
     && (!facets.character || card.character === facets.character)
     && (!facets.sport || card.sport === facets.sport)
+    && (!facets.mtg?.rarity || card.rarity === facets.mtg.rarity)
+    && (!facets.mtg?.colorIdentity || (facets.mtg.colorIdentity === MTG_COLORLESS_FILTER_VALUE
+      ? (card.mtg?.colorIdentity ?? []).length === 0
+      : (card.mtg?.colorIdentity ?? []).join('') === facets.mtg.colorIdentity))
+    && (!facets.mtg?.treatment || card.mtg?.treatments.includes(facets.mtg.treatment))
+    && (!facets.mtg?.associatedGame || card.mtg?.associatedGames?.includes(facets.mtg.associatedGame))
+    && (!facets.mtg?.productAssociation || card.mtg?.productAssociations?.includes(facets.mtg.productAssociation))
     && (!facets.holo || facets.holo === 'all' || (isSrgHoloEligible(card, sets) && (isHoloOwned(card.id, inventory) ? 'owned' : 'missing') === facets.holo)));
 }
 

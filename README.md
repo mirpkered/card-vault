@@ -1,6 +1,6 @@
 # Collect Everything!
 
-Collect Everything! is a local-first, image-focused collection completion tracker for Cards, Media, and Misc collections. It is a standalone React + TypeScript + Vite Progressive Web App, optimized for iPhone portrait use while remaining functional on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Union Arena, and Mario Sports Superstars catalogs are included. An empty SNL DVDs media collection is created without inventing titles or artwork.
+Collect Everything! is a local-first, image-focused collection completion tracker for Cards, Media, and Misc collections. It is a standalone React + TypeScript + Vite Progressive Web App, optimized for iPhone portrait use while remaining functional on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Magic: The Gathering — Final Fantasy, Union Arena, and Mario Sports Superstars catalogs are included. An empty SNL DVDs media collection is created without inventing titles or artwork.
 
 ## Run locally
 
@@ -147,4 +147,14 @@ Refresh the source snapshot with:
 
 ```sh
 npm run catalog:union-arena
+```
+
+## Magic: The Gathering — Final Fantasy
+
+This is a separate MTG collection limited to the Final Fantasy crossover. FIN is initially visible; Commander, Through the Ages, tokens, art cards, verified promos, and Final Fantasy Secret Lair groups can be enabled in **Manage sets**. The snapshot has 1,392 printing definitions: 1,021 required entries and 371 optional printings. New definitions begin Missing. Normal/Foil selects the image only and shares one Owned status. See [docs/mtg-final-fantasy-catalog.md](docs/mtg-final-fantasy-catalog.md) for sources, source-count discrepancies, product boundaries, image coverage, and the update process.
+
+Refresh the structured Scryfall-backed snapshot with:
+
+```sh
+npm run catalog:mtg
 ```
