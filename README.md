@@ -1,6 +1,6 @@
 # Collect Everything!
 
-Collect Everything! is a local-first, image-focused collection completion tracker for Cards, Media, and Misc collections. It is a standalone React + TypeScript + Vite Progressive Web App, optimized for iPhone portrait use while remaining functional on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Union Arena, and Mario Sports Superstars catalogs are included. An empty SNL DVDs media collection is created without inventing titles or artwork.
+Collect Everything! is a local-first, image-focused collection completion tracker for Cards, Media, and Misc collections. It is a standalone React + TypeScript + Vite Progressive Web App, optimized for iPhone portrait use while remaining functional on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Union Arena, Mario Sports Superstars, and Keepsake Invincible card catalogs are included. An empty SNL DVDs media collection is created without inventing titles or artwork.
 
 ## Run locally
 
@@ -162,3 +162,17 @@ Refresh the source snapshot with:
 ```sh
 npm run catalog:union-arena
 ```
+
+## Invincible Keepsake trading cards
+
+The catalog contains one definition for each row in Keepsake’s official [Season 1 checklist](https://docs.google.com/spreadsheets/d/1pM_9dfHehDdZ1g30NybcWQi05eywnrkm/edit) (601 entries) and [Season 2 checklist](https://docs.google.com/spreadsheets/d/1KapN8dGAxHhqDWiyQAnrRto-M2WKef6Z/edit) (608 entries). Base cards, inserts, autograph cards, relics, and other listed checklist entries are included once. Color/finish parallel columns are intentionally not separate collectibles. The two season sets are tracked by default and every new card begins Missing; applying the catalog never changes an existing Owned status.
+
+The official checklist files do not provide verified individual card-face images. The app uses its missing-image placeholder instead of assigning representative product photos to card entries. Image URLs can be added in the card detail view only after confirming the image matches that exact card. No copyrighted artwork files are copied into this repository.
+
+Regenerate the public, ownership-free catalog snapshot with:
+
+```sh
+npm run catalog:invincible
+```
+
+The importer reads only the number, name, and card-type columns from the two Keepsake sheets. It validates the current 601/608 row totals and stable identities, and stops without writing if the published checklist structure changes. The in-app review links both Keepsake product pages and checklists before adding the two sets.
