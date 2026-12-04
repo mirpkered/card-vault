@@ -6,18 +6,19 @@ import vm from 'node:vm';
 const workerTemplate = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
 
 class MockResponse {
-  constructor(body = '', { ok = true, type = 'basic' } = {}) { this.body = body; this.ok = ok; this.type = type; }
-  clone() { return new MockResponse(this.body, { ok: this.ok, type: this.type }); }
-  async text() { return this.body; }
+  constructor(body = '', { ok = true, type = 'basic' } = {}) { this.body = body; this.ok = ok; this.type = type; this.bodyUsed = false; }
+  clone() {
+    if (this.bodyUsed) throw new TypeError('Response body is already used.');
+    return new MockResponse(this.body, { ok: this.ok, type: this.type });
+  }
+  async text() { this.bodyUsed = true; return this.body; }
   static error() { return new MockResponse('', { ok: false }); }
 }
 
 class MockCache {
   constructor() { this.records = new Map(); }
   key(request) { return typeof request === 'string' ? request : request.url ?? String(request); }
-  async addAll(requests) {
-    for (const request of requests) this.records.set(this.key(request), { request: { url: this.key(request), destination: '' }, response: new MockResponse() });
-  }
+  async addAll() { throw new Error('Shell assets must be cached using their fetched responses directly.'); }
   async put(request, response) {
     const key = this.key(request);
     const storedRequest = typeof request === 'string' || !request.url ? { url: key, destination: '' } : request;
@@ -92,6 +93,8 @@ test('migrates the legacy v9 app cache, preserves remote card images, and leaves
   assert.ok(!keys.includes('collect-everything-v9'));
   assert.ok(keys.includes('some-other-app-cache'));
   const current = await cacheStorage.open('collect-everything-app-build-1234567890');
+  assert.equal((await current.match('https://vault.example/card-vault/index.html')).body.includes('/assets/app.js'), true);
+  assert.ok((await current.match('https://vault.example/card-vault/assets/app.js')));
   assert.equal((await current.match(imageRequest)).body, 'old card artwork');
   assert.equal(worker.calls.claim, 1);
 });
