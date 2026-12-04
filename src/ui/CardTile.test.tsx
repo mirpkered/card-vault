@@ -33,6 +33,7 @@ describe('Boolean ownership controls across views', () => {
     const versions = within(tile).getByRole('group', { name: 'Sample Hero image version' });
     expect(within(versions).getByRole('button', { name: 'Show Normal image' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(tile).getByRole('img')).toHaveAttribute('alt', 'Sample Hero · Normal');
+    expect(within(tile).getByRole('img')).toHaveAttribute('referrerpolicy', 'no-referrer');
     fireEvent.click(within(versions).getByRole('button', { name: 'Show Full Art image' }));
     expect(within(tile).getByRole('img')).toHaveAttribute('src', 'https://example.com/full-art.jpg');
     expect(onOwnershipChange).not.toHaveBeenCalled();
