@@ -43,7 +43,7 @@ The builder retains two unresolved source-count differences for review:
 - FIN: Scryfall’s set directory reports 598; its English printing search returned 593. A separate query found one verified Japanese-only FIN #551e Traveling Chocobo printing, so 594 FIN records are cataloged. Four records from the directory count are still unreconciled and are not fabricated.
 - FCA: Scryfall’s set directory reports 65, while its English printing search and Wizards’ published checklist count are both 64. The extra directory count is not added without a verified card identity.
 
-Image links are available for 1,373 of 1,392 records (98.6%). The other 19 use the application placeholder. No images are downloaded or committed. Scryfall and Wizards retain their respective artwork rights; these hosted image links are for reference inside the personal collection tool and do not grant redistribution rights.
+Image links are available for all 1,392 records (100%). Adventure cards use Scryfall’s shared card-level image when face-specific URIs are absent; double-faced printings with separate face images retain both. No images are downloaded or committed. Scryfall and Wizards retain their respective artwork rights; these hosted image links are for reference inside the personal collection tool and do not grant redistribution rights.
 
 ## Catalog generation and updates
 
