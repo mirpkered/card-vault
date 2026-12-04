@@ -21,7 +21,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [savingVault, setSavingVault] = useState(false);
   const pendingVaultSaves = useRef(0);
-  const [setId, setSetId] = useState('set:kayou-naruto-nrea02');
+  const [setId, setSetId] = useState('');
   const [releaseSetId, setReleaseSetId] = useState('');
   const [activeCategory, setActiveCategory] = useState<CollectionCategory>('cards');
   const [view, setView] = useState<View>('gallery');
