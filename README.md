@@ -25,7 +25,7 @@ The app stores the versioned vault in the current browser's IndexedDB. No accoun
 
 ## Ownership and catalog schema
 
-`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups` and `ownershipMigrationAcknowledgments` when needed. Schema v9 is current.
+`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups`, `ownershipMigrationAcknowledgments`, and optional Super Rare Games workbook review decisions. Schema v9 is current; workbook decisions are a backward-compatible v9 extension so existing sync services and older v9 backups remain readable.
 
 The catalog separates publishers, franchises, series, sets/lists, canonical collectible definitions, image variants and sources, and ownership. IDs are stable and namespaced, for example `publisher:kayou`, `set:kayou-naruto-nrea02`, and `set:kayou-naruto-nrea02:01`. A card number or title is never a global ID. Sets need not define rarity.
 
@@ -103,13 +103,15 @@ The public Pages origin and the Worker origin have separate browser storage. Use
 
 ## Super Rare Games workbook import
 
-The Python importer reads the `Switch Games` worksheet, requires the `Game`, `Card #`, `Personal`, and `Dupes` headers, checks each release has Title and cards 1–5, reads the green/yellow title formatting, and validates namespaced card IDs. Its schema-8 transfer package groups cards under the historical Nintendo Switch parent; importing it into the app migrates cards into separate per-game release sets while preserving the original card IDs and ownership. The workbook is not modified. Original quantity columns are stored only in the migration archive, while active ownership uses `Personal > 0` as Owned. Duplicate-only rows remain Missing and are reported for review. Green/yellow completion markers are compared against regular Owned state; mismatches are reported, never corrected silently.
+The Python importer reads the `Switch Games` worksheet, requires the `Game`, `Card #`, `Personal`, and `Dupes` headers, checks each release has Title and cards 1–5, reads the green/yellow title formatting, and validates namespaced card IDs. Its schema-8 transfer package groups cards under the historical Nintendo Switch parent; importing it into the app migrates cards into separate per-game release sets while preserving the original card IDs and ownership. The workbook is not modified. Original quantity columns are stored only in the migration archive, while active ownership uses `Personal > 0` as Owned. Duplicate-only rows remain Missing and are reported for review.
+
+The workbook is historical import evidence, not a competing ownership source. The comparison view separates actionable marker conflicts, unmarked rows retained for history, releases outside workbook coverage, and resolved conflicts. Only unresolved conflicts between a green/yellow marker and current card-level Owned values contribute to the warning count. A blank Personal cell remains Missing; a game-level green fill never marks a card Owned. Newly detected conflicts are remembered without changing ownership; if an Owned update later resolves one, it remains in the audit as resolved. Review and reopen decisions sync with the versioned vault, take precedence over automatic history records, and never delete the original migration backup.
 
 ```sh
 python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" private-data/card-vault-srg-import.json
 ```
 
-`private-data/` is Git-ignored and excluded from production builds. In the app, use **Import** and select the generated JSON. The converter reports marker mismatches, unmarked releases, and duplicate-only records.
+`private-data/` is Git-ignored and excluded from production builds. In the app, use **Import** and select the generated JSON. The converter retains raw marker, row, and duplicate-only findings for the app's categorized audit; only an unresolved marker-versus-ownership conflict is shown as an actionable warning.
 
 ## Naruto catalog and inventory
 
