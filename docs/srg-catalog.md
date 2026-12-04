@@ -45,6 +45,21 @@ The UI compares discovered release identities against existing platform/game set
 
 As of 2026-11-30, official product pages confirmed Switch #152–#164 and Switch 2 #001–#004. Current official collection listings contained no verified later numbered card products. The parser will reveal later listings on a subsequent check without a client release. Numbering gaps and product title conflicts remain review tasks, never implicit changes.
 
+## Historical workbook reconciliation
+
+The original `Switch Games` workbook remains unchanged. Its title-row green and yellow fills are historical completion markers; the individual card rows and current Boolean ownership remain the item-level records. A green fill never changes a card's Owned value, and an unchecked card is described as **not marked Owned** unless physical absence was confirmed separately.
+
+The comparison groups by stable release-set ID, not display title or array position. It classifies results as:
+
+- **Actionable discrepancies:** a marked workbook completion state conflicts with current card-level Owned checkboxes. These are the only entries counted in the prominent warning.
+- **Historical workbook differences:** a workbook row with no green/yellow marker. It remains visible in the audit but is not treated as an ownership conflict.
+- **Catalog additions:** release sets with no row in the historical workbook, including later Switch and Switch 2 releases. They are not workbook discrepancies.
+- **Resolved discrepancies:** conflicts that the collector reviewed or that now agree with current ownership. They remain visible and can be reopened.
+
+The collector can open each affected card, use its existing Owned control, and separately mark the historical conflict reviewed. Marking a discrepancy reviewed changes only its audit decision. It never changes Owned or Holo. The first time an actionable conflict is detected, an automatic `noticed` audit record is saved so an ownership correction can move it into resolved history. Explicit review or reopen actions always take precedence over automatic observations when devices synchronize. These records are stored as optional `srgWorkbookReviewDecisions` on the schema-v9 vault so the currently deployed sync Worker and older v9 backups remain compatible. They are included in JSON backups and synchronization; merge retains the latest explicit `updatedAt` decision by stable discrepancy ID. Reopening a decision restores the warning when the marker still conflicts. The original migration archive remains untouched.
+
+The importer continues to retain source rows, marker colors, and card-level ownership for traceability. New catalog releases do not need workbook rows or color markers. Keep workbook comparison informational and never initialize ownership from a release-level color.
+
 ## Shared-number products and unresolved records
 
 If one official product represents multiple games, each game is a separate set with its official number. The parser currently recognizes the verified shared products for Wargroove 1 + 2, Happy Game/Pilgrims, Monster Camp/Monster Roadtrip, and Dark Deity 1 & 2. Existing Switch #147 Dark Deity data is one combined six-card set; its two new per-game mappings are flagged for review instead of splitting or duplicating user-owned card records. Resolve that manually only after the individual card identities can be mapped without ambiguity.

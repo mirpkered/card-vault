@@ -42,7 +42,19 @@ export type OwnershipMigrationBackup = {
 };
 export type MigrationWarningType = 'duplicate-only' | 'holo-conflict';
 export type MigrationWarning = { id: string; backupId: string; type: MigrationWarningType; cardId: string; cardName: string; cardNumber: string; setName: string; seriesName: string; explanation: string };
-export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog; ownershipMigrationBackups: OwnershipMigrationBackup[]; ownershipMigrationAcknowledgments: string[]; srgCatalogLastCheckedAt?: string };
+export type SrgWorkbookReviewStatus = 'noticed' | 'reviewed' | 'reopened';
+export type SrgWorkbookReviewDecision = {
+  id: string;
+  setId: string;
+  releaseName: string;
+  sourceRow: number;
+  indicator: 'complete' | 'incomplete';
+  status: SrgWorkbookReviewStatus;
+  reviewedAt?: string;
+  updatedAt: string;
+  reviewedCardIds: string[];
+};
+export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog; ownershipMigrationBackups: OwnershipMigrationBackup[]; ownershipMigrationAcknowledgments: string[]; srgWorkbookReviewDecisions?: SrgWorkbookReviewDecision[]; srgCatalogLastCheckedAt?: string };
 
 export const CURRENT_SCHEMA_VERSION = 9;
 export const SRG_SERIES_ID = 'series:srg-switch';
@@ -70,7 +82,7 @@ export function starterCatalog(): Catalog {
   };
 }
 export function emptyVault(): VaultData {
-  return { schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), catalog: starterCatalog(), ownershipMigrationBackups: [], ownershipMigrationAcknowledgments: [] };
+  return { schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), catalog: starterCatalog(), ownershipMigrationBackups: [], ownershipMigrationAcknowledgments: [], srgWorkbookReviewDecisions: [] };
 }
 
 /** A new local install starts with the verified current Super Rare Games release seeds. */
@@ -307,6 +319,147 @@ export type ReleaseMarkerReview = {
   mismatch: boolean;
 };
 
+export type SrgWorkbookAuditEntry = {
+  id: string;
+  setId: string;
+  name: string;
+  releaseNumber?: string;
+  platformId?: SrgPlatformId;
+  indicator: SourceCompletionIndicator;
+  sourceRow?: number;
+  requiredCards: CardDefinition[];
+  missingCards: CardDefinition[];
+  mismatch: boolean;
+  reviewDecision?: SrgWorkbookReviewDecision;
+};
+export type SrgWorkbookComparison = {
+  actionableDiscrepancies: SrgWorkbookAuditEntry[];
+  historicalDifferences: SrgWorkbookAuditEntry[];
+  catalogAdditions: SrgWorkbookAuditEntry[];
+  resolvedDiscrepancies: SrgWorkbookAuditEntry[];
+};
+
+export function srgWorkbookDiscrepancyId(setId: string, indicator: 'complete' | 'incomplete'): string {
+  return `srg-workbook-marker:${setId}:${indicator}`;
+}
+
+/** Compare immutable workbook markers with live Boolean ownership, grouped by stable release-set ID. */
+export function compareSrgWorkbook(catalog: Pick<Catalog, 'sets' | 'cards'>, inventory: Ownership[], decisions: SrgWorkbookReviewDecision[] = []): SrgWorkbookComparison {
+  const releases = catalog.sets.filter((set) => set.seriesId === SRG_SERIES_ID && set.setKind === 'release' && !set.archived);
+  const cardsBySet = new Map<string, CardDefinition[]>();
+  for (const card of catalog.cards) {
+    const group = cardsBySet.get(card.setId) ?? [];
+    group.push(card);
+    cardsBySet.set(card.setId, group);
+  }
+  const parentById = new Map(catalog.sets.map((set) => [set.id, set]));
+  const decisionById = new Map(decisions.map((decision) => [decision.id, decision]));
+  const ownedIds = new Set(inventory.filter((record) => record.owned).map((record) => record.cardId));
+  const result: SrgWorkbookComparison = { actionableDiscrepancies: [], historicalDifferences: [], catalogAdditions: [], resolvedDiscrepancies: [] };
+
+  for (const set of releases) {
+    const allCards = cardsBySet.get(set.id) ?? [];
+    const requiredCards = allCards.filter((card) => card.countsTowardSetCompletion !== false);
+    const sourceCard = allCards.find((card) => card.releaseSourceCompletionIndicator !== undefined || card.releaseSourceRow !== undefined);
+    const indicator = set.sourceCompletionIndicator ?? sourceCard?.releaseSourceCompletionIndicator ?? 'unmarked';
+    const sourceRow = set.sourceRow ?? sourceCard?.releaseSourceRow;
+    const marker = indicator === 'complete' || indicator === 'incomplete' ? indicator : undefined;
+    const id = marker ? srgWorkbookDiscrepancyId(set.id, marker) : `srg-workbook-unmarked:${set.id}`;
+    const missingCards = requiredCards.filter((card) => !ownedIds.has(card.id));
+    const mismatch = indicator === 'complete' ? missingCards.length > 0 : indicator === 'incomplete' ? missingCards.length === 0 : false;
+    const reviewDecision = marker ? decisionById.get(id) : undefined;
+    const platformSet = set.parentSetId ? parentById.get(set.parentSetId) : undefined;
+    const entry: SrgWorkbookAuditEntry = {
+      id, setId: set.id, name: set.name, ...(set.releaseNumber ? { releaseNumber: set.releaseNumber } : {}),
+      ...(set.platformId ?? platformSet?.platformId ? { platformId: set.platformId ?? platformSet?.platformId } : {}),
+      indicator, ...(sourceRow !== undefined ? { sourceRow } : {}), requiredCards, missingCards, mismatch,
+      ...(reviewDecision ? { reviewDecision } : {}),
+    };
+
+    if (mismatch && reviewDecision?.status !== 'reviewed') result.actionableDiscrepancies.push(entry);
+    else if (reviewDecision) result.resolvedDiscrepancies.push(entry);
+    else if (sourceRow !== undefined && indicator === 'unmarked') result.historicalDifferences.push(entry);
+    else if (sourceRow === undefined) result.catalogAdditions.push(entry);
+  }
+
+  // Keep reviewed history visible even if its catalog entry has since been removed.
+  for (const decision of decisions) {
+    if (releases.some((set) => set.id === decision.setId)) continue;
+    result.resolvedDiscrepancies.push({
+      id: decision.id, setId: decision.setId, name: decision.releaseName, indicator: decision.indicator,
+      sourceRow: decision.sourceRow, requiredCards: [], missingCards: [], mismatch: false, reviewDecision: decision,
+    });
+  }
+  const bySourceRow = (left: SrgWorkbookAuditEntry, right: SrgWorkbookAuditEntry) => (left.sourceRow ?? Number.MAX_SAFE_INTEGER) - (right.sourceRow ?? Number.MAX_SAFE_INTEGER) || left.name.localeCompare(right.name);
+  result.actionableDiscrepancies.sort(bySourceRow);
+  result.historicalDifferences.sort(bySourceRow);
+  result.resolvedDiscrepancies.sort(bySourceRow);
+  result.catalogAdditions.sort((left, right) => (left.platformId ?? '').localeCompare(right.platformId ?? '') || (Number(left.releaseNumber) - Number(right.releaseNumber)) || left.name.localeCompare(right.name));
+  return result;
+}
+
+/** Store an audit decision without touching the catalog, Owned state, or Holo state. */
+export function updateSrgWorkbookReview(vault: VaultData, entry: SrgWorkbookAuditEntry, status: SrgWorkbookReviewStatus, updatedAt = new Date().toISOString()): VaultData {
+  if ((entry.indicator !== 'complete' && entry.indicator !== 'incomplete') || entry.sourceRow === undefined) return vault;
+  const id = srgWorkbookDiscrepancyId(entry.setId, entry.indicator);
+  const current = (vault.srgWorkbookReviewDecisions ?? []).find((decision) => decision.id === id);
+  if (status === 'noticed') return vault;
+  const reviewedCardIds = status === 'reviewed'
+    ? (entry.missingCards.length ? entry.missingCards.map((card) => card.id) : entry.requiredCards.map((card) => card.id))
+    : current?.reviewedCardIds ?? [];
+  const next: SrgWorkbookReviewDecision = {
+    id, setId: entry.setId, releaseName: entry.name, sourceRow: entry.sourceRow,
+    indicator: entry.indicator, status, ...(status === 'reviewed' ? { reviewedAt: updatedAt } : current?.reviewedAt ? { reviewedAt: current.reviewedAt } : {}),
+    updatedAt, reviewedCardIds: [...new Set(reviewedCardIds)].sort(),
+  };
+  const decisions = mergeSrgWorkbookReviewDecisions(vault.srgWorkbookReviewDecisions ?? [], [next]);
+  return { ...vault, updatedAt, srgWorkbookReviewDecisions: decisions };
+}
+
+/** Remember newly surfaced conflicts so a later ownership correction remains in the resolved audit. */
+export function recordSrgWorkbookObservations(vault: VaultData, entries: SrgWorkbookAuditEntry[], observedAt = new Date().toISOString()): VaultData {
+  const current = vault.srgWorkbookReviewDecisions ?? [];
+  const known = new Set(current.map((decision) => decision.id));
+  const additions = entries.filter((entry) => (entry.indicator === 'complete' || entry.indicator === 'incomplete')
+    && entry.sourceRow !== undefined && !known.has(srgWorkbookDiscrepancyId(entry.setId, entry.indicator)))
+    .map((entry): SrgWorkbookReviewDecision => ({
+      id: srgWorkbookDiscrepancyId(entry.setId, entry.indicator as 'complete' | 'incomplete'),
+      setId: entry.setId, releaseName: entry.name, sourceRow: entry.sourceRow!, indicator: entry.indicator as 'complete' | 'incomplete',
+      status: 'noticed', updatedAt: observedAt, reviewedCardIds: entry.missingCards.map((card) => card.id).sort(),
+    }));
+  if (!additions.length) return vault;
+  return { ...vault, updatedAt: observedAt, srgWorkbookReviewDecisions: mergeSrgWorkbookReviewDecisions(current, additions) };
+}
+
+/** Prefer explicit review/reopen actions over automatic observations, then merge by timestamp and stable ID. */
+export function mergeSrgWorkbookReviewDecisions(...groups: SrgWorkbookReviewDecision[][]): SrgWorkbookReviewDecision[] {
+  const merged = new Map<string, SrgWorkbookReviewDecision>();
+  for (const decision of groups.flat()) {
+    const previous = merged.get(decision.id);
+    const previousIsExplicit = previous?.status === 'reviewed' || previous?.status === 'reopened';
+    const decisionIsExplicit = decision.status === 'reviewed' || decision.status === 'reopened';
+    if (!previous || (decisionIsExplicit && !previousIsExplicit)
+      || (decisionIsExplicit === previousIsExplicit && Date.parse(decision.updatedAt) >= Date.parse(previous.updatedAt))) merged.set(decision.id, decision);
+  }
+  return [...merged.values()].sort((left, right) => left.id.localeCompare(right.id));
+}
+
+export function validateSrgWorkbookReviewDecisions(value: unknown): value is SrgWorkbookReviewDecision[] {
+  if (!Array.isArray(value)) return false;
+  return value.every((candidate) => !!candidate && typeof candidate === 'object'
+    && typeof candidate.id === 'string' && typeof candidate.setId === 'string' && !!candidate.setId.trim()
+    && (candidate.indicator === 'complete' || candidate.indicator === 'incomplete')
+    && candidate.id === srgWorkbookDiscrepancyId(candidate.setId, candidate.indicator)
+    && typeof candidate.releaseName === 'string' && !!candidate.releaseName.trim()
+    && Number.isInteger(candidate.sourceRow) && candidate.sourceRow > 0
+    && (candidate.status === 'noticed' || candidate.status === 'reviewed' || candidate.status === 'reopened')
+    && (candidate.status === 'noticed' ? candidate.reviewedAt === undefined : typeof candidate.reviewedAt === 'string' && !Number.isNaN(Date.parse(candidate.reviewedAt)))
+    && typeof candidate.updatedAt === 'string' && !Number.isNaN(Date.parse(candidate.updatedAt))
+    && Array.isArray(candidate.reviewedCardIds) && candidate.reviewedCardIds.every((id: unknown) => typeof id === 'string')
+    && new Set(candidate.reviewedCardIds).size === candidate.reviewedCardIds.length)
+    && new Set(value.map((candidate) => candidate.id)).size === value.length;
+}
+
 export function isSrgHoloEligible(card: CardDefinition, sets: CardSet[]): boolean {
   const set = sets.find((item) => item.id === card.setId);
   const platformSet = set?.parentSetId ? sets.find((item) => item.id === set.parentSetId) : set;
@@ -487,9 +640,11 @@ export function validateCatalog(catalog: Catalog): string[] {
 export function validateVault(value: unknown): value is VaultData {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as VaultData;
+  const validSrgReviews = candidate.srgWorkbookReviewDecisions === undefined || validateSrgWorkbookReviewDecisions(candidate.srgWorkbookReviewDecisions);
   return candidate.schemaVersion === CURRENT_SCHEMA_VERSION && !!candidate.catalog && Array.isArray(candidate.ownershipMigrationBackups)
     && Array.isArray(candidate.ownershipMigrationAcknowledgments) && candidate.ownershipMigrationAcknowledgments.every((id) => typeof id === 'string')
     && new Set(candidate.ownershipMigrationAcknowledgments).size === candidate.ownershipMigrationAcknowledgments.length
+    && validSrgReviews
     && (candidate.srgCatalogLastCheckedAt === undefined || (typeof candidate.srgCatalogLastCheckedAt === 'string' && !Number.isNaN(Date.parse(candidate.srgCatalogLastCheckedAt))))
     && validateCatalog(candidate.catalog).length === 0;
 }
@@ -607,7 +762,7 @@ export function migrateVault(value: unknown): VaultData {
   const source = value as Record<string, unknown>;
   const schemaVersion = Number(source.schemaVersion);
   if (schemaVersion === CURRENT_SCHEMA_VERSION) {
-    if (validateVault(value)) return value;
+    if (validateVault(value)) return { ...value, srgWorkbookReviewDecisions: mergeSrgWorkbookReviewDecisions(value.srgWorkbookReviewDecisions ?? []) };
     throw new Error(`Schema v${CURRENT_SCHEMA_VERSION} backup is invalid.`);
   }
   if (!Number.isInteger(schemaVersion) || schemaVersion < 0 || schemaVersion > CURRENT_SCHEMA_VERSION - 1 || !source.catalog || typeof source.catalog !== 'object') {
@@ -643,6 +798,7 @@ export function migrateVault(value: unknown): VaultData {
   const timestamp = typeof source.updatedAt === 'string' ? source.updatedAt : new Date().toISOString();
   if (source.ownershipMigrationBackups !== undefined && !Array.isArray(source.ownershipMigrationBackups)) throw new Error('Migration failed: existing ownership migration backups are malformed.');
   if (source.ownershipMigrationAcknowledgments !== undefined && (!Array.isArray(source.ownershipMigrationAcknowledgments) || !source.ownershipMigrationAcknowledgments.every((id) => typeof id === 'string'))) throw new Error('Migration failed: ownership migration acknowledgments are malformed.');
+  if (source.srgWorkbookReviewDecisions !== undefined && !validateSrgWorkbookReviewDecisions(source.srgWorkbookReviewDecisions)) throw new Error('Migration failed: Super Rare Games workbook review decisions are malformed.');
   if (source.srgCatalogLastCheckedAt !== undefined && (typeof source.srgCatalogLastCheckedAt !== 'string' || Number.isNaN(Date.parse(source.srgCatalogLastCheckedAt)))) throw new Error('Migration failed: Super Rare Games catalog check timestamp is malformed.');
   const backups = Array.isArray(source.ownershipMigrationBackups) ? source.ownershipMigrationBackups as OwnershipMigrationBackup[] : [];
   for (const backup of backups) {
@@ -661,6 +817,7 @@ export function migrateVault(value: unknown): VaultData {
     catalog: migratedCatalog,
     ownershipMigrationBackups: converted.backups,
     ownershipMigrationAcknowledgments: [...new Set((source.ownershipMigrationAcknowledgments as string[] | undefined) ?? [])],
+    srgWorkbookReviewDecisions: mergeSrgWorkbookReviewDecisions((source.srgWorkbookReviewDecisions as SrgWorkbookReviewDecision[] | undefined) ?? []),
     ...(source.srgCatalogLastCheckedAt ? { srgCatalogLastCheckedAt: source.srgCatalogLastCheckedAt as string } : {}),
   };
   const errors = validateCatalog(migrated.catalog);
