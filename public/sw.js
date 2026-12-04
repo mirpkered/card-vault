@@ -22,12 +22,20 @@ async function cacheCurrentShell(cache) {
   const indexUrl = new URL('./index.html', self.location.href);
   const response = await fetch(indexUrl, { cache: 'reload' });
   if (!response.ok) throw new Error(`Could not cache the application shell (${response.status}).`);
-  await cache.put(indexUrl, response.clone());
-
   const html = await response.text();
+  // Build a fresh response after reading the network response. This avoids
+  // relying on a clone of a body that another browser cache layer may have
+  // consumed while the service worker is being installed.
+  await cache.put(indexUrl, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+
   const bundleUrls = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
     .map((match) => new URL(match[1], indexUrl).href);
-  await cache.addAll([...new Set([...SHELL_ASSETS.map((path) => new URL(path, self.location.href).href), ...bundleUrls])]);
+  const assetUrls = [...new Set([...SHELL_ASSETS.map((path) => new URL(path, self.location.href).href), ...bundleUrls])];
+  await Promise.all(assetUrls.map(async (assetUrl) => {
+    const assetResponse = await fetch(assetUrl, { cache: 'reload' });
+    if (!assetResponse.ok && assetResponse.type !== 'opaque') throw new Error(`Could not cache application asset (${assetResponse.status}): ${assetUrl}`);
+    await cache.put(assetUrl, assetResponse);
+  }));
 }
 
 function updateHasLegacyOwner(keys) {
