@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyVault } from '../../src/domain';
+import { emptyVault, srgWorkbookDiscrepancyId } from '../../src/domain';
 import worker, { assertExpectedRevision, migrateRemoteSnapshot, serializeCanonicalSnapshot, type Env } from './index';
 
 describe('canonical private snapshots', () => {
@@ -27,6 +27,18 @@ describe('canonical private snapshots', () => {
 
   it('still rejects unsupported or invalid snapshots', () => {
     expect(() => migrateRemoteSnapshot({ schemaVersion: 99 })).toThrow('unsupported schema or invalid catalog records');
+  });
+
+  it('preserves workbook audit history in the synchronized canonical snapshot', () => {
+    const vault = emptyVault();
+    const setId = 'set:srg-switch:nintendo-switch:tc-001:example-release';
+    vault.srgWorkbookReviewDecisions = [{
+      id: srgWorkbookDiscrepancyId(setId, 'complete'), setId, releaseName: 'Example Release', sourceRow: 3,
+      indicator: 'complete', status: 'noticed', updatedAt: '2026-12-04T12:00:00.000Z', reviewedCardIds: ['example:title'],
+    }];
+    const migrated = migrateRemoteSnapshot(vault);
+    const saved = JSON.parse(serializeCanonicalSnapshot(migrated)) as typeof vault;
+    expect(saved.srgWorkbookReviewDecisions).toEqual(vault.srgWorkbookReviewDecisions);
   });
 });
 

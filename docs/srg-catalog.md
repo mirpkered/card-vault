@@ -45,6 +45,18 @@ The on-demand updater calls `fetchSrgOfficialCatalog` in the browser and reads S
 
 As of 2026-11-30, official product pages confirmed Switch #152–#164 and Switch 2 #001–#004. Current official collection listings contained no verified later numbered card products. The parser will reveal later listings on a subsequent check without a client release. Numbering gaps and product title conflicts remain review tasks, never implicit changes.
 
+## Historical workbook reconciliation
+
+[Historical private-derived details removed; see current project documentation.]
+
+The comparison groups by stable release-set ID, not display title or array position. It classifies results as:
+
+[Historical private-derived details removed; see current project documentation.]
+
+[Historical private-derived details removed; see current project documentation.]
+
+[Historical private-derived details removed; see current project documentation.]
+
 ## Shared-number products and unresolved records
 
 [Historical private-derived details removed; see current project documentation.]
