@@ -11,6 +11,14 @@ npm run dev
 
 The app stores the versioned vault in the current browser's IndexedDB. No account is required. The service worker caches the application shell and a bounded number of remote images for offline use.
 
+## Installed PWA updates
+
+Production builds display a 12-character Git commit ID in **Local Settings**. The app checks for updates at startup, when it returns to the foreground, after connectivity returns, and hourly while visible. Automatic checks are throttled; the settings panel also provides **Check for updates**.
+
+The service worker keeps a stable URL and receives the 12-character production build ID in its generated script contents. This is necessary because an older installed app can only request the service-worker URL it already knows. Each app shell cache is also versioned by that build ID. The first update migrates installations using the legacy `collect-everything-v9` cache: the new shell is cached, viewed remote images are copied into the new app-owned cache, and only Collect Everything caches are removed. This one-time migration activates without requiring the old app's update UI. Close and reopen the Home Screen app once so it loads the migrated shell. Later deployments wait for **Update now**; **Later** defers the reload. Applying an update is disabled while the local vault is saving or GitHub sync is checking/saving. IndexedDB and private inventory data are not part of service-worker cache cleanup.
+
+The new shell and its hashed JavaScript/CSS bundles are precached together so a successfully installed build can launch offline. If the network is unavailable during an update check, the existing installed app remains usable and retries after reconnection.
+
 ## Use the app
 
 - Choose Cards, Media, or Misc, then open a collection and set/list.
@@ -87,7 +95,7 @@ npm run lint
 npm run build
 ```
 
-`npm test` runs the Vitest suite and the Python importer tests for Super Rare workbook and Naruto package conversion. `npm run lint` checks the application, worker, and scripts with ESLint.
+`npm test` runs the Vitest suite, a Node service-worker lifecycle simulation (including the legacy v9 cache transition), and the Python importer tests for Super Rare workbook and Naruto package conversion. `npm run lint` checks the application, worker, and scripts with ESLint.
 
 ## GitHub Pages and PWA
 
