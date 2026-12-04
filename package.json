@@ -14,6 +14,7 @@
     "catalog:fftcg": "node scripts/import-fftcg-catalog.mjs",
     "catalog:union-arena": "node scripts/import-union-arena-catalog.mjs",
     "catalog:mario-sports-superstars": "node scripts/import-mario-sports-superstars-catalog.mjs",
+    "catalog:mtg": "node scripts/import-mtg-final-fantasy-catalog.mjs",
     "deploy:worker": "npm run build && wrangler deploy --config worker/wrangler.jsonc"
   },
   "dependencies": {
