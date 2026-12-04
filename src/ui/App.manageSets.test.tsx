@@ -89,19 +89,18 @@ describe('Manage Sets category and collapsible navigation', () => {
     expect(within(dialog).queryByRole('button', { name: 'Expand Kayou Naruto' })).not.toBeInTheDocument();
   });
 
-  it('starts collapsed, keeps multiple set sections open during the session, and preserves ownership when toggling tracking', async () => {
+  it('collapses only at the collection level and shows set switches immediately', async () => {
     render(<App/>);
     await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     let dialog = await openManageSets();
     const group = within(dialog).getByRole('button', { name: 'Expand Kayou Naruto' });
     expect(group).toHaveAttribute('aria-expanded', 'false');
+    expect(within(dialog).queryByRole('switch', { name: 'Track Kayou Naruto NREA02' })).not.toBeInTheDocument();
     fireEvent.click(group);
     expect(within(dialog).getByRole('button', { name: 'Collapse Kayou Naruto' })).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Expand Kayou Naruto NREA02' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Expand Kayou Naruto NREA03' }));
-    expect(within(dialog).getByRole('button', { name: 'Collapse Kayou Naruto NREA02' })).toHaveAttribute('aria-expanded', 'true');
-    expect(within(dialog).getByRole('button', { name: 'Collapse Kayou Naruto NREA03' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(dialog).queryByRole('button', { name: /Expand Kayou Naruto NREA0/ })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Kayou Naruto NREA02' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Kayou Naruto NREA03' })).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('switch', { name: 'Track Kayou Naruto NREA02' }));
     await waitFor(async () => expect((await loadVault()).catalog.sets.find((set) => set.id === 'set:kayou-naruto-nrea02')?.tracked).toBe(false));
@@ -110,11 +109,11 @@ describe('Manage Sets category and collapsible navigation', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close dialog' }));
     dialog = await openManageSets();
     expect(within(dialog).getByRole('button', { name: 'Collapse Kayou Naruto' })).toHaveAttribute('aria-expanded', 'true');
-    expect(within(dialog).getByRole('button', { name: 'Collapse Kayou Naruto NREA03' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(dialog).getByRole('switch', { name: 'Track Kayou Naruto NREA03' })).toBeInTheDocument();
     expect((await loadVault()).catalog.ownership).toEqual(startingOwnership);
   });
 
-  it('drills through the Super Rare hierarchy one level at a time and clears descendants when a parent collapses', async () => {
+  it('shows platform and release controls after one collection-level expansion', async () => {
     render(<App/>);
     await screen.findAllByRole('button', { name: /Hydration Marker/ }, { timeout: 5000 });
     const dialog = await openManageSets();
@@ -122,42 +121,27 @@ describe('Manage Sets category and collapsible navigation', () => {
     const seriesGroup = seriesHeading.closest('.set-manager-group') as HTMLElement;
 
     expect(seriesGroup.querySelector('.set-manager-group-content')).toBeNull();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games Nintendo Switch' })).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games Nintendo Switch' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
 
     fireEvent.click(seriesHeading);
-    expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games Nintendo Switch' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games Nintendo Switch 2' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Expand Super Rare Games Nintendo Switch' }));
-    const platformHeading = within(dialog).getByRole('button', { name: 'Collapse Super Rare Games Nintendo Switch' });
-    const platformSection = platformHeading.closest('.set-manager-set') as HTMLElement;
-    const releaseHeading = within(dialog).getByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' });
-    expect(releaseHeading).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games #002 - Second Sample' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
-
-    fireEvent.click(releaseHeading);
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games Nintendo Switch' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games Nintendo Switch 2' })).toBeInTheDocument();
     expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).toBeInTheDocument();
-    fireEvent.click(platformHeading);
-    expect(platformSection.querySelector('.set-manager-set-content')).toBeNull();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games #002 - Second Sample' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games #001 - Switch 2 Sample' })).toBeInTheDocument();
+    expect(seriesGroup.querySelectorAll('.set-manager-set-heading')).toHaveLength(0);
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Expand Super Rare Games Nintendo Switch' }));
-    expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' }));
+    fireEvent.click(within(dialog).getByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' }));
+    await waitFor(async () => expect((await loadVault()).catalog.sets.find((set) => set.name === 'Sample Game')?.tracked).toBe(false));
+    expect((await loadVault()).catalog.ownership).toEqual(startingOwnership);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Collapse Super Rare Games' }));
     expect(seriesGroup.querySelector('.set-manager-group-content')).toBeNull();
-    expect(within(dialog).queryByRole('button', { name: /Super Rare Games Nintendo Switch/ })).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: /#001 - Sample Game/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games Nintendo Switch' })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Expand Super Rare Games' }));
-    expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games Nintendo Switch' })).toHaveAttribute('aria-expanded', 'false');
-    expect(within(dialog).queryByRole('button', { name: /#001 - Sample Game/ })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).toBeInTheDocument();
   });
 
   it('temporarily opens the matching path for search and returns to the collapsed hierarchy when cleared', async () => {
@@ -168,14 +152,14 @@ describe('Manage Sets category and collapsible navigation', () => {
     fireEvent.change(search, { target: { value: 'Second Sample' } });
 
     expect(within(dialog).getByRole('button', { name: 'Collapse Super Rare Games' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Collapse Super Rare Games Nintendo Switch' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games #002 - Second Sample' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games Nintendo Switch' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('switch', { name: 'Track Super Rare Games #002 - Second Sample' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games #001 - Sample Game' })).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: '' } });
     expect(within(dialog).getByRole('button', { name: 'Expand Super Rare Games' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games Nintendo Switch' })).not.toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Expand Super Rare Games #002 - Second Sample' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games Nintendo Switch' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('switch', { name: 'Track Super Rare Games #002 - Second Sample' })).not.toBeInTheDocument();
   });
 
   it('limits set creation to the active category and defaults new collections to it', async () => {
