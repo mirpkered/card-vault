@@ -107,6 +107,10 @@ The app and `/api/*` are served from the Collect Everything Cloudflare Worker, f
 
 After the first private backup is explicitly approved, GitHub is the master copy. Connected devices load newer saves and send edits through the revision-checked sync API. A device copy is saved locally before a remote refresh replaces it. Sync conflicts are reviewed before choosing which same-ID record to keep. Older private snapshots are passed through the schema migration layer before they are used.
 
+Sync status separates device offline, temporary service outage, expired authentication, configuration errors, revision conflicts, and malformed responses. A failed check or save leaves the local vault intact and does not advance the last-confirmed timestamp. Transient outages receive up to four bounded automatic retries, respect `Retry-After`, and retry again on app foreground or restored connectivity. If startup cannot reach the Worker before reading the existing GitHub session, Retry sync rechecks the service and session before reading the private copy.
+
+The sync panel distinguishes three recovery sources: **Current device inventory** is saved to IndexedDB before download and includes pending edits; **Last confirmed GitHub copy** is the most recently read or confirmed private snapshot; **Previous device recovery copies** are separate snapshots saved before a remote refresh or conflict review. Same-record changes require an explicit choice. Different ownership edits are merged against a compact last-confirmed ownership checkpoint, including explicit Missing reversals and independent SRG Holo state. The checkpoint contains only ownership and revision metadata, not another copy of the full catalog. Backups contain schema, revision, and timestamp metadata, and exclude credentials.
+
 The public Pages origin and the Worker origin have separate browser storage. Use a JSON backup to move a Pages-only vault into the Worker app. The app remains usable locally without GitHub authentication. Sync deployment is separate from the static Pages workflow; do not deploy Worker changes without authorization.
 
 ## Super Rare Games workbook import

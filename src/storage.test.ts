@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { emptyVault, type VaultData } from './domain';
-import { loadVault, saveVault } from './storage';
+import { emptyVault, migrateVault, SRG_SET_ID, type VaultData } from './domain';
+import { hasRecoveryVault, listRecoveryVaults, loadRecoveryVault, loadSyncBaseline, loadVault, saveRecoveryVault, saveSyncBaseline, saveVault, withBackupMetadata } from './storage';
 
 const DB_NAME = 'card-vault';
 const STORE = 'vault';
@@ -76,5 +76,60 @@ describe('IndexedDB ownership migration', () => {
     expect(reloaded.catalog.ownership[0]).toMatchObject({ cardId, owned: false, updatedAt: 'later edit' });
     expect(reloaded.ownershipMigrationAcknowledgments).toEqual([`ownership-migration:duplicate-only:${cardId}`]);
     expect(reloaded.ownershipMigrationBackups).toHaveLength(1);
+  });
+});
+
+describe('sync recovery and backup safety', () => {
+  beforeEach(async () => resetDatabase());
+
+  it('preserves an existing recovery copy and appends each newer recovery separately', async () => {
+    const older = emptyVault();
+    older.updatedAt = '2026-12-01T12:00:00.000Z';
+    older.catalog.cards.push({ id: 'set:kayou-naruto-nrea02:recovery-older', setId: 'set:kayou-naruto-nrea02', number: 'REC-1', name: 'Older local copy' });
+    const opening = indexedDB.open(DB_NAME, 1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore(STORE);
+    const db = await requestResult(opening);
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(older, 'before-private-refresh');
+    await transactionComplete(tx);
+    db.close();
+
+    const newer = emptyVault();
+    newer.updatedAt = '2026-12-05T15:05:23.273Z';
+    newer.catalog.cards.push({ id: 'set:kayou-naruto-nrea02:recovery-newer', setId: 'set:kayou-naruto-nrea02', number: 'REC-2', name: 'Newer local copy' });
+    await saveRecoveryVault(newer);
+    await saveRecoveryVault(newer);
+
+    const copies = await listRecoveryVaults();
+    expect(copies).toHaveLength(2);
+    expect(copies[0].vault.catalog.cards[0].id).toBe('set:kayou-naruto-nrea02:recovery-newer');
+    expect(copies[1].vault.catalog.cards[0].id).toBe('set:kayou-naruto-nrea02:recovery-older');
+    expect((await loadRecoveryVault())?.catalog.cards[0].id).toBe('set:kayou-naruto-nrea02:recovery-newer');
+    expect(await hasRecoveryVault()).toBe(true);
+
+    const verifyDb = await requestResult(indexedDB.open(DB_NAME, 1));
+    const savedOld = await requestResult(verifyDb.transaction(STORE, 'readonly').objectStore(STORE).get('before-private-refresh')) as VaultData;
+    verifyDb.close();
+    expect(savedOld.catalog.cards[0].id).toBe('set:kayou-naruto-nrea02:recovery-older');
+  });
+
+  it('persists only a compact last-confirmed ownership checkpoint', async () => {
+    const vault = emptyVault();
+    const baseline = { revision: 'a'.repeat(40), confirmedAt: '2026-12-05T15:05:23.273Z', ownership: [{ cardId: 'set:one:01', owned: false, updatedAt: 'sync' }] };
+    await saveSyncBaseline(baseline);
+    await saveVault(vault);
+    expect(await loadSyncBaseline()).toEqual(baseline);
+  });
+
+  it('exports a current-device backup that restores the vault without changing its catalog or ownership', () => {
+    const vault = emptyVault();
+    const cardId = `${SRG_SET_ID}:backup-test`;
+    vault.catalog.cards.push({ id: cardId, setId: SRG_SET_ID, number: '5', slot: 'numbered', name: 'Backup card' });
+    vault.catalog.ownership.push({ cardId, owned: false, variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'saved' });
+    const backup = withBackupMetadata(vault, { format: 'collect-everything-backup', formatVersion: 1, copyKind: 'current-device', exportedAt: '2026-12-05T15:10:00.000Z', remoteRevision: 'b'.repeat(40), lastConfirmedAt: '2026-12-05T15:05:00.000Z' });
+    const restored = migrateVault(JSON.parse(JSON.stringify(backup)));
+    expect(restored.catalog).toEqual(vault.catalog);
+    expect(restored.updatedAt).toBe(vault.updatedAt);
+    expect(backup.backupMetadata).toMatchObject({ copyKind: 'current-device', remoteRevision: 'b'.repeat(40) });
   });
 });
