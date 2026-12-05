@@ -151,3 +151,23 @@ test('the cached index is available for offline navigation after activation', as
   });
   assert.equal(fallback.body.includes('/assets/app.js'), true);
 });
+
+test('private sync API responses bypass service worker caching', async () => {
+  let upstreamCalls = 0;
+  const worker = setupWorker({
+    buildId: 'sync-api-no-cache',
+    fetcher: async () => { upstreamCalls++; return new MockResponse('{"ok":true}', { ok: true }); },
+  });
+  await worker.dispatch('install');
+  await worker.dispatch('activate');
+  // App shell pre-caching legitimately uses the network; only count requests
+  // after activation when checking that private API calls bypass the worker.
+  upstreamCalls = 0;
+  const event = await worker.dispatch('fetch', {
+    request: { method: 'GET', mode: 'cors', url: 'https://vault.example/api/data', destination: '' },
+  });
+  assert.equal(event, undefined, 'the service worker does not intercept the private API');
+  assert.equal(upstreamCalls, 0, 'the page network stack handles private API requests directly');
+  const cache = await worker.caches.open('collect-everything-app-sync-api-no-cache');
+  assert.equal((await cache.keys()).some((request) => request.url.includes('/api/')), false);
+});

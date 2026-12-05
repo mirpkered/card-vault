@@ -8,9 +8,13 @@ import App from './App';
 async function deleteLocalVault(): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.deleteDatabase('card-vault');
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('The test vault is still open.'));
+    const timeout = window.setTimeout(() => reject(new Error('The test vault remained open while waiting for IndexedDB deletion.')), 3000);
+    request.onsuccess = () => { window.clearTimeout(timeout); resolve(); };
+    request.onerror = () => { window.clearTimeout(timeout); reject(request.error); };
+    // A transient blocked event is expected while an already-finished app
+    // transaction releases its connection. Wait for onsuccess so the next
+    // test starts with a clean database instead of aborting the request.
+    request.onblocked = () => undefined;
   });
 }
 

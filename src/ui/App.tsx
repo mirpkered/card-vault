@@ -638,7 +638,8 @@ function syncButtonLabel(status: ReturnType<typeof useCloudSync>['status']) {
   if (status === 'synced') return 'Synced';
   if (status === 'syncing') return 'Syncing';
   if (status === 'needs-initial-upload') return 'Start backup';
-  if (status === 'offline' || status === 'failed') return 'Retry sync';
+  if (status === 'sync-conflict') return 'Review copies';
+  if (status === 'device-offline' || status === 'service-unavailable' || status === 'authentication-required' || status === 'configuration-error' || status === 'failed') return 'Retry sync';
   if (status === 'checking') return 'Checking';
   if (status === 'signed-out') return 'Connect sync';
   return 'On this device';

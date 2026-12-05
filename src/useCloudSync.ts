@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { VaultData } from './domain';
 import { CloudRequestError, getCloudHealth, getCloudSession, getRemoteRevision, getRemoteVault, pollDeviceSignIn, putRemoteVault, signOutCloud, startDeviceSignIn, type RemoteVault } from './cloudSync';
-import { shouldSaveRecoveryBeforeRemoteRefresh, vaultsEqual } from './syncMerge';
-import { hasRecoveryVault, loadRecoveryVault, saveRecoveryVault } from './storage';
+import { applyVaultMerge, isPristineVault, prepareVaultMerge, shouldSaveRecoveryBeforeRemoteRefresh, vaultsEqual, type MergeChoice, type VaultMergePlan } from './syncMerge';
+import { hasRecoveryVault, listRecoveryVaults, loadSyncBaseline, saveRecoveryVault, saveSyncBaseline, saveVault, withBackupMetadata, type SyncBaseline } from './storage';
+import { classifySyncFailure, MAX_AUTOMATIC_SYNC_RETRIES, nextSyncRetryDelay } from './syncReliability';
 
-export type CloudSyncStatus = 'checking' | 'local-only' | 'signed-out' | 'needs-initial-upload' | 'syncing' | 'synced' | 'offline' | 'failed';
+export type CloudSyncStatus = 'checking' | 'local-only' | 'signed-out' | 'needs-initial-upload' | 'syncing' | 'synced' | 'device-offline' | 'service-unavailable' | 'authentication-required' | 'configuration-error' | 'sync-conflict' | 'failed';
 export type DeviceFlow = { deviceCode: string; userCode: string; verificationUri: string; interval: number; expiresIn: number; lastPollAt: number };
+export type SyncMergeReview = { deviceSnapshot: VaultData; privateCopy: RemoteVault; plan: VaultMergePlan; choices: Record<string, MergeChoice> };
+
+function online(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine;
+}
+
+function copyForDownload(data: VaultData, copyKind: 'current-device' | 'last-confirmed-github' | 'previous-device', revision: string | null, lastConfirmedAt: string | null) {
+  return withBackupMetadata(data, { format: 'collect-everything-backup', formatVersion: 1, copyKind, exportedAt: new Date().toISOString(), remoteRevision: revision, lastConfirmedAt });
+}
 
 export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction<VaultData>>, ready: boolean) {
   const [status, setStatus] = useState<CloudSyncStatus>('checking');
@@ -15,6 +25,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
   const [error, setError] = useState('');
   const [device, setDevice] = useState<DeviceFlow | null>(null);
   const [remote, setRemote] = useState<RemoteVault | null>(null);
+  const [mergeReview, setMergeReview] = useState<SyncMergeReview | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [recoveryAvailable, setRecoveryAvailable] = useState(false);
   const [bootstrapped, setBootstrapped] = useState(false);
@@ -23,54 +34,131 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
   const suppressAutoSync = useRef(false);
   const recoveryFailed = useRef(false);
   const vaultRef = useRef(vault);
+  const remoteRef = useRef(remote);
+  const baselineRef = useRef<SyncBaseline | null>(null);
+  const retryAttempt = useRef(0);
+  const retryAfterMs = useRef<number | undefined>();
+  const lastForegroundRetryAt = useRef(0);
 
   useEffect(() => { vaultRef.current = vault; }, [vault]);
+  useEffect(() => { remoteRef.current = remote; }, [remote]);
   useEffect(() => { void hasRecoveryVault().then(setRecoveryAvailable).catch(() => setRecoveryAvailable(false)); }, []);
+
+  const setRemoteSnapshot = useCallback((next: RemoteVault | null) => {
+    remoteRef.current = next;
+    setRemote(next);
+  }, []);
+
+  const saveConfirmedBaseline = useCallback(async (next: RemoteVault) => {
+    if (!next.exists || !next.data || !next.revision) return;
+    const baseline: SyncBaseline = {
+      revision: next.revision,
+      confirmedAt: next.updatedAt ?? next.data.updatedAt,
+      ownership: JSON.parse(JSON.stringify(next.data.catalog.ownership)),
+    };
+    baselineRef.current = baseline;
+    try { await saveSyncBaseline(baseline); }
+    catch { setError('Sync was confirmed, but this browser could not save its comparison checkpoint.'); }
+  }, []);
 
   const inspectRemote = useCallback(async (next: RemoteVault, local: VaultData, setLocal: Dispatch<SetStateAction<VaultData>>) => {
     setError('');
+    setMergeReview(null);
     if (!next.exists || !next.data) {
-      setRemote(next);
-      setStatus('needs-initial-upload');
-      setMessage('The private repository is ready for its first vault backup.');
+      if (remoteRef.current?.exists) {
+        setStatus('failed');
+        setMessage('GitHub did not return the previously saved vault. This device was left unchanged.');
+        setError('The saved vault could not be confirmed. No device data was replaced.');
+      } else {
+        setRemoteSnapshot(next);
+        setStatus('needs-initial-upload');
+        setMessage('The private repository is ready for its first vault backup.');
+      }
       setBootstrapped(true);
       return;
     }
     if (vaultsEqual(local, next.data)) {
-      setRemote(next);
+      setRemoteSnapshot(next);
       setStatus('synced');
       setMessage('This device matches the private GitHub vault.');
       setLastSavedAt(next.updatedAt ?? next.data.updatedAt);
+      await saveConfirmedBaseline(next);
       setBootstrapped(true);
       recoveryFailed.current = false;
+      retryAttempt.current = 0;
       return;
     }
 
-    const catalogDiffers = JSON.stringify(local.catalog) !== JSON.stringify(next.data.catalog);
-    setStatus('syncing');
-    setMessage('Updating this device from the private GitHub vault…');
-    if (shouldSaveRecoveryBeforeRemoteRefresh(local, next.data)) {
-      try {
+    const previouslyConfirmed = remoteRef.current;
+    const deviceStillMatchesLastConfirmed = previouslyConfirmed?.exists === true
+      && !!previouslyConfirmed.data && vaultsEqual(local, previouslyConfirmed.data);
+    const canSafelyRefresh = isPristineVault(local) || deviceStillMatchesLastConfirmed;
+    if (canSafelyRefresh) {
+      if (shouldSaveRecoveryBeforeRemoteRefresh(local, next.data)) {
+        try {
+          await saveRecoveryVault(local);
+          setRecoveryAvailable(true);
+          recoveryFailed.current = false;
+        } catch (cause) {
+          recoveryFailed.current = true;
+          setStatus('failed');
+          setMessage('This device was not changed because its local recovery copy could not be saved.');
+          setError(cause instanceof Error ? `Could not protect this device’s current copy: ${cause.message}` : 'Could not save a recovery copy of this device. Export a backup before retrying.');
+          setBootstrapped(true);
+          return;
+        }
+      }
+      setRemoteSnapshot(next);
+      suppressAutoSync.current = true;
+      setLocal(next.data);
+      setLastSavedAt(next.updatedAt ?? next.data.updatedAt);
+      setStatus('synced');
+      setMessage('Updated from the latest GitHub save. The previous device copy is preserved here.');
+      await saveConfirmedBaseline(next);
+      setBootstrapped(true);
+      return;
+    }
+
+    try {
+      if (shouldSaveRecoveryBeforeRemoteRefresh(local, next.data)) {
         await saveRecoveryVault(local);
         setRecoveryAvailable(true);
         recoveryFailed.current = false;
-      } catch (cause) {
-        recoveryFailed.current = true;
-        setStatus('failed');
-        setMessage('This device was not changed because its local recovery copy could not be saved.');
-        setError(cause instanceof Error ? `Could not protect this device’s current copy: ${cause.message}` : 'Could not save a recovery copy of this device. Export a backup before retrying.');
-        setBootstrapped(true);
-        return;
       }
+    } catch (cause) {
+      recoveryFailed.current = true;
+      setStatus('failed');
+      setMessage('The copies differ, and this device was left unchanged because its recovery copy could not be saved.');
+      setError(cause instanceof Error ? cause.message : 'Could not save a recovery copy before comparing the two vaults.');
+      setBootstrapped(true);
+      return;
     }
-    setRemote(next);
-    suppressAutoSync.current = true;
-    setLocal(next.data);
+
+    const plan = prepareVaultMerge(local, next.data, baselineRef.current?.ownership);
+    setRemoteSnapshot(next);
     setLastSavedAt(next.updatedAt ?? next.data.updatedAt);
-    setStatus('synced');
-    setMessage(catalogDiffers ? 'Updated from GitHub. The previous device copy is saved here as a recovery backup.' : 'Updated to match the latest GitHub save.');
+    if (plan.conflicts.length) {
+      setMergeReview({ deviceSnapshot: local, privateCopy: next, plan, choices: {} });
+      setStatus('sync-conflict');
+      setMessage(`${plan.conflicts.length} record${plan.conflicts.length === 1 ? '' : 's'} changed on both copies. Review the choices before saving either version.`);
+      setBootstrapped(true);
+      return;
+    }
+
+    const merged = applyVaultMerge(plan, {}, next.data.updatedAt);
+    suppressAutoSync.current = false;
+    if (vaultsEqual(merged, next.data)) {
+      setLocal(next.data);
+      setStatus('synced');
+      setMessage('Updated to match GitHub. The previous device copy remains available as a recovery backup.');
+      await saveConfirmedBaseline(next);
+    } else {
+      setLocal(merged);
+      setStatus('synced');
+      setMessage('Combined non-overlapping changes from both copies. Saving the combined vault to GitHub…');
+    }
     setBootstrapped(true);
-  }, []);
+  }, [saveConfirmedBaseline, setRemoteSnapshot]);
 
   useEffect(() => {
     if (!ready) return;
@@ -80,6 +168,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
     setError('');
     void (async () => {
       try {
+        baselineRef.current = await loadSyncBaseline().catch(() => null);
         const health = await getCloudHealth();
         if (!active) return;
         setConfigured(health.configured);
@@ -103,9 +192,21 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
         await inspectRemote(next, vaultRef.current, setVault);
       } catch (cause) {
         if (!active) return;
-        const requestError = cause instanceof CloudRequestError ? cause : null;
-        setStatus(requestError?.status === 401 ? 'signed-out' : 'offline');
-        setMessage(requestError?.status === 401 ? 'Your GitHub session needs to be renewed.' : 'Could not reach the private sync service. This device is unchanged.');
+        const failure = classifySyncFailure(cause, online());
+        if (failure.kind === 'authentication-required') setLogin('');
+        let locallyConfirmed = false;
+        try { await saveVault(vaultRef.current); locallyConfirmed = true; } catch { /* Do not claim local persistence when IndexedDB failed. */ }
+        const statusForFailure: Record<typeof failure.kind, CloudSyncStatus> = {
+          'device-offline': 'device-offline',
+          'service-unavailable': 'service-unavailable',
+          'authentication-required': 'authentication-required',
+          'configuration-error': 'configuration-error',
+          conflict: 'sync-conflict',
+          failed: 'failed',
+        };
+        setStatus(statusForFailure[failure.kind]);
+        setMessage(locallyConfirmed ? failure.message : 'The sync check failed, and this browser could not confirm saving its current copy. Keep this app open and retry the backup before leaving.');
+        retryAfterMs.current = failure.retryAfterMs;
         setError(cause instanceof Error ? cause.message : 'Could not check private sync.');
         setBootstrapped(true);
       }
@@ -113,68 +214,110 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
     return () => { active = false; };
   }, [ready, inspectRemote, setVault]);
 
+  const recordFailure = useCallback(async (cause: unknown) => {
+    const failure = classifySyncFailure(cause, online());
+    if (failure.kind === 'authentication-required') setLogin('');
+    let locallyConfirmed = false;
+    try { await saveVault(vaultRef.current); locallyConfirmed = true; } catch { /* A failed local write must not be described as saved. */ }
+    const statusForFailure: Record<typeof failure.kind, CloudSyncStatus> = {
+      'device-offline': 'device-offline',
+      'service-unavailable': 'service-unavailable',
+      'authentication-required': 'authentication-required',
+      'configuration-error': 'configuration-error',
+      conflict: 'sync-conflict',
+      failed: 'failed',
+    };
+    setStatus(locallyConfirmed ? statusForFailure[failure.kind] : 'failed');
+    setMessage(locallyConfirmed ? failure.message : 'The private save was not confirmed, and this browser could not confirm saving the current device copy. Keep the app open and export a backup before leaving.');
+    setError(cause instanceof Error ? cause.message : 'Private sync could not complete.');
+    retryAfterMs.current = failure.retryAfterMs;
+    setBootstrapped(true);
+  }, []);
+
   const refreshRemote = useCallback(async () => {
     try {
       const next = await getRemoteVault();
       await inspectRemote(next, vaultRef.current, setVault);
-    } catch (cause) {
-      if (cause instanceof CloudRequestError && cause.status === 401) {
-        setLogin('');
-        setStatus('signed-out');
-        setMessage('Your GitHub session needs to be renewed.');
-      }
-      setError(cause instanceof Error ? cause.message : 'Could not load the private GitHub vault.');
-    }
-  }, [inspectRemote, setVault]);
+    } catch (cause) { await recordFailure(cause); }
+  }, [inspectRemote, recordFailure, setVault]);
 
   const handleWriteError = useCallback(async (cause: unknown) => {
-    const requestError = cause instanceof CloudRequestError ? cause : null;
-    if (requestError?.status === 409) {
+    if (cause instanceof CloudRequestError && cause.status === 409) {
       try {
         const latest = await getRemoteVault();
-        if (latest.exists && latest.data) {
-          await inspectRemote(latest, vaultRef.current, setVault);
+        if (latest.exists && latest.data && vaultsEqual(vaultRef.current, latest.data)) {
+          setRemoteSnapshot(latest);
+          setMergeReview(null);
+          setLastSavedAt(latest.updatedAt ?? latest.data.updatedAt);
+          setStatus('synced');
+          setMessage('GitHub confirms this device’s changes were saved.');
+          setError('');
+          await saveConfirmedBaseline(latest);
+          retryAttempt.current = 0;
+          retryAfterMs.current = undefined;
+          setBootstrapped(true);
           return;
         }
-        setRemote(latest);
-        setStatus('needs-initial-upload');
-        setMessage('The private vault is empty. Your device copy remains here.');
-        setBootstrapped(true);
-      } catch (refreshError) {
-        setStatus('offline');
-        setMessage('Could not load the latest GitHub vault. This device remains unchanged.');
-        setError(refreshError instanceof Error ? refreshError.message : 'Could not load the latest private copy.');
-      }
+        await inspectRemote(latest, vaultRef.current, setVault);
+      } catch (refreshError) { await recordFailure(refreshError); }
       return;
     }
-    setError(cause instanceof Error ? cause.message : 'Could not save the private GitHub vault.');
-    if (requestError?.status === 401) {
-      setLogin('');
-      setStatus('signed-out');
-      setMessage('Your GitHub session expired. Sign in again; this device is unchanged.');
-    } else {
-      setStatus('offline');
-      setMessage('The private save was not confirmed. This device’s changes are kept for retry.');
-    }
-  }, [inspectRemote, setVault]);
+    await recordFailure(cause);
+  }, [inspectRemote, recordFailure, saveConfirmedBaseline, setRemoteSnapshot, setVault]);
 
   const writeVault = useCallback(async (source: VaultData, expectedRevision: string | null) => {
     const snapshot = { ...source, updatedAt: new Date().toISOString() };
     const saved = await putRemoteVault(expectedRevision, snapshot);
     const confirmed = { ...saved, data: saved.data ?? snapshot };
-    setRemote(confirmed);
+    await saveConfirmedBaseline(confirmed);
+    setRemoteSnapshot(confirmed);
+    setMergeReview(null);
     if (vaultsEqual(vaultRef.current, source)) setVault(confirmed.data ?? snapshot);
-    setLastSavedAt(saved.updatedAt ?? snapshot.updatedAt);
+    setLastSavedAt(saved.updatedAt!);
     setError('');
+    retryAttempt.current = 0;
+    retryAfterMs.current = undefined;
     setStatus('synced');
-    setMessage('Saved to the private GitHub vault. Other devices will load this update.');
+    setMessage('Saved and confirmed in the private GitHub vault.');
     setBootstrapped(true);
-  }, [setVault]);
+  }, [saveConfirmedBaseline, setRemoteSnapshot, setVault]);
 
-  const syncNow = useCallback(async () => {
+  const runSyncNow = useCallback(async () => {
     if (!login) {
-      setStatus('signed-out');
-      setMessage('Sign in to GitHub before syncing.');
+      if (syncInFlight.current) return;
+      syncInFlight.current = true;
+      setStatus('syncing');
+      setMessage('Checking the private sync service and saved GitHub session…');
+      try {
+        const health = await getCloudHealth();
+        setConfigured(health.configured);
+        if (!health.configured) {
+          setStatus('local-only');
+          setMessage('Private sync is not configured here. This device still works locally.');
+          setBootstrapped(true);
+          return;
+        }
+        const session = await getCloudSession();
+        if (!session) {
+          setStatus('signed-out');
+          setMessage('Sign in to load the private GitHub vault on this device.');
+          setBootstrapped(true);
+          return;
+        }
+        setLogin(session.login);
+        const current = await getRemoteVault();
+        await inspectRemote(current, vaultRef.current, setVault);
+      } catch (cause) {
+        await recordFailure(cause);
+      } finally {
+        syncInFlight.current = false;
+        setSyncCycle((value) => value + 1);
+      }
+      return;
+    }
+    if (mergeReview) {
+      setStatus('sync-conflict');
+      setMessage('Review the changes from both copies before retrying sync.');
       return;
     }
     if (syncInFlight.current) return;
@@ -183,26 +326,35 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
     setMessage('Checking GitHub for the latest vault…');
     try {
       const current = await getRemoteVault();
-      if (current.exists && current.data && (recoveryFailed.current || !remote?.exists || current.revision !== remote.revision)) {
+      const known = remoteRef.current;
+      if (current.exists && current.data && (recoveryFailed.current || !known?.exists || current.revision !== known.revision)) {
         await inspectRemote(current, vaultRef.current, setVault);
-      } else if (!current.exists && remote?.exists) {
-        setRemote(current);
+      } else if (!current.exists && known?.exists) {
+        setRemoteSnapshot(known);
         setStatus('failed');
-        setMessage('The private vault is unavailable. This device was left unchanged.');
-        setError('GitHub no longer has the saved vault. No device data was replaced.');
+        setMessage('GitHub did not return the previously saved vault. This device was left unchanged.');
+        setError('The saved vault could not be confirmed. No device data was replaced.');
       } else {
-        setRemote(current);
-        if (current.exists && vaultsEqual(vaultRef.current, current.data!)) {
-          setLastSavedAt(current.updatedAt ?? current.data!.updatedAt);
+        setRemoteSnapshot(current);
+        if (current.exists && current.data && vaultsEqual(vaultRef.current, current.data)) {
+          setLastSavedAt(current.updatedAt ?? current.data.updatedAt);
           setStatus('synced');
           setMessage('This device matches the private GitHub vault.');
+          await saveConfirmedBaseline(current);
+          retryAttempt.current = 0;
         } else {
           await writeVault(vaultRef.current, current.revision);
         }
       }
     } catch (cause) { await handleWriteError(cause); }
     finally { syncInFlight.current = false; setSyncCycle((value) => value + 1); }
-  }, [handleWriteError, inspectRemote, login, remote, setVault, writeVault]);
+  }, [handleWriteError, inspectRemote, login, mergeReview, recordFailure, saveConfirmedBaseline, setRemoteSnapshot, setVault, writeVault]);
+
+  const syncNow = useCallback(() => {
+    retryAttempt.current = 0;
+    retryAfterMs.current = undefined;
+    return runSyncNow();
+  }, [runSyncNow]);
 
   useEffect(() => {
     if (!ready || !bootstrapped || status !== 'synced' || !remote?.exists || !remote.data || syncInFlight.current) return;
@@ -221,6 +373,37 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
   }, [ready, bootstrapped, status, vault, remote, writeVault, handleWriteError, syncCycle]);
 
   useEffect(() => {
+    if (!ready || !bootstrapped || !['service-unavailable', 'device-offline'].includes(status) || !online()) return;
+    if (retryAttempt.current >= MAX_AUTOMATIC_SYNC_RETRIES) return;
+    const attempt = retryAttempt.current + 1;
+    const delay = nextSyncRetryDelay(attempt, retryAfterMs.current);
+    const timer = window.setTimeout(() => {
+      retryAttempt.current = attempt;
+      void runSyncNow();
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [ready, bootstrapped, login, status, syncCycle, runSyncNow]);
+
+  useEffect(() => {
+    const retryIfPending = () => {
+      if (!online() || !['service-unavailable', 'device-offline'].includes(status)) return;
+      if (Date.now() - lastForegroundRetryAt.current < 5000) return;
+      lastForegroundRetryAt.current = Date.now();
+      retryAttempt.current = 0;
+      retryAfterMs.current = undefined;
+      void runSyncNow();
+    };
+    window.addEventListener('online', retryIfPending);
+    window.addEventListener('focus', retryIfPending);
+    document.addEventListener('visibilitychange', retryIfPending);
+    return () => {
+      window.removeEventListener('online', retryIfPending);
+      window.removeEventListener('focus', retryIfPending);
+      document.removeEventListener('visibilitychange', retryIfPending);
+    };
+  }, [status, runSyncNow]);
+
+  useEffect(() => {
     if (!ready || !bootstrapped || !login || !remote?.exists) return;
     let active = true;
     const checkForUpdate = async () => {
@@ -229,12 +412,16 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
       try {
         const revision = await getRemoteRevision();
         if (!active) return;
-        if (revision.exists && revision.revision !== remote.revision) {
+        if (!revision.exists) {
+          setStatus('failed');
+          setMessage('GitHub did not return the previously saved vault. This device was left unchanged.');
+          setError('The saved vault could not be confirmed. No device data was replaced.');
+        } else if (revision.revision !== remote.revision) {
           const latest = await getRemoteVault();
           if (active) await inspectRemote(latest, vaultRef.current, setVault);
         }
-      } catch {
-        // Keep the local copy until GitHub can be checked again.
+      } catch (cause) {
+        if (active) await recordFailure(cause);
       } finally {
         syncInFlight.current = false;
         if (active) setSyncCycle((value) => value + 1);
@@ -250,7 +437,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
       window.removeEventListener('focus', refreshWhenVisible);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
-  }, [ready, bootstrapped, login, remote?.revision, remote?.exists, inspectRemote, setVault]);
+  }, [ready, bootstrapped, login, remote?.revision, remote?.exists, inspectRemote, recordFailure, setVault]);
 
   const beginSignIn = useCallback(async () => {
     setError('');
@@ -296,19 +483,83 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
       await signOutCloud();
       setLogin('');
       setDevice(null);
-      setRemote(null);
+      setRemoteSnapshot(null);
+      setMergeReview(null);
       setStatus(configured ? 'signed-out' : 'local-only');
       setMessage('Signed out. This device’s offline copy remains available.');
       setError('');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not sign out.');
     }
-  }, [configured]);
+  }, [configured, setRemoteSnapshot]);
 
-  const getRecoveryCopy = useCallback(() => loadRecoveryVault(), []);
+  const setMergeChoice = useCallback((key: string, choice: MergeChoice) => {
+    setMergeReview((current) => current ? { ...current, choices: { ...current.choices, [key]: choice } } : current);
+    setError('');
+  }, []);
+
+  const chooseAllMerge = useCallback((choice: MergeChoice) => {
+    setMergeReview((current) => current ? {
+      ...current,
+      choices: Object.fromEntries(current.plan.conflicts.map((conflict) => [conflict.key, choice])),
+    } : current);
+    setError('');
+  }, []);
+
+  const applyMergeReview = useCallback(async () => {
+    const review = mergeReview;
+    if (!review) return;
+    const missing = review.plan.conflicts.filter((conflict) => !review.choices[conflict.key]);
+    if (missing.length) {
+      setError(`Choose which copy to keep for all ${missing.length} remaining changed record${missing.length === 1 ? '' : 's'}.`);
+      return;
+    }
+    if (!vaultsEqual(vaultRef.current, review.deviceSnapshot)) {
+      setMessage('This device changed while the review was open. Refreshing the comparison before continuing.');
+      await inspectRemote(review.privateCopy, vaultRef.current, setVault);
+      return;
+    }
+    if (syncInFlight.current) return;
+    const merged = applyVaultMerge(review.plan, review.choices);
+    try {
+      await saveVault(merged);
+    } catch (cause) {
+      setStatus('failed');
+      setMessage('The reviewed merge was not sent because this browser could not save it locally.');
+      setError(cause instanceof Error ? cause.message : 'Could not save the reviewed copy.');
+      return;
+    }
+    vaultRef.current = merged;
+    setVault(merged);
+    syncInFlight.current = true;
+    setStatus('syncing');
+    setMessage('Saving the reviewed merge to GitHub…');
+    try { await writeVault(merged, review.privateCopy.revision); }
+    catch (cause) { await handleWriteError(cause); }
+    finally { syncInFlight.current = false; setSyncCycle((value) => value + 1); }
+  }, [handleWriteError, inspectRemote, mergeReview, setVault, writeVault]);
+
+  const getCurrentDeviceCopy = useCallback(async () => {
+    const current = JSON.parse(JSON.stringify(vaultRef.current)) as VaultData;
+    await saveVault(current);
+    const confirmed = remoteRef.current?.exists ? remoteRef.current : null;
+    return copyForDownload(current, 'current-device', confirmed?.revision ?? null, lastSavedAt);
+  }, [lastSavedAt]);
+
+  const getLastConfirmedCopy = useCallback(() => {
+    const confirmed = remoteRef.current;
+    if (!confirmed?.exists || !confirmed.data) return null;
+    return copyForDownload(confirmed.data, 'last-confirmed-github', confirmed.revision, confirmed.updatedAt ?? confirmed.data.updatedAt);
+  }, []);
+
+  const getRecoveryCopies = useCallback(async () => (await listRecoveryVaults()).map((copy) => ({
+    id: copy.id,
+    savedAt: copy.savedAt,
+    data: copyForDownload(copy.vault, 'previous-device', null, copy.savedAt),
+  })), []);
 
   const updateInProgress = status === 'checking' || status === 'syncing'
     || (status === 'synced' && !!remote?.exists && !!remote.data && !vaultsEqual(vault, remote.data));
 
-  return { status, configured, login, message, error, device, lastSavedAt, recoveryAvailable, updateInProgress, beginSignIn, checkSignIn, syncNow, disconnect, refreshRemote, getRecoveryCopy };
+  return { status, configured, login, message, error, device, remote, mergeReview, lastSavedAt, recoveryAvailable, updateInProgress, beginSignIn, checkSignIn, syncNow, disconnect, refreshRemote, getRecoveryCopies, getCurrentDeviceCopy, getLastConfirmedCopy, setMergeChoice, chooseAllMerge, applyMergeReview };
 }

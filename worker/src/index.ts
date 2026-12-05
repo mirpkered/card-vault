@@ -25,7 +25,7 @@ type Canonical = RepositoryHead & { rawData: string | null; updatedAt: string | 
 type TokenResponse = { access_token: string; refresh_token: string; expires_in?: number; refresh_token_expires_in?: number };
 
 class ServiceError extends Error {
-  constructor(message: string, readonly status: number, readonly code: string) { super(message); this.name = 'ServiceError'; }
+  constructor(message: string, readonly status: number, readonly code: string, readonly retryAfter?: string) { super(message); this.name = 'ServiceError'; }
 }
 
 export default {
@@ -73,7 +73,7 @@ export default {
       const status = cause instanceof ServiceError ? cause.status : 502;
       const code = cause instanceof ServiceError ? cause.code : 'sync_failed';
       console.error(JSON.stringify({ event: 'private_sync_failed', route: url.pathname, status, code }));
-      return json({ error: code, message: error.message }, status);
+      return json({ error: code, message: error.message }, status, undefined, cause instanceof ServiceError && cause.retryAfter ? { 'Retry-After': cause.retryAfter } : undefined);
     }
   },
 };
@@ -309,10 +309,16 @@ async function githubRaw(path: string, token: string): Promise<string> {
   return rawData;
 }
 
-async function githubResponseError(response: Response): Promise<ServiceError> {
+export async function githubResponseError(response: Response): Promise<ServiceError> {
   if (response.status === 401) return new ServiceError('GitHub access expired. Sign in again.', 401, 'unauthorized');
   if (response.status === 409 || response.status === 422) return new ServiceError(`GitHub rejected a stale repository update (${response.status}).`, 409, 'revision_conflict');
   const body = await response.json().catch(() => null) as { message?: unknown } | null;
+  const githubMessage = typeof body?.message === 'string' ? body.message : '';
+  const retryAfter = response.headers.get('retry-after')
+    ?? (response.headers.get('x-ratelimit-reset') ? String(Math.max(0, Math.ceil(Number(response.headers.get('x-ratelimit-reset')) - Date.now() / 1000))) : undefined);
+  const rateLimited = response.status === 429 || (response.status === 403 && (response.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(githubMessage)));
+  if (rateLimited) return new ServiceError('GitHub is temporarily rate limiting private sync. Your device copy remains unchanged; retry after the stated delay.', 503, 'github_rate_limited', retryAfter);
+  if (response.status === 403) return new ServiceError('GitHub denied access to the private data repository. Check the app installation and repository permission.', 403, 'github_forbidden');
   const detail = typeof body?.message === 'string' ? body.message.replace(/[\r\n\t]+/g, ' ').slice(0, 140) : '';
   return new ServiceError(`GitHub repository request failed (${response.status})${detail ? `: ${detail}` : '.'}`, response.status === 404 ? 404 : 502, 'github_request_failed');
 }
@@ -353,7 +359,11 @@ function repositoryConfig(env: Env) {
 }
 
 function isConfigured(env: Env) {
-  return Boolean(env.GITHUB_APP_CLIENT_ID && env.GITHUB_APP_CLIENT_SECRET && env.GITHUB_ALLOWED_LOGIN && env.GITHUB_REPO_OWNER && env.GITHUB_REPO_NAME && env.SESSION_ENCRYPTION_KEY && new TextEncoder().encode(env.SESSION_ENCRYPTION_KEY).length >= 32);
+  const owner = env.GITHUB_REPO_OWNER ?? '';
+  const repository = env.GITHUB_REPO_NAME ?? '';
+  const branch = env.GITHUB_REPO_BRANCH ?? 'main';
+  const validRepository = /^[A-Za-z0-9_.-]+$/.test(owner) && /^[A-Za-z0-9_.-]+$/.test(repository) && /^[A-Za-z0-9_./-]+$/.test(branch);
+  return Boolean(env.GITHUB_APP_CLIENT_ID && env.GITHUB_APP_CLIENT_SECRET && env.GITHUB_ALLOWED_LOGIN && validRepository && env.SESSION_ENCRYPTION_KEY && new TextEncoder().encode(env.SESSION_ENCRYPTION_KEY).length >= 32);
 }
 
 function assertSameOrigin(request: Request) {
@@ -361,8 +371,10 @@ function assertSameOrigin(request: Request) {
 }
 
 function readCookie(request: Request, name: string) { return request.headers.get('cookie')?.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1); }
-function json(value: unknown, status = 200, cookie?: string) {
-  return new Response(JSON.stringify(value), { status, headers: jsonHeaders(cookie) });
+function json(value: unknown, status = 200, cookie?: string, additionalHeaders?: HeadersInit) {
+  const headers = jsonHeaders(cookie);
+  new Headers(additionalHeaders).forEach((value, key) => headers.set(key, value));
+  return new Response(JSON.stringify(value), { status, headers });
 }
 function jsonVault(rawData: string, revision: string, commitSha: string, updatedAt: string | null, cookie?: string) {
   const encoder = new TextEncoder();

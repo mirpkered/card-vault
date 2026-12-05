@@ -1,6 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { emptyVault, srgWorkbookDiscrepancyId } from '../../src/domain';
-import worker, { assertExpectedRevision, migrateRemoteSnapshot, serializeCanonicalSnapshot, type Env } from './index';
+import worker, { assertExpectedRevision, githubResponseError, migrateRemoteSnapshot, serializeCanonicalSnapshot, type Env } from './index';
+
+describe('sync availability errors', () => {
+  it('reports missing or malformed configuration without exposing setting values', async () => {
+    const env: Env = { ASSETS: { fetch: async () => new Response('not found', { status: 404 }) } };
+    const health = await worker.fetch(new Request('https://collect.example/api/health'), env);
+    expect(health.status).toBe(200);
+    await expect(health.json()).resolves.toEqual({ ok: true, configured: false });
+    const data = await worker.fetch(new Request('https://collect.example/api/data'), env);
+    const body = await data.json() as { error: string; message: string };
+    expect(data.status).toBe(503);
+    expect(body.error).toBe('sync_not_configured');
+    expect(body.message).not.toContain('SESSION_ENCRYPTION_KEY');
+
+    const malformed: Env = {
+      ...env,
+      GITHUB_APP_CLIENT_ID: 'test-client-id',
+      GITHUB_APP_CLIENT_SECRET: 'test-client-secret',
+      GITHUB_ALLOWED_LOGIN: 'test-user',
+      GITHUB_REPO_OWNER: 'invalid/owner',
+      GITHUB_REPO_NAME: 'private-data',
+      SESSION_ENCRYPTION_KEY: 'test-key-that-is-longer-than-thirty-two-bytes',
+    };
+    const invalidHealth = await worker.fetch(new Request('https://collect.example/api/health'), malformed);
+    await expect(invalidHealth.json()).resolves.toEqual({ ok: true, configured: false });
+  });
+
+  it('maps GitHub rate limits to a retryable service response and preserves Retry-After', async () => {
+    const cause = await githubResponseError(new Response(JSON.stringify({ message: 'API rate limit exceeded' }), { status: 403, headers: { 'X-RateLimit-Remaining': '0', 'Retry-After': '17' } }));
+    expect(cause).toMatchObject({ status: 503, code: 'github_rate_limited', retryAfter: '17' });
+  });
+
+  it('keeps GitHub authentication and upstream service failures distinct', async () => {
+    await expect(githubResponseError(new Response('{}', { status: 401 }))).resolves.toMatchObject({ status: 401, code: 'unauthorized' });
+    await expect(githubResponseError(new Response('{}', { status: 500 }))).resolves.toMatchObject({ status: 502, code: 'github_request_failed' });
+  });
+});
 
 describe('canonical private snapshots', () => {
   it('serves schema 2 snapshots as migrated data without changing their source', () => {
