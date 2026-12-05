@@ -21,6 +21,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [savingVault, setSavingVault] = useState(false);
   const pendingVaultSaves = useRef(0);
+  // Start on the collection overview after a fresh launch. Selection stays in
+  // component state, so returning to this still-running app/tab keeps context.
   const [setId, setSetId] = useState('');
   const [releaseSetId, setReleaseSetId] = useState('');
   const [activeCategory, setActiveCategory] = useState<CollectionCategory>('cards');
@@ -670,7 +672,7 @@ export function CardTile({ card, inventory, variants, sets, view, itemLabel, onO
   const displayName = card.bonusLabel ? `${itemName} · ${card.bonusLabel}` : itemName;
   // Some official image hosts, including Bandai's, reject cross-site images when a Referer is sent.
   return <article className={`card-tile ${view === 'list' ? 'tile-list' : ''} ${view === 'checklist' ? 'tile-check' : ''} ${physicallyOwned ? 'has-owned' : ''}`}>
-    <button className="card-image" onClick={() => onOpen(selectedVariant?.id)} aria-label={`Open ${itemLabel}: ${displayName}${selectedVariant ? `, showing ${selectedVariant.name}` : ''}`}>{image ? <img src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} loading="lazy" referrerPolicy="no-referrer"/> : <span className="placeholder"><span className="placeholder-mark">✳</span><small>IMAGE NOT ADDED</small></span>}</button>
+    <button className="card-image" onClick={() => onOpen(selectedVariant?.id)} aria-label={`Open ${itemLabel}: ${displayName}${selectedVariant ? `, showing ${selectedVariant.name}` : ''}`}>{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} loading="lazy" fallbackLabel="IMAGE UNAVAILABLE"/> : <span className="placeholder"><span className="placeholder-mark">✳</span><small>IMAGE NOT ADDED</small></span>}</button>
     <div className="tile-info">
       <div className="tile-title-line"><button className="tile-title" onClick={() => onOpen(selectedVariant?.id)}>{displayName}</button>{card.number && <span className="tile-number" title={`Number ${card.number}`} aria-label={`Number ${card.number}`}>{card.number}</span>}</div>
       <span>{card.sport || (card.releaseName ? card.name : card.rarity || card.category || 'No rarity')}</span>
@@ -694,7 +696,32 @@ function CardDetail({ card, inventory, variants, sets, initialVariantId, itemLab
   const itemName = card.character && card.sport ? `${card.character} · ${card.sport}` : card.releaseName || card.name || card.number;
   const displayName = card.bonusLabel ? `${itemName} · ${card.bonusLabel}` : itemName;
   const imageLabel = itemLabel === 'DVD' ? 'DVD cover' : itemLabel === 'card' ? 'Card image' : 'Item image';
-  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" aria-label={`Close ${itemLabel} detail`} onClick={onClose}><X size={18}/></button><div className="detail-image">{image ? <img src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} referrerPolicy="no-referrer"/> : <div className="placeholder"><span className="placeholder-mark">✳</span><small>NO IMAGE YET</small></div>}</div><div className="detail-content"><div className="eyebrow">{itemLabel.toUpperCase()} DETAIL · {card.number}</div><h2 id="detail-title">{displayName}</h2><p className="detail-rarity">{card.countsTowardSetCompletion === false ? 'Optional · not counted toward set completion' : card.releaseName ? `${card.name} · ${card.number}` : card.rarity || card.category || 'No details assigned'} <span>·</span> {card.id}</p>{treatmentVariants.length > 0 && <div className="variant-picker" role="group" aria-label="Card image version">{treatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{selectedVariant?.imageNote && <p className="variant-note">{selectedVariant.imageNote}</p>}<OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>{card.sourceNote && <p className="detail-rarity">Source note: {card.sourceNote}</p>}<div className="image-editor"><strong>{selectedVariant ? `${selectedVariant.name} ${imageLabel.toLowerCase()}` : imageLabel}</strong><p>Only add a verified URL when you’ve confirmed it shows this exact item.</p><div className="image-add-row"><input aria-label="Image URL" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)}/><select aria-label="Image source" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="user-provided">My image</option><option value="verified-remote">Verified URL</option></select><button className="button primary" disabled={!url} onClick={() => { onImage(card, url, kind, selectedVariant?.id); setUrl(''); }}>Save</button></div></div></div></section></div>;
+  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" aria-label={`Close ${itemLabel} detail`} onClick={onClose}><X size={18}/></button><div className="detail-image">{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} fallbackLabel="IMAGE UNAVAILABLE"/> : <div className="placeholder"><span className="placeholder-mark">✳</span><small>NO IMAGE YET</small></div>}</div><div className="detail-content"><div className="eyebrow">{itemLabel.toUpperCase()} DETAIL · {card.number}</div><h2 id="detail-title">{displayName}</h2><p className="detail-rarity">{card.countsTowardSetCompletion === false ? 'Optional · not counted toward set completion' : card.releaseName ? `${card.name} · ${card.number}` : card.rarity || card.category || 'No details assigned'} <span>·</span> {card.id}</p>{treatmentVariants.length > 0 && <div className="variant-picker" role="group" aria-label="Card image version">{treatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{selectedVariant?.imageNote && <p className="variant-note">{selectedVariant.imageNote}</p>}<OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>{card.sourceNote && <p className="detail-rarity">Source note: {card.sourceNote}</p>}<div className="image-editor"><strong>{selectedVariant ? `${selectedVariant.name} ${imageLabel.toLowerCase()}` : imageLabel}</strong><p>Only add a verified URL when you’ve confirmed it shows this exact item.</p><div className="image-add-row"><input aria-label="Image URL" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)}/><select aria-label="Image source" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="user-provided">My image</option><option value="verified-remote">Verified URL</option></select><button className="button primary" disabled={!url} onClick={() => { onImage(card, url, kind, selectedVariant?.id); setUrl(''); }}>Save</button></div></div></div></section></div>;
+}
+
+function retryableRemoteImageUrl(source: string) {
+  try {
+    const retry = new URL(source, document.baseURI);
+    if (retry.origin === window.location.origin) return undefined;
+    retry.searchParams.set('__ce_image_retry', `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    return retry.href;
+  } catch { return undefined; }
+}
+
+function CollectibleImage({ src, alt, loading, fallbackLabel }: { src: string; alt: string; loading?: 'eager' | 'lazy'; fallbackLabel: string }) {
+  const [retrySrc, setRetrySrc] = useState('');
+  const [failed, setFailed] = useState(false);
+  const activeSrc = retrySrc || src;
+  if (failed) return <span className="placeholder" role="img" aria-label={`${fallbackLabel}: ${alt}`}><span className="placeholder-mark">✳</span><small>{fallbackLabel}</small></span>;
+  return <img src={activeSrc} alt={alt} loading={loading} referrerPolicy="no-referrer" onError={() => {
+    if (!retrySrc) {
+      const retry = retryableRemoteImageUrl(src);
+      if (retry) { setRetrySrc(retry); return; }
+    }
+    setFailed(true);
+  }} onLoad={() => {
+    if (retrySrc) navigator.serviceWorker?.controller?.postMessage({ type: 'REMOTE_IMAGE_LOADED', sourceUrl: src, retryUrl: retrySrc });
+  }}/>;
 }
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) { return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-heading"><h2 id="modal-title">{title}</h2><button className="modal-close" aria-label="Close dialog" onClick={onClose}><X size={18}/></button></div>{children}</section></div>; }
 
