@@ -82,6 +82,43 @@ describe('private sync merge review', () => {
     const merged = applyVaultMerge(plan, { [plan.conflicts[0].key]: 'device' });
     expect(merged.catalog.ownership[0]).toMatchObject({ owned: false, variantOwnership: { 'variant:super-rare-games:holo': true } });
   });
+
+  it('three-way merges independent ownership edits made on separate devices', () => {
+    const device = vault();
+    const remote = vault();
+    const first = device.catalog.cards[0].id;
+    const second = `${first}:second`;
+    device.catalog.cards.push({ id: second, setId: 'set:kayou-naruto-nrea02', number: '02', name: 'Card two' });
+    remote.catalog.cards.push({ id: second, setId: 'set:kayou-naruto-nrea02', number: '02', name: 'Card two' });
+    const base = [
+      { cardId: first, owned: false, updatedAt: 'base' },
+      { cardId: second, owned: false, updatedAt: 'base' },
+    ];
+    device.catalog.ownership = [{ cardId: first, owned: true, updatedAt: 'device' }, base[1]];
+    remote.catalog.ownership = [base[0], { cardId: second, owned: true, updatedAt: 'private' }];
+
+    const plan = prepareVaultMerge(device, remote, base);
+    const merged = applyVaultMerge(plan, {});
+    expect(plan.conflicts).toHaveLength(0);
+    expect(merged.catalog.ownership).toEqual([
+      { cardId: first, owned: true, updatedAt: 'device' },
+      { cardId: second, owned: true, updatedAt: 'private' },
+    ]);
+  });
+
+  it('preserves an explicit offline ownership removal and independently merges Holo state', () => {
+    const device = vault();
+    const remote = vault();
+    const cardId = device.catalog.cards[0].id;
+    const base = [{ cardId, owned: true, variantOwnership: { 'variant:super-rare-games:holo': false }, updatedAt: 'base' }];
+    device.catalog.ownership = [{ cardId, owned: false, variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'device' }];
+    remote.catalog.ownership = [{ cardId, owned: true, variantOwnership: { 'variant:super-rare-games:holo': false }, updatedAt: 'private' }];
+
+    const plan = prepareVaultMerge(device, remote, base);
+    const merged = applyVaultMerge(plan, {});
+    expect(plan.conflicts).toHaveLength(0);
+    expect(merged.catalog.ownership[0]).toEqual({ cardId, owned: false, variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'private' });
+  });
 });
 
 describe('GitHub master refresh policy', () => {
