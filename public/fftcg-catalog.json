@@ -1,9 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "source": "Square Enix official Card Browser",
-  "cataloguedAt": "2026-11-16T23:04:49.237Z",
+  "cataloguedAt": "2026-12-05T05:43:30.456Z",
   "browserUrl": "https://fftcg.square-enix-games.com/na/card-browser",
   "sourceCardCount": 4391,
+  "supplementalSourceUrls": [
+    "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+    "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil",
+    "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+  ],
   "sets": [
     {
       "id": "set:final-fantasy-tcg:opus-i",
@@ -335,18 +340,20 @@
       "id": "set:final-fantasy-tcg:rebellion-s-call",
       "seriesId": "series:final-fantasy-tcg",
       "name": "Rebellion's Call",
-      "cardCount": 131,
+      "cardCount": 141,
       "rarityScheme": [
         "H",
         "L",
         "C",
-        "R"
+        "R",
+        "S"
       ],
       "rarityCounts": {
         "H": 26,
         "L": 14,
         "C": 54,
-        "R": 36
+        "R": 36,
+        "S": 10
       },
       "trackedByDefault": false
     },
@@ -415,18 +422,20 @@
       "id": "set:final-fantasy-tcg:beyond-destiny",
       "seriesId": "series:final-fantasy-tcg",
       "name": "Beyond Destiny",
-      "cardCount": 124,
+      "cardCount": 134,
       "rarityScheme": [
         "R",
         "L",
         "C",
-        "H"
+        "H",
+        "S"
       ],
       "rarityCounts": {
         "R": 36,
         "L": 14,
         "C": 48,
-        "H": 25
+        "H": 25,
+        "S": 10
       },
       "trackedByDefault": false
     },
@@ -529,18 +538,20 @@
       "id": "set:final-fantasy-tcg:journey-of-discovery",
       "seriesId": "series:final-fantasy-tcg",
       "name": "Journey of Discovery",
-      "cardCount": 121,
+      "cardCount": 129,
       "rarityScheme": [
         "R",
         "H",
         "C",
-        "L"
+        "L",
+        "S"
       ],
       "rarityCounts": {
         "R": 39,
         "H": 26,
         "C": 42,
-        "L": 14
+        "L": 14,
+        "S": 8
       },
       "trackedByDefault": false
     },
@@ -633,14 +644,12 @@
       "id": "set:final-fantasy-tcg:dissidia-collection-set",
       "seriesId": "series:final-fantasy-tcg",
       "name": "Dissidia Collection Set",
-      "cardCount": 11,
+      "cardCount": 1,
       "rarityScheme": [
-        "H",
-        "S"
+        "H"
       ],
       "rarityCounts": {
-        "H": 1,
-        "S": 10
+        "H": 1
       },
       "trackedByDefault": false
     },
@@ -5537,6 +5546,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5563,6 +5575,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5589,6 +5604,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5615,6 +5633,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5641,6 +5662,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5667,6 +5691,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5693,6 +5720,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5719,6 +5749,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5745,6 +5778,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5771,6 +5807,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5797,6 +5836,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5823,6 +5865,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5849,6 +5894,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5875,6 +5923,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5901,6 +5952,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5927,6 +5981,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5953,6 +6010,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -5979,6 +6039,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6005,6 +6068,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6031,6 +6097,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6057,6 +6126,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6083,6 +6155,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6109,6 +6184,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6135,6 +6213,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6161,6 +6242,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6187,6 +6271,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6213,6 +6300,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6239,6 +6329,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6265,6 +6358,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -6291,6 +6387,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -14091,6 +14190,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -14117,6 +14219,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -14143,6 +14248,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -14169,6 +14277,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -14195,6 +14306,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -14221,6 +14335,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -22011,6 +22128,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -29339,6 +29459,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -32969,6 +33092,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -32995,6 +33121,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33021,6 +33150,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33047,6 +33179,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33073,6 +33208,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33099,6 +33237,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33125,6 +33266,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33151,6 +33295,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33177,6 +33324,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33203,6 +33353,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33229,6 +33382,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -33255,6 +33411,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -39935,6 +40094,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -39987,6 +40149,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -43625,6 +43790,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62145,6 +62313,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62171,6 +62342,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62205,6 +62379,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/16-133S_eg_FL.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62231,6 +62408,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62257,6 +62437,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62283,6 +62466,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62317,6 +62503,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/16-137S_eg_FL.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62351,6 +62540,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/16-138S_eg_FL.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62385,6 +62577,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/16-139S_eg_FL.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -62411,6 +62606,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -65971,6 +66169,346 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/17-130L_FL_eg.jpg"
           ]
         }
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-131S",
+      "name": "Kain",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-131S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2021-12/17-131s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-131S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-131S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-132S",
+      "name": "Zeromus",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-132S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-132S_FL_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2022-04/17-132s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-132S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-132S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-132S_FL_eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-133S",
+      "name": "Scarmiglione",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-133S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-133S_FL_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2022-04/17-133s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-133S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-133S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-133S_FL_eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-134S",
+      "name": "Baigan",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-134S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2021-12/17-134s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-134S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-134S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-135S",
+      "name": "Edge",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-135S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2022-04/17-135s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-135S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-135S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-136S",
+      "name": "Kain",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-136S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-136S_FL_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2022-04/17-136s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-136S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-136S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-136S_FL_eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-137S",
+      "name": "Rydia",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-137S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2022-04/17-137s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-137S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-137S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-138S",
+      "name": "Rosa",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-138S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2022-04/17-138s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-138S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-138S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-139S",
+      "name": "Cecil",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-139S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-139S_FL_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2021-12/17-139s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-139S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-139S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-139S_FL_eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:rebellion-s-call",
+      "number": "17-140S",
+      "name": "Golbez",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-140S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/images/cards/full/17-140S_FL_eg.jpg",
+        "https://fftcg.cdn.sewest.net/2021-12/17-140s.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-140S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-140S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/17-140S_FL_eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://fftcg.square-enix-games.com/en/news/new-booster-and-starter-sets-rebellion-s-call-and-golbez-vs-cecil"
       ]
     },
     {
@@ -73427,6 +73965,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73461,6 +74002,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/19-130S_eg_FL.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73487,6 +74031,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73513,6 +74060,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73539,6 +74089,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73565,6 +74118,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73591,6 +74147,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73617,6 +74176,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73643,6 +74205,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -73677,6 +74242,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/19-138S_FL_eg.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -80695,6 +81263,314 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/21-124L_eg_FL.jpg"
           ]
         }
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-125S",
+      "number": "21-125S",
+      "name": "Onion Knight",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-125S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-125S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-125S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-126S",
+      "number": "21-126S",
+      "name": "Cloud",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-126S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-126S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-126S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-127S",
+      "number": "21-127S",
+      "name": "Firion",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-127S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-127S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-127S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-128S",
+      "number": "21-128S",
+      "name": "Shantotto",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-128S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-128S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-128S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-129S",
+      "number": "21-129S",
+      "name": "Terra",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-129S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-129S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-129S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-130S",
+      "number": "21-130S",
+      "name": "Noctis",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-130S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-130S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-130S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-131S",
+      "number": "21-131S",
+      "name": "Warrior of Light",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-131S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-131S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-131S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-132S",
+      "number": "21-132S",
+      "name": "Cecil",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-132S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-132S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-132S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-133S",
+      "number": "21-133S",
+      "name": "Tidus",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-133S_eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-133S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-133S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:beyond-destiny",
+      "id": "set:final-fantasy-tcg:dissidia-collection-set:21-134S",
+      "number": "21-134S",
+      "name": "Bartz",
+      "rarity": "S",
+      "imageUrls": [
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg.jpg",
+        "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg_FL.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg.jpg"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg.jpg"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg_FL.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -101990,6 +102866,274 @@
       ]
     },
     {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-122S",
+      "name": "Wuk Lamat",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-122S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-122s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-122S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-122S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-123S",
+      "name": "Zack",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-123S_FL.png",
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-123S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-123s-fl-eg.jpg",
+        "https://fftcg.cdn.sewest.net/2025-05/27-123s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-123S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-123S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-123S_FL.png",
+            "https://fftcg.cdn.sewest.net/2025-05/27-123s-fl-eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-124S",
+      "name": "Cloud",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-124S_FL.png",
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-124S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-124s-fl-eg.jpg",
+        "https://fftcg.cdn.sewest.net/2025-05/27-124s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-124S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-124S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        },
+        {
+          "treatment": "full-art",
+          "name": "Full Art",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-124S_FL.png",
+            "https://fftcg.cdn.sewest.net/2025-05/27-124s-fl-eg.jpg"
+          ]
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-125S",
+      "name": "Luso",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-125S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-125s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-125S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-125S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-126S",
+      "name": "Sphene",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-126S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-126s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-126S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-126S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-127S",
+      "name": "Lightning",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-127S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-127s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-127S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-127S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-128S",
+      "name": "Charlotte",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-128S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-128s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-128S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-128S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
+      "setId": "set:final-fantasy-tcg:journey-of-discovery",
+      "number": "27-129S",
+      "name": "Yuna",
+      "rarity": "S",
+      "imageUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-129S.png",
+        "https://fftcg.cdn.sewest.net/2025-05/27-129s-eg.jpg"
+      ],
+      "variants": [
+        {
+          "treatment": "normal",
+          "name": "Normal",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-129S.png"
+          ]
+        },
+        {
+          "treatment": "foil",
+          "name": "Foil",
+          "imageUrls": [
+            "https://www.square-enix-shop.com/jp/ff-tcg/card/cimg/large/opus27/27-129S.png"
+          ],
+          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
+        }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html",
+        "https://fftcg.square-enix-games.com/en/news/new-product-information-starter-set-2025-vol-1-vol-2"
+      ]
+    },
+    {
       "setId": "set:final-fantasy-tcg:dreamlike-oceans",
       "number": "24-110L",
       "name": "Bahamut (XVI)",
@@ -112486,6 +113630,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112512,6 +113659,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112546,6 +113696,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/30-121S_FL_eg.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112572,6 +113725,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112598,6 +113754,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112624,6 +113783,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112650,6 +113812,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112676,6 +113841,9 @@
           ],
           "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112710,6 +113878,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/30-127S_FL_eg.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112744,6 +113915,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/30-128S_FL_eg.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112778,6 +113952,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/30-129S_FL_eg.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -112812,6 +113989,9 @@
             "https://fftcg.cdn.sewest.net/images/cards/full/30-130S_FL_eg.jpg"
           ]
         }
+      ],
+      "sourceUrls": [
+        "https://www.square-enix-shop.com/jp/ff-tcg/products/starter.html"
       ]
     },
     {
@@ -114282,274 +115462,6 @@
           "name": "Full Art",
           "imageUrls": [
             "https://fftcg.cdn.sewest.net/images/cards/full/21-036H_eg_FL.jpg"
-          ]
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-125S",
-      "name": "Onion Knight",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-125S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-125S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-125S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-126S",
-      "name": "Cloud",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-126S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-126S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-126S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-127S",
-      "name": "Firion",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-127S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-127S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-127S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-128S",
-      "name": "Shantotto",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-128S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-128S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-128S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-129S",
-      "name": "Terra",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-129S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-129S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-129S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-130S",
-      "name": "Noctis",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-130S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-130S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-130S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-131S",
-      "name": "Warrior of Light",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-131S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-131S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-131S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-132S",
-      "name": "Cecil",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-132S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-132S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-132S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-133S",
-      "name": "Tidus",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-133S_eg.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-133S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-133S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        }
-      ]
-    },
-    {
-      "setId": "set:final-fantasy-tcg:dissidia-collection-set",
-      "number": "21-134S",
-      "name": "Bartz",
-      "rarity": "S",
-      "imageUrls": [
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg.jpg",
-        "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg_FL.jpg"
-      ],
-      "variants": [
-        {
-          "treatment": "normal",
-          "name": "Normal",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg.jpg"
-          ]
-        },
-        {
-          "treatment": "foil",
-          "name": "Foil",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg.jpg"
-          ],
-          "imageNote": "The foil finish is not visible in Square Enix’s available catalog image."
-        },
-        {
-          "treatment": "full-art",
-          "name": "Full Art",
-          "imageUrls": [
-            "https://fftcg.cdn.sewest.net/images/cards/full/21-134S_eg_FL.jpg"
           ]
         }
       ]

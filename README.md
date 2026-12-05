@@ -135,7 +135,7 @@ The source package can contain incoming quantities; they remain Missing and are 
 
 ## Final Fantasy TCG
 
-[Historical private-derived details removed; see current project documentation.]
+The catalog includes all 34 release filters in the Square Enix [official Card Browser](https://fftcg.square-enix-games.com/na/card-browser), with 4,422 set-specific card definitions from 4,391 browser records plus 18 Starter cards missing from the browser response. Starter cards are assigned to numbered Opus sets by printed card-number prefix, including Opus 17, 21, and 27. Existing Opus 21 card IDs are retained during their move from the Dissidia product set into Beyond Destiny. Normal/Foil controls select artwork on one required collectible and share its Owned checkbox. Full Art entries are separate optional collectibles excluded from required progress. The catalog stores verified remote links, not downloaded image files. Only Memories of Life is tracked by default; use **Manage sets** to enable other releases. See [the Starter reconciliation report](docs/fftcg-starter-reconciliation.md) for before/after counts and source notes.
 
 Refresh from the source with:
 
