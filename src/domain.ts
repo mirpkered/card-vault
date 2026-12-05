@@ -18,7 +18,7 @@ export type Series = { id: string; franchiseId?: string; name: string; category?
 export type SourceCompletionIndicator = 'complete' | 'incomplete' | 'unmarked';
 export type SrgCardStructure = { titleCard: true; numberedCards: string[]; holoNumbers: string[] };
 export type CardSet = { id: string; seriesId: string; name: string; releaseNumber?: string; expectedCardCount?: number; rarityScheme?: string[]; tracked: boolean; archived?: boolean; sourceCompletionIndicator?: SourceCompletionIndicator; sourceRow?: number; parentSetId?: string; platformId?: SrgPlatformId; setKind?: 'platform' | 'release'; cardStructure?: SrgCardStructure; releaseDate?: string; sourceUrl?: string; sourceVerification?: 'official' | 'manual' | 'review'; sourceArchiveSetId?: string };
-export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string };
+export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; sourceUrls?: string[]; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string };
 export type CardVariant = {
   id: string;
   cardId: string;
