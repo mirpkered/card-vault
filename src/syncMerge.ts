@@ -1,4 +1,4 @@
-import { initialVault, type Catalog, type VaultData } from './domain';
+import { initialVault, type Catalog, type Ownership, type VaultData } from './domain';
 
 export type MergeChoice = 'device' | 'private';
 export type MergeConflict = {
@@ -26,6 +26,47 @@ function same(left: unknown, right: unknown): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
+function ownershipState(row: SyncRecord | undefined, key: string): boolean {
+  if (!row) return false;
+  if (key === 'owned') return row.owned === true;
+  const variants = row.variantOwnership;
+  return !!variants && typeof variants === 'object' && (variants as Record<string, unknown>)[key] === true;
+}
+
+function mergeBoolean(base: boolean, device: boolean, privateCopy: boolean): boolean {
+  if (device === privateCopy) return device;
+  if (device === base) return privateCopy;
+  return device;
+}
+
+function mergeOwnershipRows(deviceRows: SyncRecord[], privateRows: SyncRecord[], baseRows: Ownership[]): SyncRecord[] {
+  const deviceById = new Map(deviceRows.map((row) => [keyOf('ownership', row), row]));
+  const privateById = new Map(privateRows.map((row) => [keyOf('ownership', row), row]));
+  const baseById = new Map(baseRows.map((row) => [row.cardId, row as unknown as SyncRecord]));
+  const ids = [...new Set([...deviceById.keys(), ...privateById.keys()])];
+  return ids.map((id) => {
+    const device = deviceById.get(id);
+    const privateCopy = privateById.get(id);
+    const base = baseById.get(id);
+    const result = { ...(device ?? privateCopy ?? {}), cardId: id } as SyncRecord;
+    result.owned = mergeBoolean(ownershipState(base, 'owned'), ownershipState(device, 'owned'), ownershipState(privateCopy, 'owned'));
+    const keys = new Set<string>();
+    for (const row of [base, device, privateCopy]) {
+      const variants = row?.variantOwnership;
+      if (variants && typeof variants === 'object') for (const key of Object.keys(variants)) keys.add(key);
+    }
+    const variantOwnership: Record<string, boolean> = {};
+    for (const key of keys) {
+      variantOwnership[key] = mergeBoolean(ownershipState(base, key), ownershipState(device, key), ownershipState(privateCopy, key));
+    }
+    if (keys.size) result.variantOwnership = variantOwnership;
+    else delete result.variantOwnership;
+    const timestamps = [device?.updatedAt, privateCopy?.updatedAt].filter((value): value is string => typeof value === 'string').sort();
+    if (timestamps.length) result.updatedAt = timestamps[timestamps.length - 1];
+    return result;
+  });
+}
+
 export function vaultsEqual(left: VaultData, right: VaultData): boolean {
   return same(left, right);
 }
@@ -44,7 +85,7 @@ export function shouldSaveRecoveryBeforeRemoteRefresh(device: VaultData, private
  * Builds a non-destructive union. Records present on only one side are kept;
  * changed records with the same stable identity need an explicit choice.
  */
-export function prepareVaultMerge(device: VaultData, privateCopy: VaultData): VaultMergePlan {
+export function prepareVaultMerge(device: VaultData, privateCopy: VaultData, baseOwnership?: Ownership[]): VaultMergePlan {
   const merged = { ...privateCopy, catalog: { ...privateCopy.catalog } } as VaultData;
   merged.ownershipMigrationBackups = [...privateCopy.ownershipMigrationBackups];
   merged.ownershipMigrationAcknowledgments = [...new Set([...(privateCopy.ownershipMigrationAcknowledgments ?? []), ...(device.ownershipMigrationAcknowledgments ?? [])])];
@@ -58,6 +99,14 @@ export function prepareVaultMerge(device: VaultData, privateCopy: VaultData): Va
   for (const collection of collections) {
     const localRows = (device.catalog[collection] as unknown as SyncRecord[]) ?? [];
     const privateRows = (privateCopy.catalog[collection] as unknown as SyncRecord[]) ?? [];
+    if (collection === 'ownership' && baseOwnership) {
+      catalog[collection] = mergeOwnershipRows(localRows, privateRows, baseOwnership);
+      const localIds = new Set(localRows.map((row) => keyOf(collection, row)));
+      const privateIds = new Set(privateRows.map((row) => keyOf(collection, row)));
+      deviceOnly += [...localIds].filter((id) => !privateIds.has(id)).length;
+      privateOnly += [...privateIds].filter((id) => !localIds.has(id)).length;
+      continue;
+    }
     const localByKey = new Map(localRows.map((row) => [keyOf(collection, row), row]));
     const privateByKey = new Map(privateRows.map((row) => [keyOf(collection, row), row]));
     const order = [...localRows.map((row) => keyOf(collection, row)), ...privateRows.map((row) => keyOf(collection, row)).filter((key) => !localByKey.has(key))];
