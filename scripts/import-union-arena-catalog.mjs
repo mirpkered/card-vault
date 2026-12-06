@@ -152,7 +152,17 @@ const page = await fetch(browserUrl);
 if (!page.ok) throw new Error(`Bandai’s English card browser returned HTTP ${page.status}.`);
 const products = parseProducts(await page.text());
 if (JSON.stringify(products.map(({ id, name }) => [id, name])) !== JSON.stringify(expectedProducts)) {
-  throw new Error('Bandai’s English product filter changed. Review the new or removed products before importing. No file was written.');
+  const known = new Map(expectedProducts);
+  const current = new Map(products.map(({ id, name }) => [id, name]));
+  const added = products.filter(({ id }) => !known.has(id)).map(({ id, name }) => `${id}: ${name}`);
+  const removed = expectedProducts.filter(([id]) => !current.has(id)).map(([id, name]) => `${id}: ${name}`);
+  const renamed = products.filter(({ id, name }) => known.has(id) && known.get(id) !== name).map(({ id, name }) => `${id}: “${known.get(id)}” → “${name}”`);
+  const detail = [
+    added.length ? `Newly listed products (verify release status before import): ${added.join('; ')}` : '',
+    removed.length ? `No longer listed products (check historical access): ${removed.join('; ')}` : '',
+    renamed.length ? `Renamed products (review identity before import): ${renamed.join('; ')}` : '',
+  ].filter(Boolean).join(' ');
+  throw new Error(`Bandai’s English product filter changed. ${detail} No catalog was written.`);
 }
 
 const results = await mapWithConcurrency(expectedProducts, 3, async ([id, name]) => {

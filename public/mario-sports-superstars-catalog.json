@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "Super Mario Wiki card image category + amiibo life card numbering",
-  "cataloguedAt": "2026-11-27T22:50:15.586Z",
+  "cataloguedAt": "2026-12-06T01:27:12.464Z",
   "categoryUrl": "https://www.mariowiki.com/Category:Mario_Sports_Superstars_images",
   "numberingSourceUrl": "https://amiibo.life/amiibo/mario-sports-superstars",
   "publisher": {
@@ -181,7 +181,7 @@
       "imageWidth": 857,
       "imageHeight": 1200,
       "imageLicense": "Fair use scan",
-      "sha256": "954b26b479798cfcec84797897210664a2a2cd9b86b23ac46599c398439bcd49"
+      "sha256": "d0ca19f5e9dc672f283d5d6049058c11407b03913dc7ca88ab1879b2d050c042"
     },
     {
       "number": "010",
@@ -237,7 +237,7 @@
       "imageWidth": 857,
       "imageHeight": 1200,
       "imageLicense": "Fair use scan",
-      "sha256": "e921c503b2232210fe9f2c01f6c5086b300db1f53199cb75356e39bcc45a247b"
+      "sha256": "b9542dbe20a29f53c7dca674e0c7363eb001fae626937b9081069937f3db026c"
     },
     {
       "number": "014",
@@ -573,7 +573,7 @@
       "imageWidth": 230,
       "imageHeight": 322,
       "imageLicense": "Fair use scan",
-      "sha256": "f525ac7dbd047f72b3ac404c591dfc89e1d2eebdc5d457c38f06a4ab3ffec645"
+      "sha256": "3f525cdffc573e688e52c72126f9c37796ef3bbbf8344d1e1ba31ec82dc04ac3"
     },
     {
       "number": "038",
@@ -587,7 +587,7 @@
       "imageWidth": 262,
       "imageHeight": 355,
       "imageLicense": "Fair use scan",
-      "sha256": "108698474ac683bc57460795a72b9a74b96532dfa270b3c652e4e460adde0692"
+      "sha256": "fa665e432dce808af50bcf581148c796e69a8bf60af270e768340b3d08ceba50"
     },
     {
       "number": "039",
@@ -643,7 +643,7 @@
       "imageWidth": 262,
       "imageHeight": 355,
       "imageLicense": "Fair use scan",
-      "sha256": "ddced73e41a566ced3774e8074e60507e22fcc44ece4af462c8c5f1ab8f9b9cf"
+      "sha256": "076c51bb3d93ef8877225f3761352120dc4fc1e847d0f570dfbc0745aed4a722"
     },
     {
       "number": "043",
@@ -1231,7 +1231,7 @@
       "imageWidth": 230,
       "imageHeight": 322,
       "imageLicense": "Fair use scan",
-      "sha256": "8fa5fd2d1745466a0ad2efe9f4a83376ade02abc86fdca2763d26d2595fd2e2b"
+      "sha256": "768891483471ec06c57bed05e329c2f1763cfe3a7bd561a6c6625c63c01c5237"
     },
     {
       "number": "085",
