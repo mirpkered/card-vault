@@ -122,7 +122,8 @@
 .tile-check{grid-template-columns:minmax(0,1fr) auto}
 .tile-check .ownership-controls{grid-column:2;padding:0}
 .detail-content .ownership-controls{max-width:250px;margin:12px 0;padding:12px 0;border-block:1px solid #303731}
-.bulk-ownership-action{display:flex;align-items:center;gap:10px;margin:10px 0 0}
+.bulk-ownership-action{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.bulk-ownership-buttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .bulk-ownership-action>span{font-size:9px;color:#80897d}
 .bulk-ownership-action .button{min-height:36px}
 @media(max-width:720px){
@@ -257,3 +258,20 @@
 .collection-row .cover-arrow{justify-self:end;font-size:17px;line-height:1;color:#c5e88a}
 @media(max-width:720px){.collection-list{gap:7px}.collection-row{min-height:70px;grid-template-columns:7px minmax(0,1fr) 96px 12px;gap:8px;padding:9px 10px}.collection-row-copy>strong{font-size:12px}.collection-row-copy .cover-sub{font-size:7px}.collection-row-progress>strong{font-size:8px}.collection-row-progress>small{font-size:6px}}
 @media(max-width:380px){.collection-row{min-height:66px;grid-template-columns:6px minmax(0,1fr) 76px 10px;gap:6px;padding:8px}.collection-row-copy>strong{font-size:11px}.collection-row-copy .cover-tag{font-size:6px}.collection-row-copy .cover-sub{font-size:6px}.collection-row-progress>strong{font-size:7px}}
+
+/* Keep the mobile overview's flexible controls inside the safe viewport width. */
+html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
+.app-shell{width:100%;min-width:0;overflow-x:clip}
+.main-content{min-width:0}
+.content-wrap{width:100%;min-width:0}
+.category-choice{width:100%}
+.category-choice button{min-width:0}
+.collection-row{min-width:0}
+.collection-section .section-heading,.collection-section .section-heading>.heading-actions{min-width:0;max-width:100%}
+.mtg-progress-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0 12px;color:#aeb6a9;font:9px var(--mono)}
+.mtg-progress-note small{flex-basis:100%;color:#7f887c;font:8px var(--mono)}
+.detail-face-picker{position:absolute;left:50%;bottom:12px;z-index:2;display:flex;gap:5px;transform:translateX(-50%);padding:4px;border:1px solid #39423a;border-radius:9px;background:#101411ef;backdrop-filter:blur(8px)}
+.detail-face-picker button{min-width:68px;min-height:38px;padding:5px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#bac2b4;font-size:11px;cursor:pointer}
+.detail-face-picker button.active{border-color:#8aaa56;background:#293222;color:#d7f39b}
+.detail-face-picker button:focus-visible{outline:2px solid #c4eb76;outline-offset:2px}
+@media(max-width:720px){.mtg-progress-note{gap:7px 12px}.detail-face-picker{bottom:8px}.detail-face-picker button{min-height:44px}}

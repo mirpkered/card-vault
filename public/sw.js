@@ -16,6 +16,8 @@ const SHELL_ASSETS = [
   './fftcg-catalog.json',
   './union-arena-catalog.json',
   './mario-sports-superstars-catalog.json',
+  './invincible-catalog.json',
+  './mtg-final-fantasy-catalog.json',
 ];
 
 async function cacheCurrentShell(cache) {
