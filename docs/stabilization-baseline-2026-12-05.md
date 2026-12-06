@@ -39,6 +39,35 @@ The public catalog and importer keep direct printed `N-NNNS` cards in the number
 
 The original workbook is historical import evidence and was not edited. Three green title markers conflict with an individual card currently not marked Owned; those records remain actionable for physical confirmation and no card was automatically marked Owned. Three unmarked rows are retained as harmless historical differences; their row-level Missing values agree with the application. Thirteen later Switch releases (#152–#164) have no historical workbook row and are classified as catalog additions rather than discrepancies. The source workbook contains a title typo on the Duck Detective row; the canonical app title remains corrected. The combined Dark Deity #147 entry remains intact and flagged for review.
 
+| Workbook entry | Finding | Action |
+| --- | --- | --- |
+| Human: Fall Flat · row 3 · green | Title Card is not marked Owned in the current card-level state. | Kept Missing; physical confirmation remains needed. |
+| The Flame in the Flood · row 10 · green | Title Card is not marked Owned in the current card-level state. | Kept Missing; physical confirmation remains needed. |
+| Dogworld · row 416 · green | Card #1 is not marked Owned in the current card-level state. | Kept Missing; physical confirmation remains needed. |
+| Grapple Dogs: Cosmic Canines · row 1060 · unmarked | Card #4 has no workbook quantity and is Missing in the app. | Historical formatting difference; no ownership change. |
+| Tiny Terry’s Turbo Trip · row 1067 · unmarked | Card #4 has no workbook quantity and is Missing in the app. | Historical formatting difference; no ownership change. |
+| Duck Detective: The Ghost of Glamping · row 1074 · unmarked | Card #2 has no workbook quantity and is Missing in the app; workbook title has a typo. | Historical formatting difference; canonical title retained. |
+
+The following Switch releases are verified catalog additions outside the workbook’s 154-game coverage, not workbook discrepancies:
+
+| SRG number | Release |
+| --- | --- |
+| #152 | Out of Sight |
+| #153 | Savant - Ascent REMIX |
+| #154 | Toree & Friends Collection |
+| #155 | Home Safety Hotline |
+| #156 | Bloodshed |
+| #157 | Platypus Reclayed |
+| #158 | Chained Echoes Complete Edition |
+| #159 | Sticky Business |
+| #160 | Little Misfortune |
+| #161 | The Golden Idol Saga |
+| #162 | Escape from Ever After |
+| #163 | Wax Heads |
+| #164 | KILL KNIGHT |
+
+The numbers and current card-pack listings were cross-checked against the [official Super Rare Games trading-cards collection](https://superraregames.com/collections/trading-cards). New catalog cards remain unchecked unless the private inventory already had an explicit matching ownership record.
+
 The current canonical vault was checked read-only: 167 Switch and 4 Switch 2 active release sets were structurally complete, card IDs were unique, and ownership references resolved to catalog definitions. No ownership values were changed by these checks.
 
 ### New and announced products
@@ -77,3 +106,13 @@ npm run audit:artwork
 For a small source sample check, run `npm run audit:artwork -- --remote --samples=2`. A temporary HTTP/server failure is reported as inconclusive and must not be treated as proof that a catalog URL is permanently invalid. Catalog builders remain source-specific and must be reviewed before accepting additions or removals.
 
 Public image URLs are references, not redistribution permission. Rights remain with the publishers and artists; no remote card images were copied into the public repository during this pass.
+
+## Release and production verification
+
+- PR [#16](https://github.com/mirpkered/card-vault/pull/16) merged to `main` as `144a349b927658c87aa94415145f938b7faf9b00`.
+- The [GitHub Pages deployment](https://github.com/mirpkered/card-vault/actions/runs/47597119440) and the [manual Worker deployment](https://github.com/mirpkered/card-vault/actions/runs/47597181715) both completed successfully for that main commit.
+- The Pages site and the Worker-hosted app both returned HTTP 200. Their service workers reported build `144a349b9276`; the Worker `/api/health` endpoint returned `ok: true, configured: true`.
+- All six public card catalog endpoints returned HTTP 200 with the group and entry counts listed above. Production bundle inspection confirmed the missing-checklist workflow is present.
+- The canonical private data repository head was read before and after release and remained unchanged. No inventory writes or production synchronization writes were performed during validation.
+- The owner confirmed device synchronization is working again. The final Home Screen app build still needs physical iPhone confirmation; the browser-emulated overview at 390×844 fit the viewport without horizontal document overflow. No uninstall, site-data clearing, or inventory reset is required.
+- The release validation completed: 166 Vitest, 8 Node, and 4 Python tests passed; typecheck, lint, Pages-targeted build, static artwork audit, and rate-limited image samples passed. GitHub did not report PR-specific CI checks for the branch, so local validations were run before merge.
