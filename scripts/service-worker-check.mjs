@@ -103,6 +103,9 @@ test('fresh installs do not skip waiting and later updates wait for the user com
   const freshInstall = setupWorker({ buildId: 'fresh-install' });
   await freshInstall.dispatch('install');
   assert.equal(freshInstall.calls.skipWaiting, 0, 'a first installation uses the browser’s normal install lifecycle');
+  const freshCache = await freshInstall.caches.open('collect-everything-app-fresh-install');
+  assert.ok(await freshCache.match('https://vault.example/card-vault/invincible-catalog.json'), 'the Invincible checklist must be available offline after installation');
+  assert.ok(await freshCache.match('https://vault.example/card-vault/mtg-final-fantasy-catalog.json'), 'the MTG catalog must be available offline after installation');
 
   const worker = setupWorker({
     buildId: 'build-abcdef123456',
