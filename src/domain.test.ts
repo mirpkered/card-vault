@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cardStatus, completion, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
+  buildMissingChecklist, cardStatus, completion, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
   isSrgHoloEligible, migrateVault, parseCsv, reviewReleaseMarkers, sortCardsByNumber,
   setOwnedForCards, SRG_HOLO_VARIANT_ID, SRG_SERIES_ID, SRG_SET_ID, superRareFullCompletion, validateCatalog,
   validateInventoryRows, type CardDefinition, type CardVariant, type Ownership,
@@ -56,6 +56,28 @@ describe('universal collection ownership', () => {
   it('counts unique required card definitions, never extra artwork entries', () => {
     const bonus = { ...cards[0], id: `${cards[0].id}:full-art`, countsTowardSetCompletion: false };
     expect(completion([...cards, bonus], ownership)).toEqual({ owned: 1, total: 3, percent: 33 });
+  });
+
+  it('exports only Missing required entries and lists Super Rare Holo independently', () => {
+    const set = {
+      id: 'set:srg-switch:nintendo-switch:tc-001:sample', seriesId: SRG_SERIES_ID, name: 'Sample Game',
+      releaseNumber: '001', parentSetId: SRG_SET_ID, setKind: 'release' as const, tracked: true,
+      cardStructure: { titleCard: true as const, numberedCards: ['1', '2', '3', '4', '5'], holoNumbers: ['5'] },
+    };
+    const cards: CardDefinition[] = ['Title', '1', '2', '3', '4', '5'].map((number) => ({
+      id: `${set.id}:${number.toLowerCase()}`, setId: set.id, number,
+      name: number === 'Title' ? 'Title Card' : `Card ${number}`, slot: number === 'Title' ? 'title' : 'numbered',
+    }));
+    const optional = { ...cards[1], id: `${cards[1].id}:full-art`, name: 'Optional art', countsTowardSetCompletion: false };
+    const inventory: Ownership[] = [
+      { cardId: cards[1].id, owned: true, updatedAt: 'test' },
+      { cardId: cards[5].id, owned: true, updatedAt: 'test' },
+    ];
+    expect(buildMissingChecklist([...cards, optional], [...emptyVault().catalog.sets, set], inventory)).toBe(
+      'Collect Everything! — Missing checklist\n\n## #001 - Sample Game\n[ ] Title Card\n[ ] Card #2\n[ ] Card #3\n[ ] Card #4\n[ ] Card #5 Holo\n',
+    );
+    inventory.find((item) => item.cardId === cards[5].id)!.variantOwnership = { [SRG_HOLO_VARIANT_ID]: true };
+    expect(buildMissingChecklist([...cards, optional], [...emptyVault().catalog.sets, set], inventory)).not.toContain('Card #5 Holo');
   });
 
   it('supports bulk Owned/Missing updates without changing a separate variant value', () => {

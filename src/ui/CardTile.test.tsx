@@ -41,6 +41,16 @@ describe('Boolean ownership controls across views', () => {
     expect(onOpen).toHaveBeenCalledWith(`${card.id}:full-art`);
   });
 
+  it('retries an unavailable remote card image once and then shows an accessible placeholder', () => {
+    render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
+    const image = screen.getByRole('img', { name: 'Sample Hero · Normal' });
+    fireEvent.error(image);
+    const retry = screen.getByRole('img', { name: 'Sample Hero · Normal' });
+    expect(retry.getAttribute('src')).toContain('__ce_image_retry=');
+    fireEvent.error(retry);
+    expect(screen.getByRole('img', { name: 'IMAGE UNAVAILABLE: Sample Hero · Normal' })).toBeInTheDocument();
+  });
+
   it('displays only the two requested independent checkboxes on SRG card 5', () => {
     const srgCard: CardDefinition = { id: `${SRG_SET_ID}:game-one:5`, setId: SRG_SET_ID, number: '5', name: 'Card 5', slot: 'numbered' };
     const onOwnershipChange = vi.fn();
