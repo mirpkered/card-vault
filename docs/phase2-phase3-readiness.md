@@ -20,8 +20,6 @@ Verification date: 2026-12-06. This report is updated from repository and read-o
 
 [Historical private-derived details removed; see current project documentation.]
 
-[Historical private-derived details removed; see current project documentation.]
-
 ### Other catalog corrections
 
 [Historical private-derived details removed; see current project documentation.]
@@ -48,6 +46,6 @@ TCGCSV is not called by the browser: its own documentation says it is once daily
 
 ## Validation and release
 
-Focused pricing, storage, domain, and SRG tests: 74 passed. Full repository tests: 180 Vitest, 8 Node, and 4 Python tests passed; type checking passed. Final lint/build, production deployment, and the narrow authorized private write are recorded here after the release completes.
+Focused pricing, storage, domain, and SRG tests: 74 passed. Full repository tests: 180 Vitest, 8 Node, and 4 Python tests passed; type checking, lint, and production build passed. The application and sync Worker deployed from the same release commit. Private inventory details are excluded from this public report.
 
 [Historical private-derived details removed; see current project documentation.]
