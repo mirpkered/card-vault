@@ -120,6 +120,7 @@ export function SyncPanel({ sync }: { sync: Controller }) {
         <legend>{conflict.collection} · {conflict.id}</legend>
         <div className="merge-version"><b>This device</b><span>{describeConflictValue(conflict.collection, conflict.deviceRecord)}</span></div>
         <div className="merge-version"><b>GitHub</b><span>{describeConflictValue(conflict.collection, conflict.privateRecord)}</span></div>
+        <small className="merge-difference">Different fields: {describeConflictFields(conflict.deviceRecord, conflict.privateRecord)}</small>
         <label><input type="radio" name={`sync-${conflict.key}`} checked={sync.mergeReview?.choices[conflict.key] === 'device'} onChange={() => sync.setMergeChoice(conflict.key, 'device')}/> Keep this device</label>
         <label><input type="radio" name={`sync-${conflict.key}`} checked={sync.mergeReview?.choices[conflict.key] === 'private'} onChange={() => sync.setMergeChoice(conflict.key, 'private')}/> Keep GitHub</label>
       </fieldset>)}</div>
@@ -138,5 +139,33 @@ function describeConflictValue(collection: string, value: Record<string, unknown
   if (collection === 'ownership') return `${value.owned === true ? 'Owned' : 'Missing'}${value.variantOwnership && typeof value.variantOwnership === 'object' ? '; variant ownership differs' : ''}`;
   const name = typeof value.name === 'string' ? value.name : typeof value.title === 'string' ? value.title : '';
   const number = typeof value.number === 'string' ? value.number : '';
-  return name ? `${name}${number ? ` · ${number}` : ''}` : JSON.stringify(value).slice(0, 180);
+  const details = [
+    typeof value.expectedCardCount === 'number' ? `${value.expectedCardCount} expected cards` : '',
+    typeof value.tracked === 'boolean' ? value.tracked ? 'tracked' : 'hidden' : '',
+    typeof value.releaseNumber === 'string' ? `release ${value.releaseNumber}` : '',
+  ].filter(Boolean);
+  const description = [name, number, ...details].filter(Boolean).join(' · ');
+  return description || JSON.stringify(value).slice(0, 180);
+}
+
+function describeConflictFields(device: Record<string, unknown>, privateCopy: Record<string, unknown>): string {
+  const labels: Record<string, string> = {
+    expectedCardCount: 'expected card count',
+    rarityScheme: 'rarity list',
+    tracked: 'visibility',
+    seriesId: 'collection',
+    parentSetId: 'parent set',
+    setKind: 'set type',
+    releaseNumber: 'release number',
+    number: 'card number',
+    name: 'name',
+    owned: 'Owned status',
+    variantOwnership: 'variant ownership',
+    imageUrl: 'image source',
+    imageUrls: 'image source',
+  };
+  const keys = new Set([...Object.keys(device), ...Object.keys(privateCopy)]);
+  const changed = [...keys].filter((key) => key !== 'updatedAt'
+    && JSON.stringify(device[key]) !== JSON.stringify(privateCopy[key]));
+  return changed.map((key) => labels[key] ?? key).join(', ') || 'record details';
 }

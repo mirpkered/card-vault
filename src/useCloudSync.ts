@@ -17,6 +17,12 @@ function copyForDownload(data: VaultData, copyKind: 'current-device' | 'last-con
   return withBackupMetadata(data, { format: 'collect-everything-backup', formatVersion: 1, copyKind, exportedAt: new Date().toISOString(), remoteRevision: revision, lastConfirmedAt });
 }
 
+function describeSyncError(cause: unknown): string {
+  if (cause instanceof CloudRequestError) return cause.message;
+  if (cause instanceof TypeError) return 'The browser could not complete the private sync request. Check the connection and retry.';
+  return cause instanceof Error ? cause.message : 'Private sync could not complete.';
+}
+
 export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction<VaultData>>, ready: boolean) {
   const [status, setStatus] = useState<CloudSyncStatus>('checking');
   const [configured, setConfigured] = useState<boolean | null>(null);
@@ -207,7 +213,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
         setStatus(statusForFailure[failure.kind]);
         setMessage(locallyConfirmed ? failure.message : 'The sync check failed, and this browser could not confirm saving its current copy. Keep this app open and retry the backup before leaving.');
         retryAfterMs.current = failure.retryAfterMs;
-        setError(cause instanceof Error ? cause.message : 'Could not check private sync.');
+        setError(describeSyncError(cause));
         setBootstrapped(true);
       }
     })();
@@ -229,7 +235,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
     };
     setStatus(locallyConfirmed ? statusForFailure[failure.kind] : 'failed');
     setMessage(locallyConfirmed ? failure.message : 'The private save was not confirmed, and this browser could not confirm saving the current device copy. Keep the app open and export a backup before leaving.');
-    setError(cause instanceof Error ? cause.message : 'Private sync could not complete.');
+    setError(describeSyncError(cause));
     retryAfterMs.current = failure.retryAfterMs;
     setBootstrapped(true);
   }, []);
@@ -523,14 +529,18 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
     const merged = applyVaultMerge(review.plan, review.choices);
     try {
       await saveVault(merged);
-    } catch (cause) {
+    } catch {
       setStatus('failed');
       setMessage('The reviewed merge was not sent because this browser could not save it locally.');
-      setError(cause instanceof Error ? cause.message : 'Could not save the reviewed copy.');
+      setError('Could not save the reviewed merge on this device. No GitHub write was attempted. Download a backup before retrying.');
       return;
     }
     vaultRef.current = merged;
     setVault(merged);
+    // The reviewed resolution is now safely stored locally. If the remote write
+    // fails, treat it as pending sync rather than leaving a stale review that
+    // blocks every retry.
+    setMergeReview(null);
     syncInFlight.current = true;
     setStatus('syncing');
     setMessage('Saving the reviewed merge to GitHub…');
