@@ -17,6 +17,7 @@
     "catalog:invincible": "node scripts/import-invincible-catalog.mjs",
     "catalog:mtg": "node scripts/import-mtg-final-fantasy-catalog.mjs",
     "audit:artwork": "node scripts/audit-artwork.mjs",
+    "audit:vault-migration": "node scripts/verify-vault-migration.mjs",
     "deploy:worker": "npm run build && wrangler deploy --config worker/wrangler.jsonc"
   },
   "dependencies": {

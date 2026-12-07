@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyVault } from './domain';
+import { cardStatus, emptyVault } from './domain';
 import narutoCatalogData from '../public/naruto-catalog.json';
 import {
   applyNarutoCatalogUpdate,
@@ -13,11 +13,12 @@ describe('Kayou Naruto catalog import', () => {
   it('accepts all eight verified North American lists and their image links', () => {
     const update = parseNarutoCatalogUpdate(narutoCatalogData);
     expect(update.sets).toHaveLength(8);
-    expect(update.cards).toHaveLength(1202);
-    expect(update.cards.filter((card) => card.imageUrl)).toHaveLength(1202);
-    expect(update.cards.filter((card) => card.isPromo)).toHaveLength(14);
+    expect(update.cards).toHaveLength(1203);
+    expect(update.cards.filter((card) => card.imageUrl)).toHaveLength(1203);
+    expect(update.cards.filter((card) => card.isPromo)).toHaveLength(15);
     expect(update.sets.find((set) => set.code === 'NREA02')).toMatchObject({ cardCount: 133, trackedByDefault: true });
     expect(update.sets.find((set) => set.code === 'NREA03')).toMatchObject({ cardCount: 123, trackedByDefault: true });
+    expect(update.sets.find((set) => set.code === 'NRSA04')).toMatchObject({ cardCount: 187, rarityCounts: expect.objectContaining({ PR: 1 }) });
     expect(update.sets.filter((set) => !set.trackedByDefault)).toHaveLength(6);
   });
 
@@ -72,10 +73,10 @@ describe('Kayou Naruto catalog import', () => {
     const plan = planNarutoCatalogUpdate(vault, update);
     expect(plan).toMatchObject({
       setsToAdd: 6,
-      cardsToAdd: 948,
+      cardsToAdd: 949,
       namesToFill: 253,
       numbersToUpdate: 254,
-      imagesToAdd: 1202,
+      imagesToAdd: 1203,
       customNamesToPreserve: 1,
       conflicts: [],
       hasChanges: true,
@@ -83,7 +84,7 @@ describe('Kayou Naruto catalog import', () => {
 
     const imported = applyNarutoCatalogUpdate(vault, update);
     expect(imported.catalog.sets.filter((set) => set.seriesId === 'series:kayou-naruto')).toHaveLength(8);
-    expect(imported.catalog.cards.filter((card) => update.sets.some((set) => set.id === card.setId))).toHaveLength(1202);
+    expect(imported.catalog.cards.filter((card) => update.sets.some((set) => set.id === card.setId))).toHaveLength(1203);
     expect(imported.catalog.sets.find((set) => set.id === 'set:kayou-naruto-nrea02')).toMatchObject({
       name: 'NREA02 · Earth Scroll 2', expectedCardCount: 133, tracked: true,
     });
@@ -94,7 +95,10 @@ describe('Kayou Naruto catalog import', () => {
     expect(imported.catalog.cards.find((card) => card.id === customCardId)?.name).toBe('My custom card name');
     expect(imported.catalog.ownership).toEqual([ownership]);
     expect(imported.catalog.variants).toContainEqual(userImage);
-    expect(imported.catalog.variants.filter((variant) => variant.id.endsWith(':narutodb'))).toHaveLength(1202);
+    expect(imported.catalog.variants.filter((variant) => variant.id.endsWith(':narutodb'))).toHaveLength(1203);
+    const newlyListedPromo = imported.catalog.cards.find((card) => card.id === 'kayou-naruto:NRSA04:PR022')!;
+    expect(newlyListedPromo).toMatchObject({ number: 'NRSA-PR-022', rarity: 'PR', category: 'Promo' });
+    expect(cardStatus(newlyListedPromo.id, imported.catalog.ownership)).toBe('missing');
     expect(imported.catalog.cards.find((card) => card.id === 'kayou-naruto:NREA02:PR003')).toMatchObject({ category: 'Promo' });
   });
 

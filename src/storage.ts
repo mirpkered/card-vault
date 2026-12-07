@@ -8,6 +8,7 @@ const RECOVERY_KEY_PREFIX = `${RECOVERY_KEY}:`;
 const RECOVERY_HASH_KEY = `${RECOVERY_KEY}-last-hash`;
 const OWNERSHIP_MIGRATION_BACKUP_KEY = 'before-ownership-v8';
 const SYNC_BASELINE_KEY = 'last-confirmed-private-sync-baseline';
+const PRICING_CACHE_KEY = 'pricing-cache-v1';
 
 export type DeviceRecoveryCopy = { id: string; savedAt: string; vault: VaultData };
 export type SyncBaseline = { revision: string; confirmedAt: string; ownership: Ownership[] };
@@ -99,6 +100,30 @@ export async function loadSyncBaseline(): Promise<SyncBaseline | null> {
       resolve({ revision: candidate.revision, confirmedAt: candidate.confirmedAt, ownership: candidate.ownership as Ownership[] });
     };
     get.onerror = () => { db.close(); reject(get.error); };
+  });
+}
+
+/** Price snapshots are device-local cache data, separate from the synced vault and its backups. */
+export async function loadPricingCache(): Promise<unknown | null> {
+  if (!('indexedDB' in globalThis)) return null;
+  const db = await openVaultDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const get = tx.objectStore(STORE).get(PRICING_CACHE_KEY);
+    get.onsuccess = () => { const value = get.result ?? null; db.close(); resolve(value); };
+    get.onerror = () => { db.close(); reject(get.error); };
+  });
+}
+
+/** Price-cache failures must never affect ownership saves or private synchronization. */
+export async function savePricingCache(value: unknown): Promise<void> {
+  if (!('indexedDB' in globalThis)) throw new Error('IndexedDB is unavailable in this browser.');
+  const db = await openVaultDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(value, PRICING_CACHE_KEY);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
   });
 }
 

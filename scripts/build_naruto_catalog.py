@@ -43,8 +43,8 @@ SETS = {
         "rarities": {"◇QR": 1, "◇XR": 7, "◇MR": 2, "QR": 9, "XR": 6, "MR": 8, "SP": 11, "PTR": 20, "UR": 22, "SSR": 20, "PR": 2, "◇PR": 2},
     },
     "NRSA04": {
-        "title": "Chapter Jin 4", "count": 186,
-        "rarities": {"SE": 4, "◇SP": 8, "SP": 8, "AR": 8, "BP": 5, "MR": 8, "PU": 6, "HR": 20, "◇UR": 12, "UR": 24, "SSR": 13, "SR": 20, "R": 50},
+        "title": "Chapter Jin 4", "count": 187,
+        "rarities": {"SE": 4, "◇SP": 8, "SP": 8, "AR": 8, "BP": 5, "MR": 8, "PU": 6, "HR": 20, "◇UR": 12, "UR": 24, "SSR": 13, "SR": 20, "R": 50, "PR": 1},
     },
     "NREA03": {
         "title": "Earth Scroll 3", "count": 123,
