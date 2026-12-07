@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty && tsc -p worker/tsconfig.json --pretty",
     "typecheck:worker": "tsc -p worker/tsconfig.json --pretty",
-    "test": "vitest run && node --test scripts/service-worker-check.mjs scripts/fftcg-starter-utils.node.mjs && python -m unittest discover -s scripts -p test_*.py",
+    "test": "vitest run && node --test scripts/service-worker-check.mjs scripts/fftcg-starter-utils.node.mjs scripts/privacy-check.node.mjs && python -m unittest discover -s scripts -p test_*.py",
+    "privacy:check": "node scripts/privacy-check.mjs",
+    "privacy:staged": "node scripts/privacy-check.mjs --staged",
     "catalog:fftcg": "node scripts/import-fftcg-catalog.mjs",
     "catalog:union-arena": "node scripts/import-union-arena-catalog.mjs",
     "catalog:mario-sports-superstars": "node scripts/import-mario-sports-superstars-catalog.mjs",
@@ -18,7 +20,7 @@
     "catalog:mtg": "node scripts/import-mtg-final-fantasy-catalog.mjs",
     "audit:artwork": "node scripts/audit-artwork.mjs",
     "audit:vault-migration": "node scripts/verify-vault-migration.mjs",
-    "deploy:worker": "npm run build && wrangler deploy --config worker/wrangler.jsonc"
+    "deploy:worker": "npm run build && npm run privacy:check -- --include-build && wrangler deploy --config worker/wrangler.jsonc --keep-vars"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

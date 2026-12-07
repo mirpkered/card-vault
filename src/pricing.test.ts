@@ -21,7 +21,7 @@ describe('pricing data isolation and matching', () => {
     const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       expect(String(input)).toBe(SCRYFALL_COLLECTION_ENDPOINT);
       expect(init?.method).toBe('POST');
-      expect(JSON.parse(String(init?.body)).identifiers).toEqual([{ id: card.mtg!.scryfallId }]);
+      expect(JSON.parse(String(init?.body))).toEqual({ identifiers: [{ id: card.mtg!.scryfallId }] });
       return new Response(JSON.stringify({
         data: [{ id: card.mtg!.scryfallId, prices: { usd: '1.25', usd_foil: '3.40', usd_etched: null } }],
         not_found: [],
