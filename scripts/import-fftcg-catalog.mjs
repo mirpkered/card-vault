@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { numberedOpusSetForStarterNumber, parseOfficialStarterPage } from './fftcg-starter-utils.mjs';
+import { decodeEntities, numberedOpusSetForStarterNumber, parseOfficialStarterPage } from './fftcg-starter-utils.mjs';
 
 const browserUrl = 'https://fftcg.square-enix-games.com/na/card-browser';
 const apiUrl = 'https://fftcg.square-enix-games.com/na/get-cards';
@@ -155,7 +155,7 @@ for (const sourceCard of result.cards) {
   const starterSetName = numberedOpusSetForStarterNumber(sourceCard.code, setNames);
   const memberships = starterSetName ? [starterSetName] : sourceCard.set.filter((name) => knownSets.has(name));
   if (!memberships.length) throw new Error(`Card ${sourceCard.code} is not assigned to a listed set. No file was written.`);
-  const name = typeof sourceCard.name_en === 'string' ? sourceCard.name_en.trim() : '';
+  const name = typeof sourceCard.name_en === 'string' ? decodeEntities(sourceCard.name_en).replace(/\s+/g, ' ').trim() : '';
   const rarity = typeof sourceCard.rarity === 'string' ? sourceCard.rarity.trim() : '';
   const starterPageEntry = /^\d+-\d{3}S$/.test(sourceCard.code) ? starterPages.get(sourceCard.code) : undefined;
   const imageUrls = [...new Set([

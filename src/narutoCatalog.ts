@@ -35,6 +35,7 @@ export type NarutoCatalogUpdate = {
 
 export type NarutoCatalogUpdatePlan = {
   setsToAdd: number;
+  expectedCardCountUpdates: { setId: string; code: string; current: number | undefined; catalog: number }[];
   cardsToAdd: number;
   namesToFill: number;
   numbersToUpdate: number;
@@ -178,6 +179,7 @@ export function parseNarutoCatalogUpdate(value: unknown): NarutoCatalogUpdate {
 export function planNarutoCatalogUpdate(vault: VaultData, update: NarutoCatalogUpdate): NarutoCatalogUpdatePlan {
   const conflicts: string[] = [];
   let setsToAdd = 0;
+  const expectedCardCountUpdates: NarutoCatalogUpdatePlan['expectedCardCountUpdates'] = [];
   let cardsToAdd = 0;
   let namesToFill = 0;
   let numbersToUpdate = 0;
@@ -196,8 +198,13 @@ export function planNarutoCatalogUpdate(vault: VaultData, update: NarutoCatalogU
     if (!currentSet) setsToAdd++;
     else {
       if (currentSet.seriesId !== SERIES_ID) conflicts.push('Set ' + sourceSet.code + ' belongs to a different series.');
-      if (currentSet.expectedCardCount !== undefined && currentSet.expectedCardCount !== sourceSet.cardCount) {
-        conflicts.push('Set ' + sourceSet.code + ' has a different expected card count in this vault.');
+      if (currentSet.expectedCardCount !== sourceSet.cardCount) {
+        expectedCardCountUpdates.push({
+          setId: sourceSet.id,
+          code: sourceSet.code,
+          current: currentSet.expectedCardCount,
+          catalog: sourceSet.cardCount,
+        });
       }
     }
 
@@ -237,7 +244,7 @@ export function planNarutoCatalogUpdate(vault: VaultData, update: NarutoCatalogU
   const hasChanges = setsToAdd + cardsToAdd + namesToFill + numbersToUpdate + raritiesToFill
     + imagesToAdd + sourceNotesToRefresh > 0 || setMetadataChanges;
   return {
-    setsToAdd, cardsToAdd, namesToFill, numbersToUpdate, raritiesToFill, imagesToAdd,
+    setsToAdd, expectedCardCountUpdates, cardsToAdd, namesToFill, numbersToUpdate, raritiesToFill, imagesToAdd,
     sourceNotesToRefresh, customNamesToPreserve, customNumbersToPreserve, conflicts, hasChanges,
   };
 }
