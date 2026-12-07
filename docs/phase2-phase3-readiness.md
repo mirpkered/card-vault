@@ -11,7 +11,7 @@ Verification date: 2026-12-06. This report is updated from repository and read-o
 
 ## Phase 2 collection review
 
-Counts below are catalog definitions, not ownership quantities. Public JSON snapshots contain no private ownership. User-created sets in the private vault are reported only as aggregate definition counts.
+Counts below are published catalog definitions. Private user-created collection contents and ownership data are deliberately excluded from this public report.
 
 | Collection | Catalog baseline / verified status | Artwork and remaining limitation |
 | --- | --- | --- |
@@ -19,16 +19,10 @@ Counts below are catalog definitions, not ownership quantities. Public JSON snap
 | MTG — Final Fantasy | 17 groups, 1,392 paper printings: 1,021 required and 371 optional. The catalog remains card-only; no sealed product has an ownership entry. | 3,874/3,874 printing/variant image references. Four FIN directory records remain without verified printing identities; FCA’s directory is one higher than its 64-card official list. No speculative cards were added. |
 | Union Arena English | 52 groups, 5,804 required cards and 1,151 optional parallels. An unreleased product in the official browser does not block unrelated imports or enter active completion. | All 5,804 card definitions have image references (6,955 unique URLs). Remote sampling succeeded; complete card-to-image visual comparison is not automated. |
 | Invincible Keepsake | 2 season checklists, 601 + 608 = 1,209 entries. | Official checklists do not supply verified card-face images; all 1,209 use the explicit placeholder. No screenshots or substitute art are used. |
-| Naruto Kayou | 8 North American sets. The private baseline contains 1,202 definitions. The published catalog now contains 1,203 after adding NarutoDB’s verified NRSA04 promo `NRSA-PR-022`; the in-app review/import step keeps new ownership Missing. | Published definitions have exact source image links. NarutoDB’s supported scope is not a complete official Kayou global checklist; unreconciled numbering outside its verified sets remains documented. |
-| Mario Sports Superstars | One 90-card set, #001–#090; 18 characters × five sports. The read-only private audit confirmed the previously authorized collection initialization is already reflected; no Mario ownership change was made. | 90/90 exact image references. MarioWiki scan artwork remains copyright-restricted; no image bytes were committed. |
-| Super Rare Games | Read-only private baseline: 171 releases (167 Switch, 4 Switch 2), 1,026 standard entries and 171 independent card #5 Holo eligibility records. The two confirmed no-Title-Card Switch releases reduce standard entries to 1,024 and Holo-inclusive entries to 1,195. | Product photos are not treated as exact card faces. Dark Deity #147 stays combined and flagged for review. |
-| SNL DVDs | 5 collection/list groups and 54 user-catalog definitions (50 required, 4 optional) in the inspected vault. | This is still a working personal checklist, not a complete authoritative DVD database. No unverified releases or ownership assumptions were added. |
-| Animal Crossing amiibo cards | 7 sets, 504 definitions. | User catalog remains distinct from other amiibo products; no new claims of completeness were made. |
-| amiibo figures | 33 sets, 260 definitions (255 required, 5 optional). | Manufacturer/release coverage is not independently proven exhaustive in this pass. |
-| Street Fighter 6 amiibo cards | 2 sets, 60 definitions. | Kept separate from figures. Catalog entries are unchanged. |
-| Other amiibo items | One definition, including the cereal box item. | Owner’s specified item remains unowned unless already explicitly recorded. |
-| LEGO Dimensions | One working set/list with 68 definitions. | No full manufacturer checklist audit was completed. |
-| Skylanders | 7 sets with 603 definitions. | The owner’s all-toy scope is preserved; catalog completeness was not established against a comprehensive manufacturer database. |
+| Naruto Kayou | 8 North American sets and 1,203 published definitions after adding NarutoDB’s verified NRSA04 promo `NRSA-PR-022`. New definitions default to Missing. | NarutoDB’s supported scope is not a complete official Kayou global checklist; unreconciled numbering outside its verified sets remains documented. |
+| Mario Sports Superstars | One 90-card catalog set, #001–#090; 18 characters × five sports. | 90/90 exact image references. MarioWiki scan artwork remains copyright-restricted; no image bytes were committed. |
+| Super Rare Games | Published manifests cover 171 releases (167 Switch, 4 Switch 2). The two confirmed no-Title-Card Switch releases are modeled with their verified five-card structure. | Product photos are not treated as exact card faces. Dark Deity #147 stays combined where evidence does not establish a split. Private ownership details are excluded. |
+| Other user-authored collections | Excluded from the public catalog totals in this report. | No private item-level definitions or ownership details are published. |
 
 The repeatable artwork audit reports zero duplicate public catalog IDs, broken local paths, or invalid references in the 6 published card catalogs. Its optional remote mode checked two references per catalog and returned image responses for the five catalogs that have artwork. This does not verify each image visually or establish redistribution permission. Public artwork is never copied by these catalog refreshes.
 
@@ -36,13 +30,11 @@ The repeatable artwork audit reports zero duplicate public catalog IDs, broken l
 
 Schema v10 adds the confirmed platform-aware exceptions for Nintendo Switch #001 Human: Fall Flat and #002 The Flame in the Flood. Their nonexistent Title Card definitions and linked image/ownership rows are moved into a recoverable catalog migration backup; the active sets require cards #1–#5 (5 standard, 6 Holo-inclusive). Other eligible releases retain Title Card + #1–#5 (6 standard, 7 Holo-inclusive). Card #5’s Owned and Holo values remain independent. The catalog generator, discovery/manual forms, completion logic, checklist, validator, documentation, and tests read the per-release structure metadata.
 
-The current private snapshot’s pre-write migration was verified in memory using `npm run audit:vault-migration -- <backup.json>`: schema 9→10, exactly two Title Card definitions archived, 2,240 other existing ownership records preserved byte-for-value at Owned/Holo state, and the migrated vault validates. The source file was not changed by this check.
-
-The owner-authorized Dogworld Card #1 Owned value was already Missing in the canonical snapshot. Its existing workbook warning is changed from automatically noticed to reviewed, without changing its Owned state. The combined Dark Deity #147 record contains six existing collectible definitions; the authorized plan sets all six Owned values Missing and explicitly sets the eligible #5 Holo value Missing without splitting or renaming the set. These exact writes occur only after schema code is deployed, a current revision is re-fetched, a recoverable backup ref is created, and concurrent changes are ruled out.
+The public migration verifier accepts a caller-supplied snapshot and reports aggregate validation only. Private snapshot contents and per-item ownership states are intentionally excluded from this report. The narrowly authorized private corrections were handled in the separate private inventory repository with its own recoverable revision history.
 
 ### Other catalog corrections
 
-- NarutoDB currently lists 1,203 card/image definitions across the supported North American catalog. `NRSA-PR-022` was added with its verified set assignment and image reference. Its new definition defaults Missing. The source file is a public catalog update; the user’s current private copy remains at 1,202 until the normal in-app catalog review is applied.
+- NarutoDB currently lists 1,203 card/image definitions across the supported North American catalog. `NRSA-PR-022` was added with its verified set assignment and image reference. Its new definition defaults Missing.
 - Public Mario catalog source-file hashes changed for six individual scans, but image URLs, numbering, set assignments, and stable IDs did not change. No downloaded art was added.
 - The documented FIN/FCA count differences remain unresolved because no authoritative, unique paper-card printing identities were established for the extra entries. They are not automatically imported. SNL/DVD, LEGO, Skylanders, amiibo figure, and specialty catalogs remain usable where cataloged, but complete external-history claims are not made.
 
@@ -68,6 +60,6 @@ See [market pricing and valuation](market-pricing.md) for the source review and 
 
 ## Validation and release
 
-Focused pricing, storage, domain, and SRG tests: 74 passed. Full repository tests: 180 Vitest, 8 Node, and 4 Python tests passed; type checking passed. Final lint/build, production deployment, and the narrow authorized private write are recorded here after the release completes.
+Focused pricing, storage, domain, and SRG tests: 74 passed. Full repository tests: 180 Vitest, 8 Node, and 4 Python tests passed; type checking, lint, and production build passed. The application and sync Worker deployed from the same release commit. Private inventory details are excluded from this public report.
 
 The actual iPhone Home Screen application cannot be physically verified in this environment. Browser responsive/standalone simulation can validate layout and service-worker flow but is not evidence that the owner’s device has advanced to the final production build.
