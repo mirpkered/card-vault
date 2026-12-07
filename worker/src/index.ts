@@ -174,9 +174,26 @@ function retryDelayMs(retryAfter: string | null, attempt: number): number {
 async function startDeviceFlow(request: Request, env: Env): Promise<Response> {
   assertSameOrigin(request);
   const form = new URLSearchParams({ client_id: env.GITHUB_APP_CLIENT_ID!, scope: 'offline_access' });
-  const response = await fetch('https://github.com/login/device/code', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
+  let response: Response;
+  try {
+    response = await fetch('https://github.com/login/device/code', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
+  } catch {
+    throw new ServiceError('Could not reach GitHub sign-in. Check the connection and try again.', 502, 'github_sign_in_unreachable');
+  }
   const result = await response.json().catch(() => null) as Record<string, unknown> | null;
-  if (!response.ok || typeof result?.device_code !== 'string' || typeof result.user_code !== 'string') throw new ServiceError('GitHub could not create a sign-in code. Confirm Device Flow is enabled in the GitHub App settings.', 502, 'device_flow_unavailable');
+  if (!response.ok || typeof result?.device_code !== 'string' || typeof result.user_code !== 'string') {
+    const providerError = typeof result?.error === 'string' ? result.error : '';
+    if (response.status === 429 || providerError === 'rate_limit_exceeded') {
+      throw new ServiceError('GitHub is temporarily limiting sign-in code requests. Wait a few minutes, then try again.', 503, 'github_sign_in_rate_limited');
+    }
+    if (providerError === 'device_flow_disabled') {
+      throw new ServiceError('GitHub reports Device Flow is disabled for the app used by this Worker. Confirm the deployed Worker is using the intended GitHub App, where Device Flow is enabled.', 502, 'device_flow_disabled');
+    }
+    if (providerError === 'incorrect_client_credentials' || providerError === 'invalid_client') {
+      throw new ServiceError('GitHub rejected the Worker’s app identifier. Verify that its configured Client ID matches the intended Collect Everything Private Sync GitHub App.', 502, 'github_app_client_id_rejected');
+    }
+    throw new ServiceError(`GitHub could not start device sign-in (HTTP ${response.status}). Verify the Worker’s app configuration and try again.`, 502, 'device_flow_unavailable');
+  }
   return json({ deviceCode: result.device_code, userCode: result.user_code, verificationUri: 'https://github.com/login/device', expiresIn: Number(result.expires_in) || 900, interval: Number(result.interval) || 5 });
 }
 

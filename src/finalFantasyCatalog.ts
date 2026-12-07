@@ -3,6 +3,7 @@ import {
   fullArtBonusCardId,
   validateCatalog,
   type CardVariant,
+  type CardSet,
   type Franchise,
   type Publisher,
   type Series,
@@ -71,6 +72,37 @@ const SET_NAMES = [
   'Dreamlike Oceans', 'Blissful Eternity', 'Memories of Life', 'Boss Deck Chaos',
   'Boss Deck FFVII', 'Dissidia Collection Set', 'Legacy Collection',
 ];
+
+const FINAL_FANTASY_SET_ORDER = new Map<string, number>(
+  SET_NAMES.map((name, index) => [setId(name), index < 14 ? index : index + 100] as const),
+);
+
+function romanValue(value: string): number {
+  const values: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let total = 0;
+  for (let index = 0; index < value.length; index++) {
+    const current = values[value[index].toUpperCase()] ?? 0;
+    const next = values[value[index + 1]?.toUpperCase()] ?? 0;
+    total += current < next ? -current : current;
+  }
+  return total;
+}
+
+/** Sort FFTCG set-picker entries by the official catalog order, including future Opus releases. */
+export function sortFinalFantasySets<T extends Pick<CardSet, 'id' | 'name'>>(sets: T[]): T[] {
+  const order = (set: T): number => {
+    const known = FINAL_FANTASY_SET_ORDER.get(set.id);
+    if (known !== undefined) return known;
+    const opus = /^Opus ([IVXLCDM]+)$/i.exec(set.name);
+    if (opus) return romanValue(opus[1]) - 1;
+    return SET_NAMES.length + 1000;
+  };
+  return sets.map((set, index) => ({ set, index, order: order(set) }))
+    .sort((left, right) => left.order - right.order
+      || (left.order >= SET_NAMES.length + 1000 ? left.set.name.localeCompare(right.set.name) : 0)
+      || left.index - right.index)
+    .map(({ set }) => set);
+}
 
 function slugify(value: string) {
   return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')

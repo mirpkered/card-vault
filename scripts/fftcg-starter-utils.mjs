@@ -13,7 +13,7 @@ export function numberedOpusSetForStarterNumber(number, setNames = NUMBERED_OPUS
   return setNames[Number(match[1]) - 1] ?? null;
 }
 
-function decodeEntities(value) {
+export function decodeEntities(value) {
   return value.replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'").replace(/&#x27;/gi, "'").replace(/&#8217;/gi, '’')
     .replace(/&#8211;/gi, '–').replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
