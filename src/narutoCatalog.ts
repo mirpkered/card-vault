@@ -55,7 +55,7 @@ const EXPECTED_SETS: ExpectedSet[] = [
   { code: 'NREA01', title: 'Earth Scroll', cardCount: 132, trackedByDefault: false, rarityCounts: { AR: 10, SP: 4, CR: 4, MR: 4, UR: 15, SSR: 24, SR: 20, R: 50, PR: 1 } },
   { code: 'NREA02', title: 'Earth Scroll 2', cardCount: 133, trackedByDefault: true, rarityCounts: { CR: 4, '◇UR': 4, AR: 10, MR: 4, UR: 15, SSR: 25, SR: 20, R: 50, PR: 1 } },
   { code: 'NRCCNA', title: 'Ninja Age', cardCount: 110, trackedByDefault: false, rarityCounts: { '◇QR': 1, '◇XR': 7, '◇MR': 2, QR: 9, XR: 6, MR: 8, SP: 11, PTR: 20, UR: 22, SSR: 20, PR: 2, '◇PR': 2 } },
-  { code: 'NRSA04', title: 'Chapter Jin 4', cardCount: 186, trackedByDefault: false, rarityCounts: { SE: 4, '◇SP': 8, SP: 8, AR: 8, BP: 5, MR: 8, PU: 6, HR: 20, '◇UR': 12, UR: 24, SSR: 13, SR: 20, R: 50 } },
+  { code: 'NRSA04', title: 'Chapter Jin 4', cardCount: 187, trackedByDefault: false, rarityCounts: { SE: 4, '◇SP': 8, SP: 8, AR: 8, BP: 5, MR: 8, PU: 6, HR: 20, '◇UR': 12, UR: 24, SSR: 13, SR: 20, R: 50, PR: 1 } },
   { code: 'NREA03', title: 'Earth Scroll 3', cardCount: 123, trackedByDefault: true, rarityCounts: { CR: 4, SP: 4, MR: 4, UR: 15, SSR: 25, SR: 20, R: 50, PR: 1 } },
 ];
 const SERIES_ID = 'series:kayou-naruto';

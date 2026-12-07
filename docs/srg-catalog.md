@@ -11,13 +11,13 @@ The series ID is `series:srg-switch`. It contains two platform collections:
 | Nintendo Switch | `set:srg-switch:nintendo-switch-releases` | Official `TC#` number |
 | Nintendo Switch 2 | `set:srg-switch:nintendo-switch-2` | Official `SW2 TC#` number |
 
-Each game is a release set below exactly one platform parent. Release IDs include platform, official release number, and a normalized game-title slug, for example `set:srg-switch:nintendo-switch:tc-152-out-of-sight`. Switch #001 and Switch 2 #001 therefore cannot collide. Two games that share an official number have separate set IDs and card IDs but retain the same displayed number. The UI formats numbered titles as `#001 - Game Title` and sorts numerically; ties use the game-title order represented in the official combined product name.
+Each game is a release set below exactly one platform parent. Release IDs include platform, official release number, and a normalized game-title slug, for example `set:srg-switch:nintendo-switch:tc-152:out-of-sight`. Switch #001 and Switch 2 #001 therefore cannot collide. Two games that share an official number have separate set IDs and card IDs but retain the same displayed number. The UI formats numbered titles as `#001 - Game Title` and sorts numerically; ties use the game-title order represented in the official combined product name.
 
 Migrated workbook card IDs are retained even when their old aggregate set is replaced by per-game child sets. Archived source rows, tracked state, ownership, Holo values, source markers, image variants, and image URLs are retained. `src/srgLegacyReleaseCorrections.ts` reconciles the 154 legacy release names against Super Rare Games' official Switch release catalog and trading-card pages. It assigns official numbers #001–#151 and applies verified title corrections without changing card IDs or ownership. The legacy games that share one card release number remain separate sets under #052, #093, and #112. For products with separate official numbers such as #107/108, each game keeps its own number. The combined Dark Deity record remains one #147 set with `sourceVerification: "review"`; no ownership is split or inferred. A legacy source title without a verified mapping stays in place and is flagged for review rather than guessed.
 
 ## Card structure and completion
 
-Every Switch and Switch 2 release uses catalog metadata declaring:
+Every release uses catalog metadata declaring:
 
 ```json
 {
@@ -27,9 +27,9 @@ Every Switch and Switch 2 release uses catalog metadata declaring:
 }
 ```
 
-The Title Card and cards #1–#5 each have their own regular `Owned` value. Card #5 additionally permits an independent `Holo` value. The Title Card is one of the six required standard cards. Standard completion is owned regular definitions / 6; Holo progress is owned Holo variants / 1; Holo-inclusive completion counts all seven collectible versions. These measures are independent per release and platform. A release excluded from tracking or marked archived does not contribute to active progress.
+The Title Card and cards #1–#5 each have their own regular `Owned` value where a Title Card exists. Card #5 additionally permits an independent `Holo` value. Nintendo Switch releases #001 Human: Fall Flat and #002 The Flame in the Flood are explicit catalog exceptions: the official releases have no Title Card, so their structures use `titleCard: false`, standard completion is 5, and Holo-inclusive completion is 6. Every other supported release currently uses the Title Card plus cards #1–#5: standard completion is 6, Holo progress is 1, and Holo-inclusive completion is 7. Completion denominators are derived from required card definitions and the declared structure, not hardcoded across platforms. A release excluded from tracking or marked archived does not contribute to active progress.
 
-The generator, manual form, discovery import, validator, and tests all use this structure. New definitions have no ownership row and therefore start Missing. Idempotent re-imports do not reset ownership.
+The release generator, manual form, discovery import, validator, and tests all use platform-aware structure metadata. Switch #001 and #002 automatically omit the Title Card; Switch 2 #001 remains eligible for a Title Card. New definitions have no ownership row and therefore start Missing. Idempotent re-imports do not reset ownership. Schema v10 migrates v9 snapshots, removes the two nonexistent active Title Card definitions (including their active ownership/image rows), and retains those removed records in `catalogMigrationBackups` for recovery. It preserves every other Owned and Holo value.
 
 ## Official source and on-demand updates
 
@@ -56,7 +56,7 @@ The comparison groups by stable release-set ID, not display title or array posit
 - **Catalog additions:** release sets with no row in the historical workbook, including later Switch and Switch 2 releases. They are not workbook discrepancies.
 - **Resolved discrepancies:** conflicts that the collector reviewed or that now agree with current ownership. They remain visible and can be reopened.
 
-The collector can open each affected card, use its existing Owned control, and separately mark the historical conflict reviewed. Marking a discrepancy reviewed changes only its audit decision. It never changes Owned or Holo. The first time an actionable conflict is detected, an automatic `noticed` audit record is saved so an ownership correction can move it into resolved history. Explicit review or reopen actions always take precedence over automatic observations when devices synchronize. These records are stored as optional `srgWorkbookReviewDecisions` on the schema-v9 vault so the currently deployed sync Worker and older v9 backups remain compatible. They are included in JSON backups and synchronization; merge retains the latest explicit `updatedAt` decision by stable discrepancy ID. Reopening a decision restores the warning when the marker still conflicts. The original migration archive remains untouched.
+The collector can open each affected card, use its existing Owned control, and separately mark the historical conflict reviewed. Marking a discrepancy reviewed changes only its audit decision. It never changes Owned or Holo. The first time an actionable conflict is detected, an automatic `noticed` audit record is saved so an ownership correction can move it into resolved history. Explicit review or reopen actions always take precedence over automatic observations when devices synchronize. These records are stored as optional `srgWorkbookReviewDecisions`, included in JSON backups and synchronization; merge retains the latest explicit `updatedAt` decision by stable discrepancy ID. Reopening a decision restores the warning when the marker still conflicts. The original ownership migration archive remains untouched.
 
 The importer continues to retain source rows, marker colors, and card-level ownership for traceability. New catalog releases do not need workbook rows or color markers. Keep workbook comparison informational and never initialize ownership from a release-level color.
 
@@ -66,7 +66,7 @@ If one official product represents multiple games, each game is a separate set w
 
 ## Reviewed migration warnings
 
-Warnings are derived from immutable migration backup records and use a stable ID based on warning type and card ID. The user can navigate to and inspect the collectible, then acknowledge the warning. Acknowledgments are kept in `ownershipMigrationAcknowledgments`, included in schema-v9 JSON backup/restore, and unioned during supported sync merges. Acknowledgment changes no ownership and does not delete the migration backup. Only unresolved warnings appear in the dashboard.
+Warnings are derived from immutable migration backup records and use a stable ID based on warning type and card ID. The user can navigate to and inspect the collectible, then acknowledge the warning. Acknowledgments are kept in `ownershipMigrationAcknowledgments`, included in JSON backup/restore, and unioned during supported sync merges. Acknowledgment changes no ownership and does not delete the migration backup. Only unresolved warnings appear in the dashboard.
 
 ## Images and rights
 

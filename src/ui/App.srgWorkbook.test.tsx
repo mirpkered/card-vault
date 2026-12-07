@@ -16,7 +16,7 @@ function deleteLocalVault(): Promise<void> {
 
 async function seedWorkbookConflict() {
   const vault = emptyVault();
-  const added = addSrgRelease(vault.catalog, { platformId: 'nintendo-switch', releaseNumber: '001', gameTitle: 'Example Release', sourceVerification: 'official' });
+  const added = addSrgRelease(vault.catalog, { platformId: 'nintendo-switch', releaseNumber: '003', gameTitle: 'Example Release', sourceVerification: 'official' });
   const setId = added.set.id;
   const cards = added.catalog.cards.filter((card) => card.setId === setId);
   const catalog = {
@@ -47,7 +47,7 @@ describe('Super Rare Games workbook reconciliation UI', () => {
     expect(compareSrgWorkbook(preloaded.catalog, preloaded.catalog.ownership).actionableDiscrepancies).toHaveLength(1);
     render(<App/>);
     fireEvent.click((await screen.findAllByRole('button', { name: /Super Rare Games/ }))[0]);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Select Super Rare Games release' }), { target: { value: 'set:srg-switch:nintendo-switch:tc-001:example-release' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Select Super Rare Games release' }), { target: { value: 'set:srg-switch:nintendo-switch:tc-003:example-release' } });
     expect(await screen.findByText('Workbook review')).toBeInTheDocument();
     expect(screen.getByText(/5 of 6 owned/)).toBeInTheDocument();
     await waitFor(async () => expect((await loadVault()).srgWorkbookReviewDecisions?.[0].status).toBe('noticed'));
@@ -70,7 +70,7 @@ describe('Super Rare Games workbook reconciliation UI', () => {
     expect(within(dialog).getByText('Resolved discrepancies')).toHaveTextContent('1');
 
     const saved = await loadVault();
-    const title = saved.catalog.cards.find((card) => card.setId.startsWith('set:srg-switch:nintendo-switch:tc-001:') && card.number === 'Title');
+    const title = saved.catalog.cards.find((card) => card.setId.startsWith('set:srg-switch:nintendo-switch:tc-003:') && card.number === 'Title');
     expect(title).toBeDefined();
     expect(saved.catalog.ownership.find((record) => record.cardId === title?.id)?.owned ?? false).toBe(false);
     expect(saved.srgWorkbookReviewDecisions).toHaveLength(1);

@@ -33,7 +33,7 @@ The new shell and its hashed JavaScript/CSS bundles are precached together so a 
 
 ## Ownership and catalog schema
 
-`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus `ownershipMigrationBackups`, `ownershipMigrationAcknowledgments`, and optional Super Rare Games workbook review decisions. Schema v9 is current; workbook decisions are a backward-compatible v9 extension so existing sync services and older v9 backups remain readable.
+`src/domain.ts` defines the TypeScript model and validation. JSON backups use a versioned envelope: `schemaVersion`, `updatedAt`, and `catalog`, plus ownership and catalog migration archives, acknowledgments, and optional Super Rare Games workbook review decisions. Schema v10 migrates v9 vaults without changing existing Owned/Holo values; removed non-existent Title Card definitions are preserved in a recoverable catalog migration archive.
 
 The catalog separates publishers, franchises, series, sets/lists, canonical collectible definitions, image variants and sources, and ownership. IDs are stable and namespaced, for example `publisher:kayou`, `set:kayou-naruto-nrea02`, and `set:kayou-naruto-nrea02:01`. A card number or title is never a global ID. Sets need not define rarity.
 
@@ -51,7 +51,7 @@ An absent ownership record is Missing. Extra artwork variants do not create addi
 
 The Holo key is valid only for card number 5 in a release set below either stable SRG platform collection. Eligibility depends on the Super Rare series ID, platform parent, release-set metadata, and numbered slot, not display names or array order. No other variant controls are exposed.
 
-Standard progress counts unique required collectible definitions: Owned entries / required entries. Duplicates, artwork variants, or quantities do not affect completion. Optional Full Art entries remain collectible and searchable but are excluded from required set totals. SRG standard progress counts the Title Card and cards #1–#5 (6 total) per release. Full completion counts those six regular cards plus card #5 Holo (7 total); Holo progress is also shown separately. Switch and Switch 2 progress remain independent, with a combined parent total available.
+Standard progress counts unique required collectible definitions: Owned entries / required entries. Duplicates, artwork variants, or quantities do not affect completion. Optional Full Art entries remain collectible and searchable but are excluded from required set totals. Super Rare Games standard progress normally counts the Title Card and cards #1–#5 (6 total) per release. Nintendo Switch releases #001 Human: Fall Flat and #002 The Flame in the Flood are verified exceptions with no Title Card and therefore require five regular cards. Full completion adds the independent card #5 Holo (normally 7 total; 6 for those two exceptions); Holo progress is also shown separately. Switch and Switch 2 progress remain independent, with a combined parent total available.
 
 **Permanent architecture rule:** future collections use the shared Boolean Owned model. Do not add Personal, duplicate, incoming, quantity, or version-specific ownership fields or controls without explicit approval. Future artwork variants select a representation, not extra ownership. A collection-specific owned variant must be explicitly modeled and validated like the SRG Holo exception, keyed by stable IDs.
 
@@ -80,7 +80,7 @@ Invalid or conflicting records stop import/sync review rather than overwriting t
 
 ## Super Rare Games catalog
 
-Super Rare Games has one parent collection with independent **Nintendo Switch** and **Nintendo Switch 2** platform sets. Existing Switch releases #001–#151 are reconciled to official release numbers and titles during the supported schema migration; new verified releases include Switch #152–#164 and Switch 2 #001–#004. New entries start Missing. Each release uses Title Card plus cards #1–#5; card #5 also supports independent Holo ownership. Games that share one official card release number remain separate game sets under that number, each with its own cards, ownership, and progress. The existing combined Dark Deity set remains flagged for review and is not split. See [docs/srg-catalog.md](docs/srg-catalog.md) for the legacy correction map and source details.
+Super Rare Games has one parent collection with independent **Nintendo Switch** and **Nintendo Switch 2** platform sets. Existing Switch releases #001–#151 are reconciled to official release numbers and titles during the supported schema migration; new verified releases include Switch #152–#164 and Switch 2 #001–#004. New entries start Missing. Each release has cards #1–#5 and normally a Title Card; confirmed exceptions are Switch #001 Human: Fall Flat and Switch #002 The Flame in the Flood. Card #5 also supports independent Holo ownership. Games that share one official card release number remain separate game sets under that number, each with its own cards, ownership, and progress. The existing combined Dark Deity set remains flagged for review and is not split. See [docs/srg-catalog.md](docs/srg-catalog.md) for the legacy correction map and source details.
 
 Use **Check for New Releases** to query public Shopify product feeds through the same-origin Worker API. Individual trading-card listings, including sold-out listings, can be previewed and added; game products, bundles, and multi-pack listings are excluded. Possible numbering gaps are review hints only and never generate records. **Add New Card Set** is the manual fallback. Catalog additions preserve existing set/card IDs and ownership, and new definitions default to Missing. The app stores the last successful check time locally and in sync snapshots. See [docs/srg-catalog.md](docs/srg-catalog.md) for schema, identity, source, and maintenance details.
 
@@ -98,6 +98,10 @@ npm run build
 `npm test` runs the Vitest suite, a Node service-worker lifecycle simulation (including the legacy v9 cache transition), and the Python importer tests for Super Rare workbook and Naruto package conversion. `npm run lint` checks the application, worker, and scripts with ESLint.
 
 `npm run audit:artwork` checks public catalog image references, duplicate IDs, and local image paths; add `-- --remote --samples=2` to make a small, rate-limited image-response sample. See [the 2026-12-05 stabilization and reconciliation report](docs/stabilization-baseline-2026-12-05.md) for the audited catalog totals, known limits, and production baseline.
+
+Before migrating an external backup, run `npm run audit:vault-migration -- path/to/backup.json`. It applies the migration in memory, validates the result, checks that unrelated Owned/Holo values remain identical, and prints aggregate counts only; it does not write to the supplied file.
+
+See [the Phase 2 verification and Phase 3 pricing report](docs/phase2-phase3-readiness.md) for this release’s catalog gate and [market pricing notes](docs/market-pricing.md) for provider coverage and calculation limits.
 
 ## GitHub Pages and PWA
 
@@ -131,7 +135,7 @@ python scripts/import_srg_workbook.py "/path/to/Super Rare Card Intentory.xlsx" 
 
 The public Naruto catalog is built from NarutoDB's North American Kayou set list and eight set pages. `python scripts/build_naruto_catalog.py` validates expected set counts, rarity totals, IDs, numbers, names, and image hosts before writing `public/naruto-catalog.json`. The public file contains catalog metadata and remote image URLs, not ownership.
 
-The Naruto update adds all eight sets and verified card definitions. NREA02 and NREA03 retain their visibility choices; other sets start hidden. New definitions are Missing. The provisional inventory converter validates the user-provided ZIP and emits a schema-8 transfer backup with Boolean ownership and a private legacy source archive; the app migrates it to the current schema on import:
+The Naruto update adds all eight sets and verified card definitions. The current snapshot contains 1,203 cards: the NRSA04 source list now includes the separately numbered `NRSA-PR-022` promo alongside its 186 numbered-set entries. This promo is sourced as NRSA04 by NarutoDB and cross-listed by specialist checklists; the catalog keeps its printed promo identity and rarity. NREA02 and NREA03 retain their visibility choices; other sets start hidden. New definitions are Missing. The provisional inventory converter validates the user-provided ZIP and emits a schema-8 transfer backup with Boolean ownership and a private legacy source archive; the app migrates it to the current schema on import:
 
 ```sh
 python scripts/import_naruto_package.py "/path/to/card-vault-naruto-import-package.zip" private-data/card-vault-naruto-import.json
@@ -183,3 +187,7 @@ The importer reads only the number, name, and card-type columns from the two Kee
 ## Magic: The Gathering — Final Fantasy
 
 The scoped MTG catalog contains individual physical paper-card printings only; sealed products are never collectible entries. See [the catalog scope, sources, discrepancy notes, and refresh procedure](docs/mtg-final-fantasy-catalog.md). The reproducible Scryfall snapshot builder is `npm run catalog:mtg`; normal app use reads the static catalog and does not make live API requests.
+
+## Market estimates and collection value
+
+The initial pricing integration covers exact Scryfall printings in tracked Magic: The Gathering — Final Fantasy sets. Prices refresh automatically when the app starts, returns to the foreground, or reconnects after a day has elapsed, and can be refreshed manually. The current cache stays in that browser’s IndexedDB, separate from ownership, GitHub sync, and backups. The calculation and provider limits are documented in [market pricing and valuation](docs/market-pricing.md).

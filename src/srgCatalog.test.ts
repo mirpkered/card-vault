@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addSrgRelease, cardStatus, emptyVault, initialVault, isHoloOwned, isSrgHoloEligible, migrateVault, migrationWarningId,
-  SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SET_ID, SRG_SWITCH2_SET_ID,
-  sortSrgCards, sortSrgReleaseSets, unresolvedMigrationWarnings,
+  addSrgRelease, buildMissingChecklist, cardStatus, completion, emptyVault, initialVault, isHoloOwned, isSrgHoloEligible, migrateVault, migrationWarningId,
+  SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SET_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease,
+  sortSrgCards, sortSrgReleaseSets, superRareFullCompletion, unresolvedMigrationWarnings,
 } from './domain';
 import { addVerifiedSrgDiscoveryItem, fetchSrgOfficialCatalog, parseSrgShopifyProducts, planSrgDiscovery, srgCatalogGapWarnings, validateSrgDiscoveryResult } from './srgCatalog';
 import { legacySrgReleaseCorrections } from './srgLegacyReleaseCorrections';
@@ -72,12 +72,91 @@ describe('Super Rare Games platform catalog', () => {
     expect(sw2.set.parentSetId).toBe(SRG_SWITCH2_SET_ID);
     for (const { catalog, set } of [sw, sw2]) {
       const cards = catalog.cards.filter((card) => card.setId === set.id);
-      expect(cards).toHaveLength(6);
-      expect(cards.map((card) => card.number).sort()).toEqual(['1', '2', '3', '4', '5', 'Title'].sort());
+      const shouldHaveTitle = set.platformId === 'nintendo-switch-2';
+      expect(cards).toHaveLength(shouldHaveTitle ? 6 : 5);
+      expect(cards.map((card) => card.number).sort()).toEqual(['1', '2', '3', '4', '5', ...(shouldHaveTitle ? ['Title'] : [])].sort());
       expect(cards.filter((card) => isSrgHoloEligible(card, catalog.sets)).map((card) => card.number)).toEqual(['5']);
       expect(catalog.ownership.some((record) => cards.some((card) => card.id === record.cardId))).toBe(false);
-      expect(set.cardStructure).toMatchObject({ titleCard: true, numberedCards: ['1', '2', '3', '4', '5'], holoNumbers: ['5'] });
+      expect(set.cardStructure).toMatchObject({ titleCard: shouldHaveTitle, numberedCards: ['1', '2', '3', '4', '5'], holoNumbers: ['5'] });
     }
+  });
+
+  it('omits Title Cards only from Nintendo Switch #001 and #002 and includes them in Switch 2 releases', () => {
+    expect(srgCardStructureForRelease('nintendo-switch', '1').titleCard).toBe(false);
+    expect(srgCardStructureForRelease('nintendo-switch', '002').titleCard).toBe(false);
+    expect(srgCardStructureForRelease('nintendo-switch', '003').titleCard).toBe(true);
+    expect(srgCardStructureForRelease('nintendo-switch-2', '001').titleCard).toBe(true);
+    const first = addSrgRelease(emptyVault().catalog, { platformId: 'nintendo-switch', releaseNumber: '001', gameTitle: 'Human: Fall Flat' });
+    const second = addSrgRelease(first.catalog, { platformId: 'nintendo-switch', releaseNumber: '002', gameTitle: 'The Flame in the Flood' });
+    expect(first.catalog.cards.filter((card) => card.setId === first.set.id)).toHaveLength(5);
+    expect(second.catalog.cards.filter((card) => card.setId === second.set.id)).toHaveLength(5);
+    expect(first.set.expectedCardCount).toBe(5);
+    expect(second.set.expectedCardCount).toBe(5);
+  });
+
+  it('uses five standard entries and one Holo variant for Switch releases #001 and #002', () => {
+    for (const [releaseNumber, gameTitle] of [['001', 'Human: Fall Flat'], ['002', 'The Flame in the Flood']] as const) {
+      const { catalog, set } = addSrgRelease(emptyVault().catalog, { platformId: 'nintendo-switch', releaseNumber, gameTitle });
+      const cards = catalog.cards.filter((card) => card.setId === set.id);
+      expect(cards.map((card) => card.number).sort()).toEqual(['1', '2', '3', '4', '5']);
+      expect(completion(cards, catalog.ownership)).toEqual({ owned: 0, total: 5, percent: 0 });
+      expect(superRareFullCompletion(cards, catalog.ownership, catalog.sets)).toMatchObject({ owned: 0, total: 6, percent: 0, holoOwned: 0, holoTotal: 1 });
+      const checklist = buildMissingChecklist(cards, catalog.sets, catalog.ownership);
+      expect(checklist).not.toContain('Title Card');
+      expect(checklist).toContain('[ ] Card #5 Holo');
+      for (const number of ['1', '2', '3', '4', '5']) expect(checklist).toContain(`Card #${number}`);
+
+      const standardOwnership = cards.map((card) => ({ cardId: card.id, owned: true, updatedAt: 'test' }));
+      expect(completion(cards, standardOwnership)).toEqual({ owned: 5, total: 5, percent: 100 });
+      expect(superRareFullCompletion(cards, standardOwnership, catalog.sets)).toMatchObject({ owned: 5, total: 6, percent: 83, holoOwned: 0, holoTotal: 1 });
+    }
+  });
+
+  it('migrates schema-v9 Title Cards out of the two confirmed exceptions while retaining recoverable records and other ownership', () => {
+    const old = emptyVault() as unknown as { schemaVersion: number; updatedAt: string; catalog: any; ownershipMigrationBackups: any[]; ownershipMigrationAcknowledgments: string[] };
+    old.schemaVersion = 9;
+    for (const [platformId, releaseNumber, title] of [
+      ['nintendo-switch', '001', 'Human: Fall Flat'],
+      ['nintendo-switch', '002', 'The Flame in the Flood'],
+      ['nintendo-switch', '003', 'A release with a Title Card'],
+      ['nintendo-switch-2', '001', 'Switch 2 release'],
+    ] as const) {
+      const added = addSrgRelease(old.catalog, { platformId, releaseNumber, gameTitle: title });
+      const release = added.catalog.sets.find((set: { id: string }) => set.id === added.set.id)!;
+      const titleId = `${release.id}:title`;
+      if (!added.catalog.cards.some((card: { id: string }) => card.id === titleId)) {
+        added.catalog.cards.push({ id: titleId, setId: release.id, number: 'Title', slot: 'title', name: 'Title Card' });
+      }
+      release.cardStructure = { titleCard: true, numberedCards: ['1', '2', '3', '4', '5'], holoNumbers: ['5'] };
+      release.expectedCardCount = 6;
+      old.catalog = added.catalog;
+      old.catalog.ownership.push({ cardId: titleId, owned: false, updatedAt: 'v9-title' });
+      const card1 = old.catalog.cards.find((card: { setId: string; number: string }) => card.setId === release.id && card.number === '1');
+      if (card1) old.catalog.ownership.push({ cardId: card1.id, owned: true, updatedAt: 'keep' });
+      const card5 = old.catalog.cards.find((card: { setId: string; number: string }) => card.setId === release.id && card.number === '5');
+      if (card5 && platformId === 'nintendo-switch') old.catalog.ownership.push({ cardId: card5.id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'keep-holo' });
+    }
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(migrated.schemaVersion).toBe(10);
+    for (const releaseNumber of ['001', '002']) {
+      const release = migrated.catalog.sets.find((set) => set.platformId === 'nintendo-switch' && set.releaseNumber === releaseNumber)!;
+      const cards = migrated.catalog.cards.filter((card) => card.setId === release.id);
+      expect(release).toMatchObject({ expectedCardCount: 5, cardStructure: { titleCard: false } });
+      expect(cards.map((card) => card.number)).not.toContain('Title');
+      expect(cards).toHaveLength(5);
+      expect(migrated.catalog.ownership.some((record) => record.cardId === `${release.id}:title`)).toBe(false);
+    }
+    const otherSwitch = migrated.catalog.sets.find((set) => set.platformId === 'nintendo-switch' && set.releaseNumber === '003')!;
+    const switch2 = migrated.catalog.sets.find((set) => set.platformId === 'nintendo-switch-2' && set.releaseNumber === '001')!;
+    expect(migrated.catalog.cards.some((card) => card.setId === otherSwitch.id && card.number === 'Title')).toBe(true);
+    expect(migrated.catalog.cards.some((card) => card.setId === switch2.id && card.number === 'Title')).toBe(true);
+    expect(migrated.catalog.ownership.find((record) => record.cardId === `${otherSwitch.id}:5`)?.variantOwnership?.[SRG_HOLO_VARIANT_ID]).toBe(true);
+    expect(migrated.catalog.ownership.find((record) => record.cardId === `${otherSwitch.id}:1`)?.owned).toBe(true);
+    expect(migrated.catalogMigrationBackups[0].removedCards.map((card) => card.id)).toEqual(expect.arrayContaining([
+      'set:srg-switch:nintendo-switch:tc-001:human-fall-flat:title',
+      'set:srg-switch:nintendo-switch:tc-002:the-flame-in-the-flood:title',
+    ]));
+    expect(migrateVault(JSON.parse(JSON.stringify(migrated)))).toEqual(migrated);
   });
 
   it('adds idempotently without resetting ownership, IDs, or Holo state', () => {

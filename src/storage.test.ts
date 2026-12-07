@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { emptyVault, migrateVault, SRG_SET_ID, type VaultData } from './domain';
-import { hasRecoveryVault, listRecoveryVaults, loadRecoveryVault, loadSyncBaseline, loadVault, saveRecoveryVault, saveSyncBaseline, saveVault, withBackupMetadata } from './storage';
+import { hasRecoveryVault, listRecoveryVaults, loadPricingCache, loadRecoveryVault, loadSyncBaseline, loadVault, savePricingCache, saveRecoveryVault, saveSyncBaseline, saveVault, withBackupMetadata } from './storage';
 
 const DB_NAME = 'card-vault';
 const STORE = 'vault';
@@ -50,7 +50,7 @@ describe('IndexedDB ownership migration', () => {
     db.close();
 
     const migrated = await loadVault();
-    expect(migrated.schemaVersion).toBe(9);
+    expect(migrated.schemaVersion).toBe(10);
     expect(migrated.catalog.ownership).toEqual([{ cardId, owned: true, updatedAt: 'legacy' }]);
     expect(migrated.ownershipMigrationBackups[0].ownershipRecords).toEqual([legacyOwnership]);
     expect(migrated.ownershipMigrationBackups[0].acquisitionRecords).toEqual([{ id: 'incoming:test', cardId, quantity: 1, status: 'incoming' }]);
@@ -64,7 +64,7 @@ describe('IndexedDB ownership migration', () => {
     ]);
     verifyDb.close();
     expect(savedOriginal).toEqual(original);
-    expect((savedCurrent as VaultData).schemaVersion).toBe(9);
+    expect((savedCurrent as VaultData).schemaVersion).toBe(10);
 
     const edited: VaultData = {
       ...migrated,
@@ -119,6 +119,20 @@ describe('sync recovery and backup safety', () => {
     await saveSyncBaseline(baseline);
     await saveVault(vault);
     expect(await loadSyncBaseline()).toEqual(baseline);
+  });
+
+  it('stores pricing cache separately from the synchronized vault record', async () => {
+    const vault = emptyVault();
+    await saveVault(vault);
+    const cache = { schemaVersion: 1, lastAttemptAt: '2026-12-06T10:00:00.000Z', lastSuccessfulRefreshAt: '2026-12-06T10:00:00.000Z', prices: [{ cardId: 'public:card', amountByFinishMinor: { nonfoil: 123 } }] };
+    await savePricingCache(cache);
+    expect(await loadPricingCache()).toEqual(cache);
+    expect(await loadVault()).toEqual(vault);
+    const db = await requestResult(indexedDB.open(DB_NAME, 1));
+    const store = db.transaction(STORE, 'readonly').objectStore(STORE);
+    expect(await requestResult(store.get('pricing-cache-v1'))).toEqual(cache);
+    expect(await requestResult(store.get('current'))).toEqual(vault);
+    db.close();
   });
 
   it('exports a current-device backup that restores the vault without changing its catalog or ownership', () => {
