@@ -40,7 +40,7 @@ describe('pricing data isolation and matching', () => {
   });
 
   it('does not replace a prior cache after a failed provider refresh', () => {
-    const old: PrintingPrice = { cardId: 'fin-001', scryfallId: 'id', providerId: 'scryfall', currency: 'USD', priceType: 'market-estimate', sourceUrl: 'https://scryfall.com/card/fin/1', fetchedAt: '2026-12-05T00:00:00.000Z', status: 'available', amountByFinishMinor: { nonfoil: 125 } };
+    const old: PrintingPrice = { cardId: 'fin-001', scryfallId: 'id', providerId: 'scryfall', currency: 'USD', priceType: 'daily-reference', sourceUrl: 'https://scryfall.com/card/fin/1', fetchedAt: '2026-12-05T00:00:00.000Z', status: 'available', amountByFinishMinor: { nonfoil: 125 } };
     const cache = cachePricingResults({ ...emptyPricingCache(), lastSuccessfulRefreshAt: old.fetchedAt, prices: [old] }, [], '2026-12-06T00:00:00.000Z', false);
     expect(cache.lastAttemptAt).toBe('2026-12-06T00:00:00.000Z');
     expect(cache.lastSuccessfulRefreshAt).toBe(old.fetchedAt);
@@ -57,7 +57,7 @@ describe('pricing data isolation and matching', () => {
     const unrelated = { ...mtgCard('unrelated', 'id-unrelated', 'set:other') };
     catalog.cards.push(owned, missing, optional, unrelated);
     catalog.ownership.push({ cardId: owned.id, owned: true, updatedAt: 'now' });
-    const prices: PrintingPrice[] = [owned, missing, optional, unrelated].map((card) => ({ cardId: card.id, scryfallId: card.mtg!.scryfallId, providerId: 'scryfall', currency: 'USD', priceType: 'market-estimate', sourceUrl: card.mtg!.sourceUrl, fetchedAt: '2026-12-06T00:00:00.000Z', status: 'available', amountByFinishMinor: { nonfoil: card.id === 'owned' ? 100 : 200, foil: 500 } }));
+    const prices: PrintingPrice[] = [owned, missing, optional, unrelated].map((card) => ({ cardId: card.id, scryfallId: card.mtg!.scryfallId, providerId: 'scryfall', currency: 'USD', priceType: 'daily-reference', sourceUrl: card.mtg!.sourceUrl, fetchedAt: '2026-12-06T00:00:00.000Z', status: 'available', amountByFinishMinor: { nonfoil: card.id === 'owned' ? 100 : 200, foil: 500 } }));
     expect(computePricingSummary(catalog, { ...emptyPricingCache(), prices }, 'series:mtg-final-fantasy')).toMatchObject({ ownedValueMinor: 100, ownedPriced: 1, ownedEligible: 1, requiredMissingCostMinor: 200, requiredMissingPriced: 1, requiredMissingEligible: 1, optionalMissingCostMinor: 200, optionalMissingEligible: 1 });
   });
 
@@ -76,6 +76,15 @@ describe('pricing data isolation and matching', () => {
 
   it('rejects malformed cache values without affecting the app vault', () => {
     expect(parsePricingCache({ schemaVersion: 99, prices: [{ cardId: 'bad' }] })).toEqual(emptyPricingCache());
+  });
+
+  it('migrates the earlier estimate label to an accurate daily reference without losing cached values', () => {
+    const migrated = parsePricingCache({
+      schemaVersion: 1, lastAttemptAt: '2026-12-06T00:00:00.000Z', lastSuccessfulRefreshAt: '2026-12-06T00:00:00.000Z',
+      prices: [{ cardId: 'fin-001', scryfallId: 'id', providerId: 'scryfall', currency: 'USD', priceType: 'market-estimate', sourceUrl: 'https://scryfall.com/card/fin/1', fetchedAt: '2026-12-06T00:00:00.000Z', status: 'available', amountByFinishMinor: { nonfoil: 125, foil: 250 } }],
+    });
+    expect(migrated.schemaVersion).toBe(2);
+    expect(migrated.prices[0]).toMatchObject({ priceType: 'daily-reference', amountByFinishMinor: { nonfoil: 125, foil: 250 } });
   });
 
   it('refreshes once per day based on a successful refresh, not a failed attempt', () => {

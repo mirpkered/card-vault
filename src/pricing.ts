@@ -1,6 +1,6 @@
 import { getTrackedCards, type CardDefinition, type Catalog } from './domain';
 
-export const PRICING_CACHE_SCHEMA = 1;
+export const PRICING_CACHE_SCHEMA = 2;
 export const SCRYFALL_PROVIDER_ID = 'scryfall';
 export const SCRYFALL_COLLECTION_ENDPOINT = 'https://api.scryfall.com/cards/collection';
 export const SCRYFALL_BATCH_SIZE = 75;
@@ -13,7 +13,7 @@ export type PrintingPrice = {
   scryfallId: string;
   providerId: typeof SCRYFALL_PROVIDER_ID;
   currency: 'USD';
-  priceType: 'market-estimate';
+  priceType: 'daily-reference';
   sourceUrl: string;
   fetchedAt: string;
   status: 'available' | 'unavailable' | 'not-found';
@@ -41,14 +41,15 @@ export const emptyPricingCache = (): PricingCache => ({ schemaVersion: PRICING_C
 
 export function parsePricingCache(value: unknown): PricingCache {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return emptyPricingCache();
-  const cache = value as Partial<PricingCache>;
-  if (cache.schemaVersion !== PRICING_CACHE_SCHEMA || !Array.isArray(cache.prices)
+  const cache = value as Partial<Omit<PricingCache, 'schemaVersion'>> & { schemaVersion?: number };
+  if ((cache.schemaVersion !== 1 && cache.schemaVersion !== PRICING_CACHE_SCHEMA) || !Array.isArray(cache.prices)
     || !(cache.lastAttemptAt === null || typeof cache.lastAttemptAt === 'string')
     || !(cache.lastSuccessfulRefreshAt === null || typeof cache.lastSuccessfulRefreshAt === 'string')) return emptyPricingCache();
   const prices: PrintingPrice[] = [];
   for (const raw of cache.prices) {
     if (!raw || typeof raw !== 'object' || typeof raw.cardId !== 'string' || typeof raw.scryfallId !== 'string'
-      || raw.providerId !== SCRYFALL_PROVIDER_ID || raw.currency !== 'USD' || raw.priceType !== 'market-estimate'
+      || raw.providerId !== SCRYFALL_PROVIDER_ID || raw.currency !== 'USD'
+      || (raw.priceType !== 'daily-reference' && raw.priceType !== 'market-estimate')
       || typeof raw.sourceUrl !== 'string' || typeof raw.fetchedAt !== 'string'
       || !['available', 'unavailable', 'not-found'].includes(raw.status)) continue;
     const amountByFinishMinor: Partial<Record<PriceFinish, number>> = {};
@@ -56,7 +57,7 @@ export function parsePricingCache(value: unknown): PricingCache {
       const amount = raw.amountByFinishMinor?.[finish];
       if (Number.isSafeInteger(amount) && (amount as number) >= 0) amountByFinishMinor[finish] = amount as number;
     }
-    prices.push({ ...raw, amountByFinishMinor } as PrintingPrice);
+    prices.push({ ...raw, priceType: 'daily-reference', amountByFinishMinor } as PrintingPrice);
   }
   return { schemaVersion: PRICING_CACHE_SCHEMA, lastAttemptAt: cache.lastAttemptAt ?? null, lastSuccessfulRefreshAt: cache.lastSuccessfulRefreshAt ?? null, prices };
 }
@@ -121,7 +122,7 @@ function buildPrintingPrice(card: CardDefinition, rawPrices: unknown, fetchedAt:
   const available = Object.keys(amountByFinishMinor).length > 0;
   return {
     cardId: card.id, scryfallId: card.mtg!.scryfallId, providerId: SCRYFALL_PROVIDER_ID,
-    currency: 'USD', priceType: 'market-estimate', sourceUrl: card.mtg!.sourceUrl,
+    currency: 'USD', priceType: 'daily-reference', sourceUrl: card.mtg!.sourceUrl,
     fetchedAt, status: status === 'not-found' ? 'not-found' : available ? 'available' : 'unavailable',
     ...(available ? { amountByFinishMinor } : {}),
   };
