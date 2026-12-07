@@ -1,51 +1,33 @@
-# Phase 2 final verification and Phase 3 pricing baseline
+# Phase 2 catalog verification and Phase 3 pricing baseline
 
-Verification date: 2026-12-06. This report is updated from repository and read-only production evidence; it is not a claim that every historical checklist or artwork URL has been visually reconciled card-by-card.
+This report covers public catalog and application behavior only. It intentionally excludes private ownership records, item-level states, private preferences, and personal valuations.
 
-## Baseline and release history
+## Public catalog verification
 
-[Historical private-derived details removed; see current project documentation.]
+Historical public catalog audit results (counts are catalog definitions, not user inventory):
 
-## Phase 2 collection review
+| Collection | Verified public catalog baseline | Known evidence limits |
+|---|---:|---|
+| Final Fantasy TCG | 34 sets; 4,422 required cards | Starter cards were checked against printed Opus prefixes; further source reconciliation may identify exceptions. |
+| Magic: The Gathering — Final Fantasy | 17 groups; 1,392 paper printings, including 1,021 required and 371 optional | Several source-directory counts remain unresolved; no speculative card records were added. |
+| Union Arena English | 52 groups; 5,804 required cards and 1,151 optional parallels | Language and release status are limited to the verified English catalog. |
+| Invincible Keepsake | 1,209 checklist entries across two seasons | No verified individual card-face artwork was available; placeholders remain. |
+| Naruto Kayou | 8 supported sets; 1,203 catalog entries | Some numbering remains difficult to verify from public sources. |
+| Mario Sports Superstars | 90 catalog entries, numbered 001–090 | The catalog references individual card images; visual correspondence has not been exhaustively verified. |
+| Super Rare Games | 171 releases across Nintendo Switch and Switch 2; 1,024 standard entries and 171 Holo variants | Release-level catalog exceptions are documented in the public catalog rules. |
 
-[Historical private-derived details removed; see current project documentation.]
+The SNL DVD catalog remains an evolving research catalog. It excludes complete television seasons, bootlegs, and packaging-only duplicates.
 
-[Historical private-derived details removed; see current project documentation.]
+## Phase 2 acceptance
 
-[Historical private-derived details removed; see current project documentation.]
+**PASS WITH DOCUMENTED LIMITATIONS.** Stable identifiers, ownership-safe catalog migration, required/optional classification, and the established Super Rare Games Holo model provide a safe baseline. Research limitations remain for some specialty catalogs, artwork attribution, and historical source counts; they do not require speculative entries or ownership changes.
 
-### Super Rare Games authorized changes
+## Phase 3 pricing baseline
 
-[Historical private-derived details removed; see current project documentation.]
+The current pricing integration supports exact Scryfall printing identifiers for eligible Magic: The Gathering — Final Fantasy printings. Values are labeled daily price references, stored separately from the vault, and are not presented as completed-sale prices. Pricing coverage for other collections remains unavailable until a provider offers suitable exact matching and permitted use.
 
-[Historical private-derived details removed; see current project documentation.]
+Pricing refreshes occur while the app is opened or foregrounded. No scheduled job runs while the app is closed.
 
-### Other catalog corrections
+## Privacy boundary
 
-[Historical private-derived details removed; see current project documentation.]
-
-### Phase 2 acceptance gate
-
-[Historical private-derived details removed; see current project documentation.]
-
-## Phase 3 implementation
-
-### Initial supported provider
-
-[Historical private-derived details removed; see current project documentation.]
-
-[Historical private-derived details removed; see current project documentation.]
-
-[Historical private-derived details removed; see current project documentation.]
-
-### Provider boundaries
-
-TCGCSV is not called by the browser: its own documentation says it is once daily, restricts direct user-facing fetches, and should be cached server-side. TCGplayer’s terms require written approval for an API purpose and restrict third-party-derived pricing and redistribution. PriceCharting requires paid API access and written commercial licensing to expose its data through an app used by others. No subscription, account, key, or commercial agreement was created. Other specialty price sources were not verified with exact printing matching and acceptable access terms, so those collections remain unsupported.
-
-[Historical private-derived details removed; see current project documentation.]
-
-## Validation and release
-
-Focused pricing, storage, domain, and SRG tests: 74 passed. Full repository tests: 180 Vitest, 8 Node, and 4 Python tests passed; type checking, lint, and production build passed. The application and sync Worker deployed from the same release commit. Private inventory details are excluded from this public report.
-
-[Historical private-derived details removed; see current project documentation.]
+Public catalog reports describe catalog definitions and source coverage only. Do not include private ownership totals, individual item states, personal valuations, private repository contents, or authentication material in public reports.

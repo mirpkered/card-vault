@@ -319,8 +319,7 @@ export async function githubResponseError(response: Response): Promise<ServiceEr
   const rateLimited = response.status === 429 || (response.status === 403 && (response.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(githubMessage)));
   if (rateLimited) return new ServiceError('GitHub is temporarily rate limiting private sync. Your device copy remains unchanged; retry after the stated delay.', 503, 'github_rate_limited', retryAfter);
   if (response.status === 403) return new ServiceError('GitHub denied access to the private data repository. Check the app installation and repository permission.', 403, 'github_forbidden');
-  const detail = typeof body?.message === 'string' ? body.message.replace(/[\r\n\t]+/g, ' ').slice(0, 140) : '';
-  return new ServiceError(`GitHub repository request failed (${response.status})${detail ? `: ${detail}` : '.'}`, response.status === 404 ? 404 : 502, 'github_request_failed');
+  return new ServiceError('GitHub repository request failed (' + response.status + ').', response.status === 404 ? 404 : 502, 'github_request_failed');
 }
 
 async function tokenRequest(body: URLSearchParams, grant: 'device_code' | 'refresh_token') {

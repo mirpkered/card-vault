@@ -36,6 +36,77 @@ describe('sync availability errors', () => {
     await expect(githubResponseError(new Response('{}', { status: 401 }))).resolves.toMatchObject({ status: 401, code: 'unauthorized' });
     await expect(githubResponseError(new Response('{}', { status: 500 }))).resolves.toMatchObject({ status: 502, code: 'github_request_failed' });
   });
+
+  it('does not echo private upstream diagnostics to the browser', async () => {
+    const result = await githubResponseError(new Response(JSON.stringify({ message: 'synthetic private repo identifier and response detail' }), { status: 500 }));
+    expect(result.message).toBe('GitHub repository request failed (500).');
+    expect(result.message).not.toContain('synthetic private repo identifier');
+  });
+});
+
+describe('private sync access and response isolation', () => {
+  const env: Env = {
+    ASSETS: { fetch: async () => new Response('not found', { status: 404 }) },
+    GITHUB_APP_CLIENT_ID: 'synthetic-client',
+    GITHUB_APP_CLIENT_SECRET: 'synthetic-client-secret',
+    GITHUB_ALLOWED_LOGIN: 'synthetic-user',
+    GITHUB_REPO_OWNER: 'synthetic-owner',
+    GITHUB_REPO_NAME: 'synthetic-private-data',
+    GITHUB_REPO_BRANCH: 'main',
+    SESSION_ENCRYPTION_KEY: 'synthetic-session-encryption-key-longer-than-thirty-two-bytes',
+  };
+
+  it('requires an authenticated session for private reads and does not cache or disclose request data', async () => {
+    for (const path of ['/api/session', '/api/data', '/api/revision']) {
+      const response = await worker.fetch(new Request('https://collect.example' + path), env);
+      const body = await response.text();
+      expect(response.status).toBe(401);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+      expect(body).not.toContain('synthetic-private-data');
+      expect(body).not.toContain('synthetic-client-secret');
+      expect(response.headers.get('Set-Cookie')).toBeNull();
+    }
+  });
+
+  it('rejects a private write without a session before contacting GitHub', async () => {
+    const originalFetch = globalThis.fetch;
+    let upstreamCalls = 0;
+    globalThis.fetch = async () => { upstreamCalls += 1; throw new Error('unexpected upstream request'); };
+    try {
+      const response = await worker.fetch(new Request('https://collect.example/api/data', {
+        method: 'PUT',
+        headers: { Origin: 'https://collect.example', 'X-Collect-Everything-Request': '1', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expectedRevision: null, data: { synthetic: 'never disclose' } }),
+      }), env);
+      const body = await response.text();
+      expect(response.status).toBe(401);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(response.headers.get('Set-Cookie')).toBeNull();
+      expect(body).not.toContain('never disclose');
+      expect(upstreamCalls).toBe(0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('rejects cross-origin writes without contacting GitHub', async () => {
+    const originalFetch = globalThis.fetch;
+    let upstreamCalls = 0;
+    globalThis.fetch = async () => { upstreamCalls += 1; throw new Error('unexpected upstream request'); };
+    try {
+      const response = await worker.fetch(new Request('https://collect.example/api/data', {
+        method: 'PUT',
+        headers: { Origin: 'https://attacker.example', 'X-Collect-Everything-Request': '1', 'Content-Type': 'application/json' },
+        body: '{}',
+      }), env);
+      expect(response.status).toBe(403);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(upstreamCalls).toBe(0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
 
 describe('canonical private snapshots', () => {

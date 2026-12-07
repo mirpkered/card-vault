@@ -1,81 +1,34 @@
 # Collect Everything! stabilization baseline — 2026-12-05
 
+This document records public application and catalog status only. Private ownership totals, item-level states, and private inventory data are intentionally excluded.
+
 ## Scope and result
 
-[Historical private-derived details removed; see current project documentation.]
+The stabilization work focused on ownership-safe schema migration, private sync recovery, installed PWA updates, collection navigation, catalog validation, and a local pricing cache separated from the vault.
 
-[Historical private-derived details removed; see current project documentation.]
+## Public catalog and artwork audit
 
-## Release candidate changes
+| Collection | Catalog status | Artwork status |
+|---|---|---|
+| Final Fantasy TCG | Numbered Opus catalog with Starter card prefix checks | Remote references audited structurally; exact visual matches require source review. |
+| MTG — Final Fantasy | Paper card printing catalog with required and optional printings | Scryfall references; no sealed products are checklist entries. |
+| Union Arena English | Released English catalog with required cards and optional parallels | Individual image references are checked; missing references use the app placeholder. |
+| Invincible Keepsake | Two season checklists | No verified individual card-face art; placeholders are intentional. |
+| Naruto Kayou | Supported North American Kayou sets | Remote references are checked structurally; source numbering limitations are documented. |
+| Mario Sports Superstars | Official 90-card checklist structure | Individual image references are present; exhaustive visual verification remains limited. |
+| Super Rare Games | Platform-specific releases and independent card #5 Holo tracking | Official and user-provided sources follow catalog provenance rules. |
+| SNL DVDs | Personal working catalog of compilation and special DVDs | Artwork is retained only where a reliable reference exists. |
 
-[Historical private-derived details removed; see current project documentation.]
+## Reliability and data protection
 
-## Collection and artwork audit
+The app stores the vault locally, validates imported snapshots, preserves pending sync changes on failures, uses revision checks for remote writes, and keeps private sync responses out of service-worker caches. Public catalogs are generated independently of user inventory.
 
-[Historical private-derived details removed; see current project documentation.]
+The public Pages origin is local-only for private synchronization. The Worker origin hosts the synchronization-enabled app and API.
 
-[Historical private-derived details removed; see current project documentation.]
+## Known limitations
 
-### Final Fantasy TCG Starter cards
-
-[Historical private-derived details removed; see current project documentation.]
-
-### Super Rare Games workbook reconciliation
-
-[Historical private-derived details removed; see current project documentation.]
-
-[Historical private-derived details removed; see current project documentation.]
-
-The following Switch releases are verified catalog additions outside the workbook’s 154-game coverage, not workbook discrepancies:
-
-| SRG number | Release |
-| --- | --- |
-| #152 | Out of Sight |
-| #153 | Savant - Ascent REMIX |
-| #154 | Toree & Friends Collection |
-| #155 | Home Safety Hotline |
-| #156 | Bloodshed |
-| #157 | Platypus Reclayed |
-| #158 | Chained Echoes Complete Edition |
-| #159 | Sticky Business |
-| #160 | Little Misfortune |
-| #161 | The Golden Idol Saga |
-| #162 | Escape from Ever After |
-| #163 | Wax Heads |
-| #164 | KILL KNIGHT |
-
-[Historical private-derived details removed; see current project documentation.]
-
-[Historical private-derived details removed; see current project documentation.]
-
-### New and announced products
-
-The official Super Rare Games product feed currently verifies Switch card products through TC#164 and Switch 2 products through SW2 TC#04. Bundles and multi-pack listings are not separate sets. The on-demand parser uses individual card-pack listings and platform-aware IDs; gaps alone do not create releases. See [SRG catalog maintenance](srg-catalog.md).
-
-Bandai’s official English source lists My Hero Academia UE25BT with a release date of December 11, 2026, after the December 5 audit cutoff. The Union Arena import therefore stops without changing the snapshot; this is a known upcoming source change, not a catalog import. See the [official UE25BT product page](https://www.unionarena-tcg.com/na/products/boosters/mha-1.php).
-
-## Sync, data protection, and PWA
-
-[Historical private-derived details removed; see current project documentation.]
-
-## Known catalog/data limits
-
-[Historical private-derived details removed; see current project documentation.]
+Some specialty catalogs require additional source reconciliation. A functioning image URL does not prove exact card correspondence or redistribution permission. Pricing currently covers only exact supported Scryfall printings. No independent security certification or legal privacy assessment has been performed.
 
 ## Repeatable validation
 
-```sh
-npm test
-npm run typecheck
-npm run lint
-npm run build
-npm run audit:artwork
-```
-
-For a small source sample check, run `npm run audit:artwork -- --remote --samples=2`. A temporary HTTP/server failure is reported as inconclusive and must not be treated as proof that a catalog URL is permanently invalid. Catalog builders remain source-specific and must be reviewed before accepting additions or removals.
-
-Public image URLs are references, not redistribution permission. Rights remain with the publishers and artists; no remote card images were copied into the public repository during this pass.
-
-## Release and production verification
-
-[Historical private-derived details removed; see current project documentation.]
+Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run audit:artwork`, and `npm run privacy:check`. For a deployment build, run `npm run privacy:check -- --include-build` after the production build.

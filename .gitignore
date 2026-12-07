@@ -3,6 +3,25 @@ dist
 __pycache__/
 .DS_Store
 *.local
+# Local environment files and credentials. Keep only deliberately blank examples.
+.env
+.env.*
+!.env.example
+!.env.*.example
 private-data/
+.private/
+private-inventory/
+vault-backups/
+*.private.json
+*.vault-backup*.json
+*.inventory-backup*.json
+*.vault.json
+*.private-snapshot.json
+*-candidate.json
+*-candidate-snapshot.json
+collect-everything.v*.json
+*-inventory-export.json
 worker/.dev.vars
+worker/.dev.vars.*
+!worker/.dev.vars.example
 .wrangler/

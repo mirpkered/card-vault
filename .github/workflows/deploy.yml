@@ -20,9 +20,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run privacy:check
       - run: npm run build
         env:
           GITHUB_PAGES: true
+      - run: npm run privacy:check -- --include-build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

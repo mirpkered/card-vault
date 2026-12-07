@@ -80,12 +80,7 @@ Invalid or conflicting records stop import/sync review rather than overwriting t
 
 ## Super Rare Games catalog
 
-[Historical private-derived details removed; see current project documentation.]
-
-[Historical private-derived details removed; see current project documentation.]
-
-Only official product source URLs and metadata are stored. Pack/product photography is not assigned to individual card records because it does not verify the exact card face; missing images use the existing placeholder. Official imagery remains copyrighted by its respective rights holders and should not be copied into this repository without permission.
-
+The public catalog separates Nintendo Switch and Nintendo Switch 2 releases. Each release uses its verified catalog structure, with an independent Holo variant for eligible card #5 entries. Catalog records are separate from the private vault; new catalog entries begin unowned. See [Super Rare Games catalog rules](docs/srg-catalog.md).
 ## Tests and build
 
 ```sh
@@ -191,3 +186,7 @@ The scoped MTG catalog contains individual physical paper-card printings only; s
 ## Market estimates and collection value
 
 The initial pricing integration covers exact Scryfall printings in tracked Magic: The Gathering — Final Fantasy sets. Prices refresh automatically when the app starts, returns to the foreground, or reconnects after a day has elapsed, and can be refreshed manually. The current cache stays in that browser’s IndexedDB, separate from ownership, GitHub sync, and backups. The calculation and provider limits are documented in [market pricing and valuation](docs/market-pricing.md).
+
+## Security and privacy
+
+See [security and privacy development standards](docs/security-privacy.md).
