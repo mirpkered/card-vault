@@ -1,3 +1,7 @@
 GITHUB_APP_CLIENT_ID=""
 GITHUB_APP_CLIENT_SECRET=""
 SESSION_ENCRYPTION_KEY=""
+GITHUB_ALLOWED_LOGIN="your-github-login"
+GITHUB_REPO_OWNER="your-private-repo-owner"
+GITHUB_REPO_NAME="your-private-repo-name"
+GITHUB_REPO_BRANCH="main"

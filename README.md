@@ -80,12 +80,7 @@ Invalid or conflicting records stop import/sync review rather than overwriting t
 
 ## Super Rare Games catalog
 
-Super Rare Games has one parent collection with independent **Nintendo Switch** and **Nintendo Switch 2** platform sets. Existing Switch releases #001–#151 are reconciled to official release numbers and titles during the supported schema migration; new verified releases include Switch #152–#164 and Switch 2 #001–#004. New entries start Missing. Each release has cards #1–#5 and normally a Title Card; confirmed exceptions are Switch #001 Human: Fall Flat and Switch #002 The Flame in the Flood. Card #5 also supports independent Holo ownership. Games that share one official card release number remain separate game sets under that number, each with its own cards, ownership, and progress. The existing combined Dark Deity set remains flagged for review and is not split. See [docs/srg-catalog.md](docs/srg-catalog.md) for the legacy correction map and source details.
-
-Use **Check for New Releases** to query public Shopify product feeds through the same-origin Worker API. Individual trading-card listings, including sold-out listings, can be previewed and added; game products, bundles, and multi-pack listings are excluded. Possible numbering gaps are review hints only and never generate records. **Add New Card Set** is the manual fallback. Catalog additions preserve existing set/card IDs and ownership, and new definitions default to Missing. The app stores the last successful check time locally and in sync snapshots. See [docs/srg-catalog.md](docs/srg-catalog.md) for schema, identity, source, and maintenance details.
-
-Only official product source URLs and metadata are stored. Pack/product photography is not assigned to individual card records because it does not verify the exact card face; missing images use the existing placeholder. Official imagery remains copyrighted by its respective rights holders and should not be copied into this repository without permission.
-
+The public catalog separates Nintendo Switch and Nintendo Switch 2 releases. Each release uses its verified catalog structure, with an independent Holo variant for eligible card #5 entries. Catalog records are separate from the private vault; new catalog entries begin unowned. See [Super Rare Games catalog rules](docs/srg-catalog.md).
 ## Tests and build
 
 ```sh
@@ -191,3 +186,7 @@ The scoped MTG catalog contains individual physical paper-card printings only; s
 ## Market estimates and collection value
 
 The initial pricing integration covers exact Scryfall printings in tracked Magic: The Gathering — Final Fantasy sets. Prices refresh automatically when the app starts, returns to the foreground, or reconnects after a day has elapsed, and can be refreshed manually. The current cache stays in that browser’s IndexedDB, separate from ownership, GitHub sync, and backups. The calculation and provider limits are documented in [market pricing and valuation](docs/market-pricing.md).
+
+## Security and privacy
+
+See [security and privacy development standards](docs/security-privacy.md).
