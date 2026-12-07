@@ -11,7 +11,7 @@ const summary: PricingSummary = {
   optionalMissingCostMinor: 0, optionalMissingPriced: 0, optionalMissingEligible: 0,
 };
 
-describe('market estimate presentation', () => {
+describe('daily price reference presentation', () => {
   it('does not display a zero amount when no prices are available and supports manual refresh', () => {
     const onRefresh = vi.fn();
     render(<MarketPricingPanel summary={summary} cache={emptyPricingCache()} refreshing={false} error="" supportedItems={4} onRefresh={onRefresh}/>);

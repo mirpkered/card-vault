@@ -1,4 +1,4 @@
-# Market estimates and collection valuation
+# Pricing references and collection valuation
 
 ## Current coverage
 
@@ -10,9 +10,9 @@ Price snapshots are stored in a separate IndexedDB record on each device. They a
 
 ## Price meaning and calculations
 
-Scryfall values are displayed as **daily market estimates in USD**, with the source’s condition basis unspecified. They are informational references, not a valuation guarantee, completed-sale report, or listing price. The card detail links to the exact Scryfall printing page and shows the retrieval time. Price fields for nonfoil, foil, and etched finishes stay separate; an unavailable finish is never filled from a different finish.
+Scryfall describes its price fields as daily price information. The app displays them as **daily price references in USD**; the source does not specify condition or transaction/listing basis in those fields. They are informational references, not a valuation guarantee or completed-sale report. The card detail links to the exact Scryfall printing page and shows the retrieval time. Price fields for nonfoil, foil, and etched finishes stay separate; an unavailable finish is never filled from a different finish. Cached records use `daily-reference` and preserve the exact provider identity.
 
-The shared Owned checkbox does not identify the finish physically held. For the owned subtotal, the app uses a printing’s nonfoil estimate when available, then the first available finish. This convention is disclosed in the interface and can differ from the value of a collector’s actual finish. The required completion estimate sums priced, tracked, required Missing printings. Optional Missing printings are shown separately and do not raise standard completion. Unavailable estimates are excluded from sums and counted as unpriced; they are never shown as `$0.00` unless the source actually returned zero.
+The shared Owned checkbox does not identify the finish physically held. For the owned subtotal, the app uses a printing’s nonfoil reference when available, then the first available finish. This convention is disclosed in the interface and can differ from the value of a collector’s actual finish. The required completion estimate sums priced, tracked, required Missing printings. Optional Missing printings are shown separately and do not raise standard completion. Unavailable references are excluded from sums and counted as unpriced; they are never shown as `$0.00` unless the source actually returned zero.
 
 The valuation is limited to the tracked sets. It uses integer cents, unique internal collectible IDs, and exact Scryfall printing IDs. It does not estimate sealed products, card lots, shipping, grading, or sale fees. The current optional-printing total is not a recommendation to acquire those items.
 
@@ -29,7 +29,7 @@ Provider review date: 2026-12-06.
 
 PriceCharting was not integrated: its API requires a paid subscription and its documentation says making data available in an application used by others requires a commercial license and express written permission. TCGCSV is not called from the browser. No provider account, paid plan, or commercial agreement was created.
 
-The source policies informing these choices are the [Scryfall API access guidance](https://scryfall.com/docs/faqs/i-m-having-trouble-accessing-the-scryfall-api-or-i-m-blocked-17), [TCGCSV usage documentation](https://tcgcsv.com/docs), [TCGplayer API terms](https://help.tcgplayer.com/hc/en-us/articles/360061115874-TCGplayer-API-Terms-Conditions), and [PriceCharting API documentation](https://www.pricecharting.com/api-documentation). Recheck terms before adding a provider or making the app a Mirpworks commercial release.
+The source policies informing these choices are the [Scryfall API access guidance](https://scryfall.com/docs/faqs/i-m-having-trouble-accessing-the-scryfall-api-or-i-m-blocked-17), [Scryfall card price-field definition](https://github.com/scryfall/api-types/blob/main/src/objects/Card/CardFields.ts), [TCGCSV usage documentation](https://tcgcsv.com/docs), [TCGplayer API terms](https://help.tcgplayer.com/hc/en-us/articles/360061115874-TCGplayer-API-Terms-Conditions), and [PriceCharting API documentation](https://www.pricecharting.com/api-documentation). Recheck terms before adding a provider or making the app a Mirpworks commercial release.
 
 ## Extending provider coverage
 
