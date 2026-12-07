@@ -11,13 +11,13 @@ The series ID is `series:srg-switch`. It contains two platform collections:
 | Nintendo Switch | `set:srg-switch:nintendo-switch-releases` | Official `TC#` number |
 | Nintendo Switch 2 | `set:srg-switch:nintendo-switch-2` | Official `SW2 TC#` number |
 
-Each game is a release set below exactly one platform parent. Release IDs include platform, official release number, and a normalized game-title slug, for example `set:srg-switch:nintendo-switch:tc-152-out-of-sight`. Switch #001 and Switch 2 #001 therefore cannot collide. Two games that share an official number have separate set IDs and card IDs but retain the same displayed number. The UI formats numbered titles as `#001 - Game Title` and sorts numerically; ties use the game-title order represented in the official combined product name.
+Each game is a release set below exactly one platform parent. Release IDs include platform, official release number, and a normalized game-title slug, for example `set:srg-switch:nintendo-switch:tc-152:out-of-sight`. Switch #001 and Switch 2 #001 therefore cannot collide. Two games that share an official number have separate set IDs and card IDs but retain the same displayed number. The UI formats numbered titles as `#001 - Game Title` and sorts numerically; ties use the game-title order represented in the official combined product name.
 
 [Historical private-derived details removed; see current project documentation.]
 
 ## Card structure and completion
 
-Every Switch and Switch 2 release uses catalog metadata declaring:
+Every release uses catalog metadata declaring:
 
 ```json
 {
@@ -53,7 +53,7 @@ The comparison groups by stable release-set ID, not display title or array posit
 
 [Historical private-derived details removed; see current project documentation.]
 
-[Historical private-derived details removed; see current project documentation.]
+The collector can open each affected card, use its existing Owned control, and separately mark the historical conflict reviewed. Marking a discrepancy reviewed changes only its audit decision. It never changes Owned or Holo. The first time an actionable conflict is detected, an automatic `noticed` audit record is saved so an ownership correction can move it into resolved history. Explicit review or reopen actions always take precedence over automatic observations when devices synchronize. These records are stored as optional `srgWorkbookReviewDecisions`, included in JSON backups and synchronization; merge retains the latest explicit `updatedAt` decision by stable discrepancy ID. Reopening a decision restores the warning when the marker still conflicts. The original ownership migration archive remains untouched.
 
 [Historical private-derived details removed; see current project documentation.]
 
@@ -63,7 +63,7 @@ The comparison groups by stable release-set ID, not display title or array posit
 
 ## Reviewed migration warnings
 
-[Historical private-derived details removed; see current project documentation.]
+Warnings are derived from immutable migration backup records and use a stable ID based on warning type and card ID. The user can navigate to and inspect the collectible, then acknowledge the warning. Acknowledgments are kept in `ownershipMigrationAcknowledgments`, included in JSON backup/restore, and unioned during supported sync merges. Acknowledgment changes no ownership and does not delete the migration backup. Only unresolved warnings appear in the dashboard.
 
 ## Images and rights
 

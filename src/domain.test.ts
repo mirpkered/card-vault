@@ -181,7 +181,7 @@ describe('schema v8 migration and backup', () => {
   it('converts legacy quantities without losing the source rows or acquisitions', () => {
     const old = legacyVault();
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(9);
+    expect(migrated.schemaVersion).toBe(10);
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[0].id)).toMatchObject({ owned: true });
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[1].id)).toMatchObject({ owned: false });
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[2].id)).toMatchObject({ owned: false });
@@ -245,7 +245,7 @@ describe('schema v8 migration and backup', () => {
     old.catalog.series = old.catalog.series.filter((series: { id: string }) => series.id !== 'series:media:snl-dvds').map(({ category: _category, ...series }: { category?: string; id: string }) => series);
     old.catalog.sets = old.catalog.sets.filter((set: { id: string }) => set.id !== 'set:media:snl-dvds:collection').map(({ tracked: _tracked, ...set }: { tracked?: boolean; id: string }) => set);
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(9);
+    expect(migrated.schemaVersion).toBe(10);
     expect(migrated.catalog.series.find((series) => series.id === 'series:media:snl-dvds')).toMatchObject({ category: 'media' });
     expect(migrated.catalog.sets.find((set) => set.id === 'set:media:snl-dvds:collection')).toMatchObject({ tracked: true });
   });

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "source": "NarutoDB",
   "market": "North America",
-  "cataloguedAt": "2026-11-16T22:23:32Z",
+  "cataloguedAt": "2026-12-07T03:57:56Z",
   "sourcePages": {
     "NRSA01": "https://narutodb.com/kayou/sets/NRSA01",
     "NRSA02": "https://narutodb.com/kayou/sets/NRSA02",
@@ -231,7 +231,7 @@
       "code": "NRSA04",
       "title": "Chapter Jin 4",
       "displayName": "NRSA04 · Chapter Jin 4",
-      "cardCount": 186,
+      "cardCount": 187,
       "rarityScheme": [
         "SE",
         "◇SP",
@@ -245,7 +245,8 @@
         "UR",
         "SSR",
         "SR",
-        "R"
+        "R",
+        "PR"
       ],
       "rarityCounts": {
         "SE": 4,
@@ -260,7 +261,8 @@
         "UR": 24,
         "SSR": 13,
         "SR": 20,
-        "R": 50
+        "R": 50,
+        "PR": 1
       },
       "trackedByDefault": false,
       "sourceUrl": "https://narutodb.com/kayou/sets/NRSA04"
@@ -11085,6 +11087,16 @@
       "rarity": "R",
       "imageUrl": "https://cdn.narutodb.com/storage/cards/official/NRSA04-R-050L1-thumb.png",
       "isPromo": false
+    },
+    {
+      "id": "kayou-naruto:NRSA04:PR022",
+      "setId": "set:kayou-naruto-nrsa04",
+      "provisionalNumber": "PR022",
+      "number": "NRSA-PR-022",
+      "name": "Itachi Uchiha",
+      "rarity": "PR",
+      "imageUrl": "https://cdn.narutodb.com/storage/cards/NRSA/NRSA-PR-022_thumb.png?v=1795226580",
+      "isPromo": true
     },
     {
       "id": "kayou-naruto:NREA03:CR001",
