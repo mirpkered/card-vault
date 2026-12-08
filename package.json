@@ -17,6 +17,7 @@
     "catalog:union-arena": "node scripts/import-union-arena-catalog.mjs",
     "catalog:mario-sports-superstars": "node scripts/import-mario-sports-superstars-catalog.mjs",
     "catalog:invincible": "node scripts/import-invincible-catalog.mjs",
+    "catalog:pokemon": "node scripts/import-pokemon-catalog.mjs",
     "catalog:mtg": "node scripts/import-mtg-final-fantasy-catalog.mjs",
     "audit:artwork": "node scripts/audit-artwork.mjs",
     "audit:vault-migration": "node scripts/verify-vault-migration.mjs",
