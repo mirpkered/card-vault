@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { Archive, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
 import { APP_BUILD_ID, applyAvailableUpdate, canApplyAppUpdate, checkForAppUpdate, dismissAvailableUpdate, useAppUpdateSnapshot } from '../appUpdates';
-import { addSrgRelease, buildMissingChecklist, cardStatus, compareSrgWorkbook, completion, filterCards, findConflicts, formatSrgReleaseLabel, getCardsInSet, getTrackedCards, initialVault, isHoloOwned, isSrgHoloEligible, mergeSrgWorkbookReviewDecisions, migrateVault, migrationWarningId, MTG_COLORLESS_FILTER_VALUE, parseCsv, recordSrgWorkbookObservations, setOwnedForCards, sortCardsByNumber, sortSrgCards, sortSrgReleaseSets, SRG_DEFAULT_CARD_STRUCTURE, SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease, superRareFullCompletion, unresolvedMigrationWarnings, updateSrgWorkbookReview, validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type CollectionCategory, type MigrationWarning, type Ownership, type OwnershipFinish, type OwnershipMigrationBackup, type Series, type SrgPlatformId, type SrgWorkbookAuditEntry, type SrgWorkbookComparison, type SrgWorkbookReviewStatus, type VaultData } from '../domain';
+import { addSrgRelease, buildMissingChecklist, cardStatus, compareSrgWorkbook, completion, decodeHtmlAmpersands, filterCards, findConflicts, formatSrgReleaseLabel, getCardsInSet, getTrackedCards, initialVault, isHoloOwned, isSrgHoloEligible, mergeSrgWorkbookReviewDecisions, migrateVault, migrationWarningId, MTG_COLORLESS_FILTER_VALUE, parseCsv, recordSrgWorkbookObservations, setOwnedForCards, sortCardsByNumber, sortSrgCards, sortSrgReleaseSets, SRG_DEFAULT_CARD_STRUCTURE, SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease, superRareFullCompletion, unresolvedMigrationWarnings, updateSrgWorkbookReview, validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type CollectionCategory, type MigrationWarning, type Ownership, type OwnershipFinish, type OwnershipMigrationBackup, type Series, type SrgPlatformId, type SrgWorkbookAuditEntry, type SrgWorkbookComparison, type SrgWorkbookReviewStatus, type VaultData } from '../domain';
 import { loadPricingCache, loadVault, savePricingCache, saveVault } from '../storage';
 import { cachePricingResults, computePricingSummary, emptyPricingCache, fetchScryfallPrices, formatUsdMinor, parsePricingCache, pricingNeedsRefresh, scryfallCardsForPricing, type PricingCache, type PrintingPrice } from '../pricing';
 import { applyNarutoCatalogUpdate, parseNarutoCatalogUpdate, planNarutoCatalogUpdate, sortNarutoCards, type NarutoCatalogUpdate } from '../narutoCatalog';
@@ -20,6 +20,13 @@ type View = 'gallery' | 'list' | 'checklist';
 type Filter = 'all' | 'owned' | 'missing';
 const categories: { id: CollectionCategory; label: string }[] = [{ id: 'cards', label: 'Cards' }, { id: 'media', label: 'Media' }, { id: 'misc', label: 'Misc' }];
 const EMPTY_PRICING_CACHE = emptyPricingCache();
+
+function collectibleDisplayName(card: CardDefinition): string {
+  const itemName = card.character && card.sport
+    ? `${decodeHtmlAmpersands(card.character)} · ${decodeHtmlAmpersands(card.sport)}`
+    : decodeHtmlAmpersands(card.releaseName || card.name || card.number);
+  return card.bonusLabel ? `${itemName} · ${decodeHtmlAmpersands(card.bonusLabel)}` : itemName;
+}
 
 export default function App() {
   const [vault, setVault] = useState<VaultData>(initialVault);
@@ -244,7 +251,8 @@ export default function App() {
   const displaySetName = (set: CardSet) => {
     const prefix = set.seriesId === 'series:final-fantasy-tcg' ? fftcgSetPrefixes.get(set.id) : undefined;
     if (set.seriesId === SRG_SERIES_ID && set.setKind === 'release') return formatSrgReleaseLabel(set);
-    return prefix ? `${prefix} · ${set.name}` : set.name;
+    const name = decodeHtmlAmpersands(set.name);
+    return prefix ? `${prefix} · ${name}` : name;
   };
   const trackedCards = getTrackedCards(vault.catalog);
   const categoryTrackedSets = trackedNavigationSets.filter((set) => categorySeries.some((series) => series.id === set.seriesId));
@@ -453,7 +461,7 @@ export default function App() {
       const record: Ownership = {
         cardId: card.id,
         owned: field === 'owned' ? value : found?.owned ?? false,
-        ...(found?.ownedFinish ? { ownedFinish: found.ownedFinish } : {}),
+        ...(found?.ownedFinish || (field === 'owned' && value) ? { ownedFinish: found?.ownedFinish ?? 'normal' } : {}),
         ...(Object.keys(variantOwnership).length ? { variantOwnership } : {}),
         updatedAt: new Date().toISOString(),
       };
@@ -643,7 +651,7 @@ export default function App() {
     for (const card of vault.catalog.cards) {
       const item = vault.catalog.ownership.find((ownership) => ownership.cardId === card.id);
       const hasHolo = isSrgHoloEligible(card, vault.catalog.sets);
-      rows.push([card.id, card.setId, card.number, card.name, item?.owned ?? false, item?.ownedFinish ?? '', hasHolo ? isHoloOwned(card.id, vault.catalog.ownership) : '']);
+      rows.push([card.id, card.setId, card.number, decodeHtmlAmpersands(card.name), item?.owned ?? false, item?.ownedFinish ?? '', hasHolo ? isHoloOwned(card.id, vault.catalog.ownership) : '']);
     }
     download('collect-everything-ownership.csv', rows.map((row) => row.map(csvCell).join(',')).join('\n'), 'text/csv');
   }
@@ -925,7 +933,7 @@ export function CardTile({ card, inventory, variants, sets, view, itemLabel, pri
   const savedFinishVariantId = savedFinishVariant?.id;
   const initialVariant = savedFinishVariant ?? normalVariant ?? treatmentVariants[0];
   const [selectedVariantId, setSelectedVariantId] = useState(initialVariant?.id ?? '');
-  const [selectedOwnedFinish, setSelectedOwnedFinish] = useState(record?.ownedFinish);
+  const [selectedOwnedFinish, setSelectedOwnedFinish] = useState<OwnershipFinish | undefined>(record?.ownedFinish);
   const selectedVariant = treatmentVariants.find((variant) => variant.id === selectedVariantId) ?? normalVariant ?? treatmentVariants[0];
   useEffect(() => {
     setSelectedOwnedFinish(record?.ownedFinish);
@@ -943,20 +951,19 @@ export function CardTile({ card, inventory, variants, sets, view, itemLabel, pri
   const imageSource = sources.find((source) => source.source === 'user-provided') ?? treatmentSources[0] ?? sources[0];
   const image = imageSource?.url;
   const physicallyOwned = inventory.some((item) => item.owned);
-  const itemName = card.character && card.sport ? `${card.character} · ${card.sport}` : card.releaseName || card.name || card.number;
-  const displayName = card.bonusLabel ? `${itemName} · ${card.bonusLabel}` : itemName;
+  const displayName = collectibleDisplayName(card);
   // Some official image hosts, including Bandai's, reject cross-site images when a Referer is sent.
   return <article className={`card-tile ${view === 'list' ? 'tile-list' : ''} ${view === 'checklist' ? 'tile-check' : ''} ${physicallyOwned ? 'has-owned' : ''}`}>
     <button className="card-image" onClick={() => onOpen(selectedVariant?.id)} aria-label={`Open ${itemLabel}: ${displayName}${selectedVariant ? `, showing ${selectedVariant.name}` : ''}`}>{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} loading="lazy" fallbackLabel="IMAGE UNAVAILABLE"/> : <span className="placeholder"><span className="placeholder-mark">✳</span><small>IMAGE NOT ADDED</small></span>}</button>
     <div className="tile-info">
       <div className="tile-title-line"><button className="tile-title" onClick={() => onOpen(selectedVariant?.id)}>{displayName}</button>{card.number && <span className="tile-number" title={`Number ${card.number}`} aria-label={`Number ${card.number}`}>{card.number}</span>}</div>
-      <span>{card.sport || (card.releaseName ? card.name : card.rarity || card.category || 'No rarity')}</span>
+      <span>{card.sport ? decodeHtmlAmpersands(card.sport) : card.releaseName ? decodeHtmlAmpersands(card.name) : card.rarity || card.category || 'No rarity'}</span>
       {card.countsTowardSetCompletion === false && <small className="tile-variant-note">Optional · not counted toward set completion</small>}
       <CardPriceLine card={card} price={price} cache={priceCache}/>
-      {view !== 'checklist' && finishVariants.length > 0 && <div className="tile-versions" role="group" aria-label={`${displayName} owned finish`}>{finishVariants.map((variant) => <button key={variant.id} className={variant.treatment === selectedOwnedFinish ? 'active' : ''} aria-pressed={variant.treatment === selectedOwnedFinish} aria-label={`Set owned finish to ${variant.name}`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}
+      {view !== 'checklist' && finishVariants.length > 0 && <div className="tile-versions" role="group" aria-label={`${displayName} owned finish`}>{finishVariants.map((variant) => <button key={variant.id} className={variant.treatment === (selectedOwnedFinish ?? 'normal') ? 'active' : ''} aria-pressed={variant.treatment === (selectedOwnedFinish ?? 'normal')} aria-label={`Set owned finish to ${variant.name}`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}
       {view !== 'checklist' && imageTreatmentVariants.length > 0 && <div className="tile-versions" role="group" aria-label={`${displayName} image version`}>{imageTreatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}
-      {selectedOwnedFinish && view !== 'checklist' && <small className="tile-variant-note">Selected finish: {selectedOwnedFinish === 'foil' ? 'Foil' : 'Normal'}</small>}
-      {record?.owned && !selectedOwnedFinish && finishVariants.length > 0 && view !== 'checklist' && <small className="tile-variant-note">Finish not recorded · select {finishVariants.map((variant) => variant.name).join(' or ')} to save it</small>}
+      {(record?.ownedFinish || selectedOwnedFinish === 'foil') && view !== 'checklist' && <small className="tile-variant-note">Selected finish: {selectedOwnedFinish === 'foil' ? 'Foil' : 'Normal'}</small>}
+      {record?.owned && !record.ownedFinish && finishVariants.length > 0 && view !== 'checklist' && <small className="tile-variant-note">Finish not recorded · Normal is selected by default; choose Foil if applicable.</small>}
       {selectedVariant?.imageNote && view !== 'checklist' && <small className="tile-variant-note" title={selectedVariant.imageNote}>Foil finish not pictured</small>}
     </div>
     <OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>
@@ -970,7 +977,7 @@ function CardDetail({ card, inventory, variants, sets, initialVariantId, itemLab
   const record = inventory.find((item) => item.cardId === card.id);
   const savedFinishVariant = treatmentVariants.find((variant) => variant.treatment === record?.ownedFinish);
   const [selectedVariantId, setSelectedVariantId] = useState(initialVariantId ?? savedFinishVariant?.id ?? normalVariant?.id ?? treatmentVariants[0]?.id ?? '');
-  const [selectedOwnedFinish, setSelectedOwnedFinish] = useState(record?.ownedFinish);
+  const [selectedOwnedFinish, setSelectedOwnedFinish] = useState<OwnershipFinish | undefined>(record?.ownedFinish);
   const [selectedFace, setSelectedFace] = useState<'front' | 'back'>('front');
   const [url, setUrl] = useState(''); const [kind, setKind] = useState<'verified-remote' | 'user-provided'>('user-provided');
   const selectedVariant = treatmentVariants.find((variant) => variant.id === selectedVariantId) ?? normalVariant ?? treatmentVariants[0];
@@ -988,10 +995,9 @@ function CardDetail({ card, inventory, variants, sets, initialVariantId, itemLab
   const image = (faceSources.find((source) => source.source === 'user-provided') ?? faceSources.find((source) => source.face === selectedFace) ?? faceSources[0])?.url;
   const hasBackFace = !!card.mtg?.backImageUrl;
   const faceName = card.mtg?.faceNames?.[selectedFace === 'front' ? 0 : 1];
-  const itemName = card.character && card.sport ? `${card.character} · ${card.sport}` : card.releaseName || card.name || card.number;
-  const displayName = card.bonusLabel ? `${itemName} · ${card.bonusLabel}` : itemName;
+  const displayName = collectibleDisplayName(card);
   const imageLabel = itemLabel === 'DVD' ? 'DVD cover' : itemLabel === 'card' ? 'Card image' : 'Item image';
-  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" aria-label={`Close ${itemLabel} detail`} onClick={onClose}><X size={18}/></button><div className="detail-image">{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}${faceName ? ` · ${faceName}` : ''}`} fallbackLabel="IMAGE UNAVAILABLE"/> : <div className="placeholder"><span className="placeholder-mark">✳</span><small>NO IMAGE YET</small></div>}{hasBackFace && <div className="detail-face-picker" role="group" aria-label="Card face">{(['front', 'back'] as const).map((face) => <button key={face} className={selectedFace === face ? 'active' : ''} aria-pressed={selectedFace === face} onClick={() => setSelectedFace(face)}>{face === 'front' ? 'Front' : 'Back'}</button>)}</div>}</div><div className="detail-content"><div className="eyebrow">{itemLabel.toUpperCase()} DETAIL · {card.number}</div><h2 id="detail-title">{displayName}</h2><p className="detail-rarity">{card.countsTowardSetCompletion === false ? 'Optional · not counted toward set completion' : card.releaseName ? `${card.name} · ${card.number}` : card.rarity || card.category || 'No details assigned'} <span>·</span> {card.id}</p>{card.mtg?.canonicalName && card.mtg.canonicalName !== card.name && <p className="detail-rarity">Magic card: {card.mtg.canonicalName}</p>}{finishVariants.length > 0 && <div className="variant-picker" role="group" aria-label={`${displayName} owned finish`}>{finishVariants.map((variant) => <button key={variant.id} className={variant.treatment === selectedOwnedFinish ? 'active' : ''} aria-pressed={variant.treatment === selectedOwnedFinish} aria-label={`Set owned finish to ${variant.name}`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{imageTreatmentVariants.length > 0 && <div className="variant-picker" role="group" aria-label={`${displayName} image version`}>{imageTreatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{selectedOwnedFinish && <p className="variant-note">Selected finish: {selectedOwnedFinish === 'foil' ? 'Foil' : 'Normal'}</p>}{record?.owned && !selectedOwnedFinish && finishVariants.length > 0 && <p className="variant-note">Finish not recorded · select {finishVariants.map((variant) => variant.name).join(' or ')} to save it</p>}{selectedVariant?.imageNote && <p className="variant-note">{selectedVariant.imageNote}</p>}<OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>{card.sourceNote && <p className="detail-rarity">Source note: {card.sourceNote}</p>}{card.mtg && <p className="detail-rarity">{card.mtg.setName} ({card.mtg.setCode}) · {card.mtg.language.toUpperCase()} · {card.mtg.typeLine ?? 'Magic card'}{card.mtg.artist ? ` · ${card.mtg.artist}` : ''}</p>}<CardPriceLine card={card} price={price} cache={priceCache} detailed/><div className="image-editor"><strong>{selectedVariant ? `${selectedVariant.name} ${imageLabel.toLowerCase()}` : imageLabel}</strong><p>Only add a verified URL when you’ve confirmed it shows this exact item.</p><div className="image-add-row"><input aria-label="Image URL" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)}/><select aria-label="Image source" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="user-provided">My image</option><option value="verified-remote">Verified URL</option></select><button className="button primary" disabled={!url} onClick={() => { onImage(card, url, kind, selectedVariant?.id); setUrl(''); }}>Save</button></div></div></div></section></div>;
+  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" aria-label={`Close ${itemLabel} detail`} onClick={onClose}><X size={18}/></button><div className="detail-image">{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}${faceName ? ` · ${faceName}` : ''}`} fallbackLabel="IMAGE UNAVAILABLE"/> : <div className="placeholder"><span className="placeholder-mark">✳</span><small>NO IMAGE YET</small></div>}{hasBackFace && <div className="detail-face-picker" role="group" aria-label="Card face">{(['front', 'back'] as const).map((face) => <button key={face} className={selectedFace === face ? 'active' : ''} aria-pressed={selectedFace === face} onClick={() => setSelectedFace(face)}>{face === 'front' ? 'Front' : 'Back'}</button>)}</div>}</div><div className="detail-content"><div className="eyebrow">{itemLabel.toUpperCase()} DETAIL · {card.number}</div><h2 id="detail-title">{displayName}</h2><p className="detail-rarity">{card.countsTowardSetCompletion === false ? 'Optional · not counted toward set completion' : card.releaseName ? `${card.name} · ${card.number}` : card.rarity || card.category || 'No details assigned'} <span>·</span> {card.id}</p>{card.mtg?.canonicalName && card.mtg.canonicalName !== card.name && <p className="detail-rarity">Magic card: {card.mtg.canonicalName}</p>}{finishVariants.length > 0 && <div className="variant-picker" role="group" aria-label={`${displayName} owned finish`}>{finishVariants.map((variant) => <button key={variant.id} className={variant.treatment === (selectedOwnedFinish ?? 'normal') ? 'active' : ''} aria-pressed={variant.treatment === (selectedOwnedFinish ?? 'normal')} aria-label={`Set owned finish to ${variant.name}`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{imageTreatmentVariants.length > 0 && <div className="variant-picker" role="group" aria-label={`${displayName} image version`}>{imageTreatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{selectedOwnedFinish && <p className="variant-note">Selected finish: {selectedOwnedFinish === 'foil' ? 'Foil' : 'Normal'}</p>}{record?.owned && !selectedOwnedFinish && finishVariants.length > 0 && <p className="variant-note">Finish not recorded · Normal is selected by default; choose Foil if applicable.</p>}{selectedVariant?.imageNote && <p className="variant-note">{selectedVariant.imageNote}</p>}<OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>{card.sourceNote && <p className="detail-rarity">Source note: {card.sourceNote}</p>}{card.mtg && <p className="detail-rarity">{card.mtg.setName} ({card.mtg.setCode}) · {card.mtg.language.toUpperCase()} · {card.mtg.typeLine ?? 'Magic card'}{card.mtg.artist ? ` · ${card.mtg.artist}` : ''}</p>}<CardPriceLine card={card} price={price} cache={priceCache} detailed/><div className="image-editor"><strong>{selectedVariant ? `${selectedVariant.name} ${imageLabel.toLowerCase()}` : imageLabel}</strong><p>Only add a verified URL when you’ve confirmed it shows this exact item.</p><div className="image-add-row"><input aria-label="Image URL" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)}/><select aria-label="Image source" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="user-provided">My image</option><option value="verified-remote">Verified URL</option></select><button className="button primary" disabled={!url} onClick={() => { onImage(card, url, kind, selectedVariant?.id); setUrl(''); }}>Save</button></div></div></div></section></div>;
 }
 
 function retryableRemoteImageUrl(source: string) {

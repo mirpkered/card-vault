@@ -31,7 +31,8 @@ describe('Boolean ownership controls across views', () => {
     render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={onOpen} onOwnershipChange={onOwnershipChange}/>);
     const tile = screen.getByRole('article');
     const finishes = within(tile).getByRole('group', { name: 'Sample Hero owned finish' });
-    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Foil' })).toHaveAttribute('aria-pressed', 'false');
     expect(within(tile).getByRole('img')).toHaveAttribute('alt', 'Sample Hero · Normal');
     expect(within(tile).getByRole('img')).toHaveAttribute('referrerpolicy', 'no-referrer');
     const versions = within(tile).getByRole('group', { name: 'Sample Hero image version' });
@@ -61,13 +62,21 @@ describe('Boolean ownership controls across views', () => {
     expect(within(restored).getByRole('checkbox', { name: 'Owned' })).toBeChecked();
   });
 
-  it('does not mislabel a legacy owned card with no recorded finish as Normal', () => {
+  it('defaults legacy owned cards with no recorded finish to Normal while explaining the value is unsaved', () => {
     render(<CardTile card={card} inventory={[{ cardId: card.id, owned: true, updatedAt: 'legacy' }]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
     const tile = screen.getByRole('article');
     const finishes = within(tile).getByRole('group', { name: 'Sample Hero owned finish' });
-    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(finishes).getByRole('button', { name: 'Set owned finish to Foil' })).toHaveAttribute('aria-pressed', 'false');
-    expect(within(tile).getByText('Finish not recorded · select Normal or Foil to save it')).toBeInTheDocument();
+    expect(within(tile).getByText('Finish not recorded · Normal is selected by default; choose Foil if applicable.')).toBeInTheDocument();
+  });
+
+  it('renders HTML-encoded ampersands in existing collectible names as ampersands', () => {
+    const encodedCard = { ...card, name: 'Ovjang &amp; Mnejing' };
+    render(<CardTile card={encodedCard} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
+    const tile = screen.getByRole('article');
+    expect(within(tile).getByRole('button', { name: 'Ovjang & Mnejing' })).toBeInTheDocument();
+    expect(within(tile).queryByText(/&amp;/)).not.toBeInTheDocument();
   });
 
   it('retries an unavailable remote card image once and then shows an accessible placeholder', () => {
