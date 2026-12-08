@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildMissingChecklist, cardStatus, completion, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
+  buildMissingChecklist, cardStatus, completion, decodeHtmlAmpersands, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
   isSrgHoloEligible, migrateVault, parseCsv, reviewReleaseMarkers, sortCardsByNumber,
   setOwnedForCards, SRG_HOLO_VARIANT_ID, SRG_SERIES_ID, SRG_SET_ID, superRareFullCompletion, validateCatalog,
-  validateInventoryRows, type CardDefinition, type CardVariant, type Ownership,
+  validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type Ownership,
 } from './domain';
 
 const cards: CardDefinition[] = [
@@ -101,6 +101,15 @@ describe('universal collection ownership', () => {
     expect(filterCards(sports, ownership, 'missing', '', { character: 'Luigi', sport: 'Baseball' })).toEqual([sports[1]]);
     expect(filterCards(sports, ownership, 'missing', '', { character: 'Mario', sport: 'Soccer' })).toEqual([]);
     expect(filterCards(sports, ownership, 'all', 'mario')).toEqual([sports[0], sports[2]]);
+  });
+
+  it('decodes encoded ampersands in collectible labels, search, and missing checklists', () => {
+    const encoded = { ...cards[0], name: 'Ovjang &amp; Mnejing' };
+    const set: CardSet = { id: 'set:one', seriesId: 'series:one', name: 'Set &amp; Collection', tracked: true };
+    expect(decodeHtmlAmpersands('&amp;amp;&#38;&#x26;')).toBe('&&&');
+    expect(filterCards([encoded], [], 'all', 'Ovjang & Mnejing')).toEqual([encoded]);
+    expect(buildMissingChecklist([encoded], [set], [])).toContain('## Set & Collection');
+    expect(buildMissingChecklist([encoded], [set], [])).toContain('#01 — Ovjang & Mnejing');
   });
 
   it('keeps set visibility independent of saved ownership', () => {

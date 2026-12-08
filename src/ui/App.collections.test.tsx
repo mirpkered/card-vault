@@ -82,7 +82,12 @@ describe('main collection navigation', () => {
     fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Kayou Naruto/ }));
     await screen.findByRole('heading', { name: /NREA02/ });
     const tile = await screen.findByRole('article');
+    expect(within(tile).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(within(tile).getByRole('checkbox', { name: 'Owned' }));
+    await waitFor(async () => {
+      const saved = await loadVault();
+      expect(saved.catalog.ownership.find((item) => item.cardId === card.id)).toMatchObject({ owned: true, ownedFinish: 'normal' });
+    });
     fireEvent.click(within(tile).getByRole('button', { name: 'Set owned finish to Foil' }));
 
     await waitFor(async () => {

@@ -26,6 +26,15 @@ export type MtgCardMetadata = {
   serialized?: boolean; optional?: boolean; optionalReason?: string; illustrationId?: string;
 };
 export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; sourceUrls?: string[]; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string; mtg?: MtgCardMetadata };
+export function decodeHtmlAmpersands(value: string): string {
+  let decoded = value;
+  for (let pass = 0; pass < 3; pass++) {
+    const next = decoded.replace(/&amp;|&#0*38;|&#x0*26;/gi, '&');
+    if (next === decoded) break;
+    decoded = next;
+  }
+  return decoded;
+}
 export type CardVariant = {
   id: string;
   cardId: string;
@@ -992,13 +1001,14 @@ export function buildMissingChecklist(cards: CardDefinition[], sets: CardSet[], 
     if (!set) continue;
     let group = groups.get(set.id);
     if (!group) {
-      group = { title: set.seriesId === SRG_SERIES_ID ? formatSrgReleaseLabel(set) : set.name, entries: [] };
+      group = { title: decodeHtmlAmpersands(set.seriesId === SRG_SERIES_ID ? formatSrgReleaseLabel(set) : set.name), entries: [] };
       groups.set(set.id, group);
     }
     if (cardStatus(card.id, inventory) === 'missing') {
+      const cardName = decodeHtmlAmpersands(card.name);
       const label = card.number === 'Title' ? 'Title Card'
-        : card.name === `Card ${card.number}` ? `Card #${card.number}`
-          : `#${card.number} — ${card.name}`;
+        : cardName === `Card ${card.number}` ? `Card #${card.number}`
+          : `#${card.number} — ${cardName}`;
       group.entries.push(`[ ] ${label}`);
     }
     if (isSrgHoloEligible(card, sets) && !isHoloOwned(card.id, inventory)) {
@@ -1130,7 +1140,7 @@ export type CardFilterFacets = { character?: string; sport?: string; holo?: 'all
 export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}, sets: CardSet[] = []): CardDefinition[] {
   const normalized = query.trim().toLowerCase();
   return cards.filter((card) => (filter === 'all' || cardStatus(card.id, inventory) === filter)
-    && (!normalized || `${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''} ${card.mtg?.setCode ?? ''} ${card.mtg?.setName ?? ''} ${card.mtg?.collectorNumber ?? ''} ${card.mtg?.canonicalName ?? ''} ${card.mtg?.alternateName ?? ''} ${card.mtg?.typeLine ?? ''} ${card.mtg?.colorIdentity.join(' ') ?? ''} ${card.mtg?.treatments.join(' ') ?? ''} ${card.mtg?.associatedGames?.join(' ') ?? ''} ${card.mtg?.productAssociations?.join(' ') ?? ''}`.toLowerCase().includes(normalized))
+    && (!normalized || decodeHtmlAmpersands(`${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''} ${card.mtg?.setCode ?? ''} ${card.mtg?.setName ?? ''} ${card.mtg?.collectorNumber ?? ''} ${card.mtg?.canonicalName ?? ''} ${card.mtg?.alternateName ?? ''} ${card.mtg?.typeLine ?? ''} ${card.mtg?.colorIdentity.join(' ') ?? ''} ${card.mtg?.treatments.join(' ') ?? ''} ${card.mtg?.associatedGames?.join(' ') ?? ''} ${card.mtg?.productAssociations?.join(' ') ?? ''}`).toLowerCase().includes(normalized))
     && (!facets.character || card.character === facets.character)
     && (!facets.sport || card.sport === facets.sport)
     && (!facets.mtg?.rarity || card.rarity === facets.mtg.rarity)
