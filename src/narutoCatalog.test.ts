@@ -5,6 +5,7 @@ import {
   applyNarutoCatalogUpdate,
   parseNarutoCatalogUpdate,
   planNarutoCatalogUpdate,
+  sortNarutoCards,
 } from './narutoCatalog';
 
 const PROVISIONAL_NOTE = 'Provisional rarity index; exact card name and printed number are unverified.';
@@ -20,6 +21,29 @@ describe('Kayou Naruto catalog import', () => {
     expect(update.sets.find((set) => set.code === 'NREA03')).toMatchObject({ cardCount: 123, trackedByDefault: true });
     expect(update.sets.find((set) => set.code === 'NRSA04')).toMatchObject({ cardCount: 187, rarityCounts: expect.objectContaining({ PR: 1 }) });
     expect(update.sets.filter((set) => !set.trackedByDefault)).toHaveLength(6);
+  });
+
+  it('uses each Naruto set rarity order consistently and keeps PR promos last', () => {
+    const update = parseNarutoCatalogUpdate(narutoCatalogData);
+    for (const code of ['NRSA01', 'NREA02', 'NREA03']) {
+      const set = update.sets.find((candidate) => candidate.code === code)!;
+      const cards = update.cards.filter((card) => card.setId === set.id);
+      const sorted = sortNarutoCards([...cards].reverse(), set.rarityScheme);
+      const displayedRarities = [...new Set(sorted.map((card) => card.rarity))];
+      const expectedRarities = set.rarityScheme.filter((rarity) => cards.some((card) => card.rarity === rarity && rarity !== 'PR' && rarity !== '◇PR'));
+      if (cards.some((card) => card.isPromo || card.rarity === 'PR' || card.rarity === '◇PR')) expectedRarities.push('PR');
+      expect(displayedRarities, code).toEqual(expectedRarities);
+      expect(sorted.at(-1)?.rarity, code).toBe('PR');
+    }
+  });
+
+  it('keeps promo cards at the bottom even if a supplied rarity scheme places PR earlier', () => {
+    const cards = [
+      { id: 'kayou-naruto:NRSA01:R001', setId: 'set:kayou-naruto-nrsa01', number: 'NRSA01-R-001L1', name: 'Rare', rarity: 'R' },
+      { id: 'kayou-naruto:NRSA01:PR001', setId: 'set:kayou-naruto-nrsa01', number: 'NRSA01-PR-001', name: 'Promo', rarity: 'PR', category: 'Promo' },
+      { id: 'kayou-naruto:NRSA01:SE001', setId: 'set:kayou-naruto-nrsa01', number: 'NRSA01-SE-001L5', name: 'Special', rarity: 'SE' },
+    ];
+    expect(sortNarutoCards(cards, ['SE', 'PR', 'R']).map((card) => card.rarity)).toEqual(['SE', 'R', 'PR']);
   });
 
   it('uses set-namespaced IDs for equal rarity slots across different sets', () => {
