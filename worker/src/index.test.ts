@@ -123,7 +123,7 @@ describe('canonical private snapshots', () => {
 
     const migrated = migrateRemoteSnapshot(old);
 
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     expect(migrated.catalog.cards).toContainEqual({ id: 'set:kayou-naruto-nrea02:R001', setId: 'set:kayou-naruto-nrea02', number: 'R001', name: 'Test card' });
     expect(migrated.catalog.ownership[0]).toMatchObject({ owned: true });
     expect(migrated.catalog.ownership[0]).not.toHaveProperty('personal');

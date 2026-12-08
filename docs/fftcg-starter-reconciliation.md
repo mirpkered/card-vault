@@ -51,7 +51,7 @@ The catalog now contains 4,422 set-specific card definitions (up from 4,404) and
 | XXI | 21-134S | Full Art | Existing entry retained and moved with its base card |
 | XXVII | 27-123S, 27-124S | Full Art | Separate optional entries; excluded from standard set completion |
 
-No additional Starter Special printing was verified. Normal/Foil remains the established FFTCG artwork selector on one collectible and one Owned checkbox. Where Square Enix does not provide a distinct foil image, the existing image fallback note remains; it does not assert a separate ownership record. No unverified art treatment is added.
+No additional Starter Special printing was verified. Normal/Foil remains one collectible and one Owned checkbox; the selected Normal or Foil finish is saved as metadata on that ownership record. Where Square Enix does not provide a distinct foil image, the existing image fallback note remains; it does not assert a separate ownership record. No unverified art treatment is added.
 
 ## Sources and image handling
 
@@ -63,6 +63,6 @@ The application continues to use verified remote artwork URLs; this change does 
 
 Run `npm run catalog:fftcg` to regenerate the versioned static catalog. The script fails before writing if an official source is unavailable, a newly discovered card lacks a verified English name or usable image, or the official set filter changes unexpectedly. Starter destinations are derived from the card number prefix. Sequential future `Opus XXXI`-style sets are recognized automatically when the official set filter adds them in order; the source list and starter product pages should still be reviewed when Square Enix announces a new release, especially if a card is missing from both the browser response and the linked Starter product pages.
 
-The update layer retains existing `21-` card IDs and moves their `setId` and Full Art bonus entry together. It leaves the ownership array untouched. Newly imported cards and optional Full Art entries have no ownership record, so they start Missing. Normal/Foil remains an artwork selection rather than a second ownership record. The catalog refresh does not touch the separate Magic: The Gathering collection.
+The update layer retains existing `21-` card IDs and moves their `setId` and Full Art bonus entry together. It leaves the ownership array untouched. Newly imported cards and optional Full Art entries have no ownership record, so they start Missing. Normal/Foil remains one saved finish on the shared ownership record rather than a second ownership record. The catalog refresh does not touch the separate Magic: The Gathering collection.
 
 The production site serves a new build after merge. Its service-worker update lifecycle is already versioned by the build ID; a deployed build can be checked in Local Settings. This repository-only validation cannot simulate an actual iPhone Home Screen install, so the deployed PWA must still update through its existing service-worker flow on-device.

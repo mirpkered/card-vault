@@ -25,20 +25,49 @@ describe('Boolean ownership controls across views', () => {
     expect(within(tile).queryByText(/Personal|Dupes|Incoming|Duplicate/i)).not.toBeInTheDocument();
   });
 
-  it('lets a version button change displayed artwork without changing ownership', () => {
+  it('lets a non-finish artwork selector change the image without changing ownership', () => {
     const onOwnershipChange = vi.fn();
     const onOpen = vi.fn();
     render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={onOpen} onOwnershipChange={onOwnershipChange}/>);
     const tile = screen.getByRole('article');
-    const versions = within(tile).getByRole('group', { name: 'Sample Hero image version' });
-    expect(within(versions).getByRole('button', { name: 'Show Normal image' })).toHaveAttribute('aria-pressed', 'true');
+    const finishes = within(tile).getByRole('group', { name: 'Sample Hero owned finish' });
+    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'false');
     expect(within(tile).getByRole('img')).toHaveAttribute('alt', 'Sample Hero · Normal');
     expect(within(tile).getByRole('img')).toHaveAttribute('referrerpolicy', 'no-referrer');
+    const versions = within(tile).getByRole('group', { name: 'Sample Hero image version' });
     fireEvent.click(within(versions).getByRole('button', { name: 'Show Full Art image' }));
     expect(within(tile).getByRole('img')).toHaveAttribute('src', 'https://example.com/full-art.jpg');
     expect(onOwnershipChange).not.toHaveBeenCalled();
     fireEvent.click(within(tile).getByRole('button', { name: 'Open card: Sample Hero, showing Full Art' }));
     expect(onOpen).toHaveBeenCalledWith(`${card.id}:full-art`);
+  });
+
+  it('saves a selected Normal or Foil finish and restores it from persisted inventory', () => {
+    const onFinishChange = vi.fn();
+    const { unmount } = render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()} onFinishChange={onFinishChange}/>);
+    const tile = screen.getByRole('article');
+    const foil = within(tile).getByRole('button', { name: 'Set owned finish to Foil' });
+    fireEvent.click(foil);
+    expect(onFinishChange).toHaveBeenCalledWith(card, 'foil');
+    expect(foil).toHaveAttribute('aria-pressed', 'true');
+    expect(within(tile).getByText('Selected finish: Foil')).toBeInTheDocument();
+    expect(within(tile).getByRole('img')).toHaveAttribute('src', 'https://example.com/foil.jpg');
+    unmount();
+
+    render(<CardTile card={card} inventory={[{ cardId: card.id, owned: true, ownedFinish: 'foil', updatedAt: 'saved' }]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()} onFinishChange={onFinishChange}/>);
+    const restored = screen.getByRole('article');
+    expect(within(restored).getByRole('button', { name: 'Set owned finish to Foil' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(restored).getByRole('img')).toHaveAttribute('alt', 'Sample Hero · Foil');
+    expect(within(restored).getByRole('checkbox', { name: 'Owned' })).toBeChecked();
+  });
+
+  it('does not mislabel a legacy owned card with no recorded finish as Normal', () => {
+    render(<CardTile card={card} inventory={[{ cardId: card.id, owned: true, updatedAt: 'legacy' }]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
+    const tile = screen.getByRole('article');
+    const finishes = within(tile).getByRole('group', { name: 'Sample Hero owned finish' });
+    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Normal' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(finishes).getByRole('button', { name: 'Set owned finish to Foil' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(tile).getByText('Finish not recorded · select Normal or Foil to save it')).toBeInTheDocument();
   });
 
   it('retries an unavailable remote card image once and then shows an accessible placeholder', () => {
