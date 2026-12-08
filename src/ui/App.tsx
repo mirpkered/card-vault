@@ -4,7 +4,7 @@ import { APP_BUILD_ID, applyAvailableUpdate, canApplyAppUpdate, checkForAppUpdat
 import { addSrgRelease, buildMissingChecklist, cardStatus, compareSrgWorkbook, completion, filterCards, findConflicts, formatSrgReleaseLabel, getCardsInSet, getTrackedCards, initialVault, isHoloOwned, isSrgHoloEligible, mergeSrgWorkbookReviewDecisions, migrateVault, migrationWarningId, MTG_COLORLESS_FILTER_VALUE, parseCsv, recordSrgWorkbookObservations, setOwnedForCards, sortCardsByNumber, sortSrgCards, sortSrgReleaseSets, SRG_DEFAULT_CARD_STRUCTURE, SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease, superRareFullCompletion, unresolvedMigrationWarnings, updateSrgWorkbookReview, validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type CollectionCategory, type MigrationWarning, type Ownership, type OwnershipMigrationBackup, type Series, type SrgPlatformId, type SrgWorkbookAuditEntry, type SrgWorkbookComparison, type SrgWorkbookReviewStatus, type VaultData } from '../domain';
 import { loadPricingCache, loadVault, savePricingCache, saveVault } from '../storage';
 import { cachePricingResults, computePricingSummary, emptyPricingCache, fetchScryfallPrices, formatUsdMinor, parsePricingCache, pricingNeedsRefresh, scryfallCardsForPricing, type PricingCache, type PrintingPrice } from '../pricing';
-import { applyNarutoCatalogUpdate, parseNarutoCatalogUpdate, planNarutoCatalogUpdate, type NarutoCatalogUpdate } from '../narutoCatalog';
+import { applyNarutoCatalogUpdate, parseNarutoCatalogUpdate, planNarutoCatalogUpdate, sortNarutoCards, type NarutoCatalogUpdate } from '../narutoCatalog';
 import { applyFinalFantasyCatalogUpdate, parseFinalFantasyCatalogUpdate, planFinalFantasyCatalogUpdate, sortFinalFantasySets, type FinalFantasyCatalogUpdate } from '../finalFantasyCatalog';
 import { applyUnionArenaCatalogUpdate, parseUnionArenaCatalogUpdate, planUnionArenaCatalogUpdate, type UnionArenaCatalogUpdate } from '../unionArenaCatalog';
 import { applyMarioSportsCatalogUpdate, parseMarioSportsCatalogUpdate, planMarioSportsCatalogUpdate, type MarioSportsCatalogUpdate } from '../marioSportsCatalog';
@@ -246,6 +246,7 @@ export default function App() {
       ? vault.catalog.cards.filter((card) => card.setId === selectedReleaseSet.id)
       : selectedSet ? getCardsInSet(vault.catalog, selectedSet.id, true) : trackedCards;
     return selectedSeries?.id === SRG_SERIES_ID ? sortSrgCards(inSet, vault.catalog.sets)
+      : selectedSeries?.id === 'series:kayou-naruto' ? sortNarutoCards(inSet, selectedSet?.rarityScheme)
       : selectedSeries?.id === 'series:final-fantasy-tcg' || selectedSeries?.id === 'series:amiibo:mario-sports-superstars' || selectedSeries?.id === INVINCIBLE_SERIES_ID || selectedSeries?.id === MTG_FINAL_FANTASY_SERIES_ID ? sortCardsByNumber(inSet) : inSet;
   }, [vault.catalog, selectedSet, selectedReleaseSet, selectedSeries, trackedCards]);
   const characterOptions = useMemo(() => [...new Set(cards.map((card) => card.character).filter((value): value is string => !!value))].sort(), [cards]);

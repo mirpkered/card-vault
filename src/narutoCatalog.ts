@@ -1,4 +1,4 @@
-import { validateCatalog, type CardDefinition, type CardSet, type CardVariant, type VaultData } from './domain';
+import { sortCardsByNumber, validateCatalog, type CardDefinition, type CardSet, type CardVariant, type VaultData } from './domain';
 
 export type NarutoCatalogCard = {
   id: string;
@@ -59,6 +59,33 @@ const EXPECTED_SETS: ExpectedSet[] = [
   { code: 'NRSA04', title: 'Chapter Jin 4', cardCount: 187, trackedByDefault: false, rarityCounts: { SE: 4, '◇SP': 8, SP: 8, AR: 8, BP: 5, MR: 8, PU: 6, HR: 20, '◇UR': 12, UR: 24, SSR: 13, SR: 20, R: 50, PR: 1 } },
   { code: 'NREA03', title: 'Earth Scroll 3', cardCount: 123, trackedByDefault: true, rarityCounts: { CR: 4, SP: 4, MR: 4, UR: 15, SSR: 25, SR: 20, R: 50, PR: 1 } },
 ];
+/** Sort a Naruto Kayou set by its printed rarity scheme, keeping PR cards last. */
+export function sortNarutoCards(cards: CardDefinition[], rarityScheme?: string[]): CardDefinition[] {
+  const code = cards[0]?.id.match(/^kayou-naruto:([^:]+):/)?.[1];
+  const configuredScheme = rarityScheme?.length
+    ? rarityScheme
+    : Object.keys(EXPECTED_SETS.find((set) => set.code === code)?.rarityCounts ?? {});
+  const rarityRank = new Map(configuredScheme.map((rarity, index) => [rarity, index]));
+  const unknownRarities = [...new Set(cards.map((card) => card.rarity).filter((rarity): rarity is string => !!rarity && !rarityRank.has(rarity)))];
+  for (const [index, rarity] of unknownRarities.entries()) rarityRank.set(rarity, configuredScheme.length + index);
+  const unknownRank = configuredScheme.length + unknownRarities.length;
+  const isPromo = (card: CardDefinition) => card.category?.toLowerCase() === 'promo'
+    || card.rarity === 'PR' || card.rarity === '◇PR'
+    || /-(?:◇)?PR(?:-|$)/i.test(card.number);
+  const numberOrder = new Map(sortCardsByNumber(cards).map((card, index) => [card.id, index]));
+
+  return [...cards].sort((left, right) => {
+    const leftPromo = isPromo(left);
+    const rightPromo = isPromo(right);
+    if (leftPromo !== rightPromo) return leftPromo ? 1 : -1;
+    const leftRank = left.rarity ? rarityRank.get(left.rarity) ?? unknownRank : unknownRank;
+    const rightRank = right.rarity ? rarityRank.get(right.rarity) ?? unknownRank : unknownRank;
+    return leftRank - rightRank
+      || (numberOrder.get(left.id) ?? Number.MAX_SAFE_INTEGER) - (numberOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+      || left.id.localeCompare(right.id);
+  });
+}
+
 const SERIES_ID = 'series:kayou-naruto';
 const PROVISIONAL_NOTE = 'Provisional rarity index; exact card name and printed number are unverified.';
 const PROMO_RARITIES = new Set(['PR', '◇PR']);
