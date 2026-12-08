@@ -65,4 +65,30 @@ describe('main collection navigation', () => {
       'Common rare card', 'Super special rare card', 'Rare card', 'Promo card',
     ]);
   });
+
+  it('persists one selected finish alongside Owned in the local vault', async () => {
+    const vault = await loadVault();
+    const setId = 'set:kayou-naruto-nrea02';
+    const card = { id: `${setId}:finish-test`, setId, number: 'NREA02-R-999', name: 'Finish test card', rarity: 'R' };
+    vault.catalog.cards.push(card);
+    vault.catalog.variants.push(
+      { id: `${card.id}:normal`, cardId: card.id, name: 'Normal', treatment: 'normal', imageUrls: [] },
+      { id: `${card.id}:foil`, cardId: card.id, name: 'Foil', treatment: 'foil', imageUrls: [] },
+    );
+    await saveVault(vault);
+
+    const { container } = render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Kayou Naruto/ }));
+    await screen.findByRole('heading', { name: /NREA02/ });
+    const tile = await screen.findByRole('article');
+    fireEvent.click(within(tile).getByRole('checkbox', { name: 'Owned' }));
+    fireEvent.click(within(tile).getByRole('button', { name: 'Set owned finish to Foil' }));
+
+    await waitFor(async () => {
+      const saved = await loadVault();
+      expect(saved.catalog.ownership.find((item) => item.cardId === card.id)).toMatchObject({ owned: true, ownedFinish: 'foil' });
+    });
+    expect(within(tile).getByText('Selected finish: Foil')).toBeInTheDocument();
+  });
 });

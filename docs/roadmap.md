@@ -17,7 +17,7 @@ A possible public Mirpworks application is a long-term direction only. Developme
 
 ## Permanent product principles
 
-- **Simple ownership:** one Owned Boolean; unchecked means not marked Owned. Incoming, Duplicate, and numeric quantity tracking remain retired. Super Rare Games card #5 retains independent Owned and Holo controls.
+- **Simple ownership:** one Owned Boolean; unchecked means not marked Owned. Where Normal/Foil choices exist, one selected owned finish is stored as metadata on that same ownership record, without a second finish checkbox. Incoming, Duplicate, and numeric quantity tracking remain retired. Super Rare Games card #5 retains independent Owned and Holo controls.
 - **User-controlled data:** support local-only use, portable exports and recoverable backups. Optional user-controlled sync remains the proposed direction; centralized Mirpworks inventory storage is not required for an initial public release.
 - **Catalog independence:** public catalog updates, artwork and pricing must not overwrite ownership.
 - **Accuracy:** never invent collectibles, variants, prices, ownership, or artwork. Represent uncertainty and unavailable data honestly.

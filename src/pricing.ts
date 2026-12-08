@@ -1,4 +1,4 @@
-import { getTrackedCards, type CardDefinition, type Catalog } from './domain';
+import { getTrackedCards, type CardDefinition, type Catalog, type OwnershipFinish } from './domain';
 
 export const PRICING_CACHE_SCHEMA = 2;
 export const SCRYFALL_PROVIDER_ID = 'scryfall';
@@ -70,10 +70,11 @@ export function priceToMinorUnits(value: unknown): number | undefined {
   return Number.isSafeInteger(cents) ? cents : undefined;
 }
 
-export function referencePriceMinor(price: PrintingPrice | undefined): number | undefined {
+export function referencePriceMinor(price: PrintingPrice | undefined, ownedFinish?: OwnershipFinish): number | undefined {
   if (!price?.amountByFinishMinor) return undefined;
-  // The shared Owned checkbox does not record finish. Use the ordinary finish
-  // where present and explicitly describe that convention in the UI/docs.
+  if (ownedFinish === 'normal') return price.amountByFinishMinor.nonfoil;
+  if (ownedFinish === 'foil') return price.amountByFinishMinor.foil;
+  // Legacy owned records have no recorded finish; keep the prior reference convention.
   return price.amountByFinishMinor.nonfoil ?? price.amountByFinishMinor.foil ?? price.amountByFinishMinor.etched;
 }
 
@@ -84,8 +85,9 @@ export function computePricingSummary(catalog: Catalog, cache: PricingCache, ser
   const items = getTrackedCards(catalog).filter((card) => sets.get(card.setId)?.seriesId === seriesId);
   const summary: PricingSummary = { ownedValueMinor: 0, ownedPriced: 0, ownedEligible: 0, requiredMissingCostMinor: 0, requiredMissingPriced: 0, requiredMissingEligible: 0, optionalMissingCostMinor: 0, optionalMissingPriced: 0, optionalMissingEligible: 0 };
   for (const card of items) {
-    const price = referencePriceMinor(prices.get(card.id));
-    const isOwned = ownership.get(card.id)?.owned === true;
+    const record = ownership.get(card.id);
+    const isOwned = record?.owned === true;
+    const price = referencePriceMinor(prices.get(card.id), isOwned ? record?.ownedFinish : undefined);
     if (isOwned) {
       summary.ownedEligible += 1;
       if (price !== undefined) { summary.ownedValueMinor += price; summary.ownedPriced += 1; }
