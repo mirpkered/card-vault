@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
-import { Archive, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
+import { Archive, ArrowUp, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, Home, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
 import { APP_BUILD_ID, applyAvailableUpdate, canApplyAppUpdate, checkForAppUpdate, dismissAvailableUpdate, useAppUpdateSnapshot } from '../appUpdates';
-import { addSrgRelease, buildMissingChecklist, cardStatus, compareSrgWorkbook, completion, filterCards, findConflicts, formatSrgReleaseLabel, getCardsInSet, getTrackedCards, initialVault, isHoloOwned, isSrgHoloEligible, mergeSrgWorkbookReviewDecisions, migrateVault, migrationWarningId, MTG_COLORLESS_FILTER_VALUE, parseCsv, recordSrgWorkbookObservations, setOwnedForCards, sortCardsByNumber, sortSrgCards, sortSrgReleaseSets, SRG_DEFAULT_CARD_STRUCTURE, SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease, superRareFullCompletion, unresolvedMigrationWarnings, updateSrgWorkbookReview, validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type CollectionCategory, type MigrationWarning, type Ownership, type OwnershipMigrationBackup, type Series, type SrgPlatformId, type SrgWorkbookAuditEntry, type SrgWorkbookComparison, type SrgWorkbookReviewStatus, type VaultData } from '../domain';
+import { addSrgRelease, buildMissingChecklist, cardStatus, compareSrgWorkbook, completionFromOwnedIds, filterCards, findConflicts, formatSrgReleaseLabel, getCardsInSet, getTrackedCards, indexOwnership, initialVault, isHoloOwned, isSrgHoloEligible, mergeSrgWorkbookReviewDecisions, migrateVault, migrationWarningId, MTG_COLORLESS_FILTER_VALUE, parseCsv, recordSrgWorkbookObservations, setOwnedForCards, sortCardsByNumber, sortSrgCards, sortSrgReleaseSets, SRG_DEFAULT_CARD_STRUCTURE, SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease, superRareFullCompletion, unresolvedMigrationWarnings, updateSrgWorkbookReview, validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type CollectionCategory, type MigrationWarning, type Ownership, type OwnershipMigrationBackup, type Series, type SrgPlatformId, type SrgWorkbookAuditEntry, type SrgWorkbookComparison, type SrgWorkbookReviewStatus, type VaultData } from '../domain';
 import { loadPricingCache, loadVault, savePricingCache, saveVault } from '../storage';
-import { cachePricingResults, computePricingSummary, emptyPricingCache, fetchScryfallPrices, formatUsdMinor, parsePricingCache, pricingNeedsRefresh, scryfallCardsForPricing, type PricingCache, type PrintingPrice } from '../pricing';
+import { cachePricingResults, computePricingSummary, computePricingSummaryForCards, emptyPricingCache, fetchScryfallPrices, formatUsdMinor, parsePricingCache, pricingNeedsRefresh, scryfallCardsForPricing, type PricingCache, type PrintingPrice } from '../pricing';
 import { applyNarutoCatalogUpdate, parseNarutoCatalogUpdate, planNarutoCatalogUpdate, type NarutoCatalogUpdate } from '../narutoCatalog';
 import { applyFinalFantasyCatalogUpdate, parseFinalFantasyCatalogUpdate, planFinalFantasyCatalogUpdate, sortFinalFantasySets, type FinalFantasyCatalogUpdate } from '../finalFantasyCatalog';
 import { applyUnionArenaCatalogUpdate, parseUnionArenaCatalogUpdate, planUnionArenaCatalogUpdate, type UnionArenaCatalogUpdate } from '../unionArenaCatalog';
@@ -19,6 +19,9 @@ type View = 'gallery' | 'list' | 'checklist';
 type Filter = 'all' | 'owned' | 'missing';
 const categories: { id: CollectionCategory; label: string }[] = [{ id: 'cards', label: 'Cards' }, { id: 'media', label: 'Media' }, { id: 'misc', label: 'Misc' }];
 const EMPTY_PRICING_CACHE = emptyPricingCache();
+const EMPTY_OWNERSHIP: Ownership[] = [];
+const EMPTY_VARIANTS: CardVariant[] = [];
+const EMPTY_OWNERSHIP_LOOKUP = indexOwnership(EMPTY_OWNERSHIP);
 
 export default function App() {
   const [vault, setVault] = useState<VaultData>(initialVault);
@@ -76,7 +79,7 @@ export default function App() {
   const appUpdate = useAppUpdateSnapshot();
   const updateBlocked = !canApplyAppUpdate(ready, savingVault, cloudSync.updateInProgress);
 
-  useEffect(() => { loadVault().then((data) => { setVault(data); setReady(true); }).catch((e: Error) => { setError(`Could not open local vault: ${e.message}`); setReady(true); }); }, []);
+  useEffect(() => { loadVault().then((data) => { setVault(data); setReady(true); }).catch((e: Error) => { setError(`Could not open local vault: ${e.message}`); }); }, []);
   useEffect(() => {
     let active = true;
     loadPricingCache().then((value) => {
@@ -205,12 +208,25 @@ export default function App() {
     };
   }, [ready, pricingLoaded, refreshPricing]);
 
-  const seriesMap = new Map(vault.catalog.series.map((x) => [x.id, x]));
+  const seriesMap = useMemo(() => new Map(vault.catalog.series.map((x) => [x.id, x])), [vault.catalog.series]);
   const seriesCategory = (seriesId: string) => seriesMap.get(seriesId)?.category ?? 'cards';
-  const categorySeries = vault.catalog.series.filter((series) => seriesCategory(series.id) === activeCategory);
-  const visibleSets = vault.catalog.sets.filter((set) => !set.archived);
-  const navigationSets = visibleSets.filter((set) => !set.parentSetId && set.setKind !== 'release');
-  const trackedNavigationSets = navigationSets.filter((set) => set.tracked);
+  const categorySeries = useMemo(() => vault.catalog.series.filter((series) => (seriesMap.get(series.id)?.category ?? 'cards') === activeCategory), [vault.catalog.series, activeCategory, seriesMap]);
+  const setById = useMemo(() => new Map(vault.catalog.sets.map((set) => [set.id, set])), [vault.catalog.sets]);
+  const visibleSets = useMemo(() => vault.catalog.sets.filter((set) => !set.archived), [vault.catalog.sets]);
+  const navigationSets = useMemo(() => visibleSets.filter((set) => !set.parentSetId && set.setKind !== 'release'), [visibleSets]);
+  const trackedNavigationSets = useMemo(() => navigationSets.filter((set) => set.tracked), [navigationSets]);
+  const ownershipLookup = useMemo(() => indexOwnership(vault.catalog.ownership), [vault.catalog.ownership]);
+  const ownershipById = ownershipLookup.byId;
+  const ownedIds = ownershipLookup.ownedIds;
+  const variantsByCardId = useMemo(() => {
+    const byCard = new Map<string, CardVariant[]>();
+    for (const variant of vault.catalog.variants) {
+      const variants = byCard.get(variant.cardId);
+      if (variants) variants.push(variant);
+      else byCard.set(variant.cardId, [variant]);
+    }
+    return byCard;
+  }, [vault.catalog.variants]);
   const fftcgSetPrefixes = useMemo(() => {
     const fftcgSetIds = new Set(vault.catalog.sets.filter((set) => set.seriesId === 'series:final-fantasy-tcg').map((set) => set.id));
     const countsBySet = new Map<string, Map<string, number>>();
@@ -234,20 +250,20 @@ export default function App() {
     if (set.seriesId === SRG_SERIES_ID && set.setKind === 'release') return formatSrgReleaseLabel(set);
     return prefix ? `${prefix} · ${set.name}` : set.name;
   };
-  const trackedCards = getTrackedCards(vault.catalog);
-  const categoryTrackedSets = trackedNavigationSets.filter((set) => categorySeries.some((series) => series.id === set.seriesId));
+  const trackedCards = useMemo(() => getTrackedCards({ cards: vault.catalog.cards, sets: vault.catalog.sets }), [vault.catalog.cards, vault.catalog.sets]);
+  const categoryTrackedSets = useMemo(() => trackedNavigationSets.filter((set) => categorySeries.some((series) => series.id === set.seriesId)), [trackedNavigationSets, categorySeries]);
   const selectedSet = navigationSets.find((x) => x.id === setId && seriesCategory(x.seriesId) === activeCategory);
   const selectedSeries = selectedSet ? seriesMap.get(selectedSet.seriesId) : undefined;
   const selectedReleaseSet = visibleSets.find((set) => set.id === releaseSetId && set.parentSetId === selectedSet?.id && set.setKind === 'release');
-  const bulkCollectionCards = selectedSeries ? trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === selectedSeries.id) : [];
+  const bulkCollectionCards = useMemo(() => selectedSeries ? trackedCards.filter((card) => setById.get(card.setId)?.seriesId === selectedSeries.id) : [], [selectedSeries, trackedCards, setById]);
   useEffect(() => { setCharacterFilter(''); setSportFilter(''); setHoloFilter('all'); setMtgRarityFilter(''); setMtgColorFilter(''); setMtgTreatmentFilter(''); setMtgGameFilter(''); setMtgProductFilter(''); }, [selectedSet?.id]);
   const cards = useMemo(() => {
     const inSet = selectedReleaseSet
       ? vault.catalog.cards.filter((card) => card.setId === selectedReleaseSet.id)
-      : selectedSet ? getCardsInSet(vault.catalog, selectedSet.id, true) : trackedCards;
+      : selectedSet ? getCardsInSet({ cards: vault.catalog.cards, sets: vault.catalog.sets }, selectedSet.id, true) : trackedCards;
     return selectedSeries?.id === SRG_SERIES_ID ? sortSrgCards(inSet, vault.catalog.sets)
       : selectedSeries?.id === 'series:final-fantasy-tcg' || selectedSeries?.id === 'series:amiibo:mario-sports-superstars' || selectedSeries?.id === INVINCIBLE_SERIES_ID || selectedSeries?.id === MTG_FINAL_FANTASY_SERIES_ID ? sortCardsByNumber(inSet) : inSet;
-  }, [vault.catalog, selectedSet, selectedReleaseSet, selectedSeries, trackedCards]);
+  }, [vault.catalog.cards, vault.catalog.sets, selectedSet, selectedReleaseSet, selectedSeries, trackedCards]);
   const characterOptions = useMemo(() => [...new Set(cards.map((card) => card.character).filter((value): value is string => !!value))].sort(), [cards]);
   const sportOptions = useMemo(() => [...new Set(cards.map((card) => card.sport).filter((value): value is string => !!value))].sort(), [cards]);
   const showMarioSportsFacets = selectedSeries?.id === 'series:amiibo:mario-sports-superstars';
@@ -260,10 +276,10 @@ export default function App() {
   const mtgTreatmentOptions = useMemo(() => [...new Set(cards.flatMap((card) => card.mtg?.treatments ?? []))].sort(), [cards]);
   const mtgGameOptions = useMemo(() => [...new Set(cards.flatMap((card) => card.mtg?.associatedGames ?? []))].sort(), [cards]);
   const mtgProductOptions = useMemo(() => [...new Set(cards.flatMap((card) => card.mtg?.productAssociations ?? []))].sort(), [cards]);
-  const byId = new Map<string, Ownership[]>();
-  for (const item of vault.catalog.ownership) byId.set(item.cardId, [...(byId.get(item.cardId) ?? []), item]);
-  const inventoryForCard = (cardId: string) => byId.get(cardId) ?? [];
-  const visibleCards = useMemo(() => filterCards(cards, vault.catalog.ownership, filter, query, {
+  const ownershipAffectsVisibleCards = filter !== 'all' || (selectedSeries?.id === SRG_SERIES_ID && holoFilter !== 'all');
+  const filterOwnership = ownershipAffectsVisibleCards ? vault.catalog.ownership : EMPTY_OWNERSHIP;
+  const filterOwnershipLookup = ownershipAffectsVisibleCards ? ownershipLookup : EMPTY_OWNERSHIP_LOOKUP;
+  const visibleCards = useMemo(() => filterCards(cards, filterOwnership, filter, query, {
     ...(showMarioSportsFacets && characterFilter ? { character: characterFilter } : {}),
     ...(showMarioSportsFacets && sportFilter ? { sport: sportFilter } : {}),
     ...(selectedSeries?.id === SRG_SERIES_ID && holoFilter !== 'all' ? { holo: holoFilter } : {}),
@@ -274,17 +290,33 @@ export default function App() {
       ...(mtgGameFilter ? { associatedGame: mtgGameFilter } : {}),
       ...(mtgProductFilter ? { productAssociation: mtgProductFilter } : {}),
     } } : {}),
-  }, vault.catalog.sets), [cards, filter, query, vault.catalog.ownership, vault.catalog.sets, showMarioSportsFacets, characterFilter, sportFilter, selectedSeries?.id, holoFilter, showMtgFacets, mtgRarityFilter, mtgColorFilter, mtgTreatmentFilter, mtgGameFilter, mtgProductFilter]);
-  const progress = completion(cards, vault.catalog.ownership);
-  const srgFullProgress = selectedSeries?.id === SRG_SERIES_ID ? superRareFullCompletion(cards, vault.catalog.ownership, vault.catalog.sets) : null;
-  const mtgSeriesCards = showMtgFacets ? vault.catalog.cards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === MTG_FINAL_FANTASY_SERIES_ID) : [];
-  const mtgMasterOwned = mtgSeriesCards.filter((card) => cardStatus(card.id, vault.catalog.ownership) === 'owned').length;
-  const mtgOptionalTotal = mtgSeriesCards.filter((card) => card.countsTowardSetCompletion === false).length;
-  const mtgOptionalOwned = mtgSeriesCards.filter((card) => card.countsTowardSetCompletion === false && cardStatus(card.id, vault.catalog.ownership) === 'owned').length;
-  const allProgress = completion(trackedCards, vault.catalog.ownership);
-  const mtgTrackedCards = trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === MTG_FINAL_FANTASY_SERIES_ID);
+  }, vault.catalog.sets, filterOwnershipLookup), [cards, filter, query, filterOwnership, vault.catalog.sets, filterOwnershipLookup, showMarioSportsFacets, characterFilter, sportFilter, selectedSeries?.id, holoFilter, showMtgFacets, mtgRarityFilter, mtgColorFilter, mtgTreatmentFilter, mtgGameFilter, mtgProductFilter]);
+  const progress = useMemo(() => completionFromOwnedIds(cards, ownedIds), [cards, ownedIds]);
+  const srgFullProgress = useMemo(() => selectedSeries?.id === SRG_SERIES_ID ? superRareFullCompletion(cards, vault.catalog.ownership, vault.catalog.sets) : null, [selectedSeries?.id, cards, vault.catalog.ownership, vault.catalog.sets]);
+  const mtgSeriesCards = useMemo(() => showMtgFacets ? vault.catalog.cards.filter((card) => setById.get(card.setId)?.seriesId === MTG_FINAL_FANTASY_SERIES_ID) : [], [showMtgFacets, vault.catalog.cards, setById]);
+  const mtgMasterOwned = useMemo(() => mtgSeriesCards.reduce((count, card) => count + Number(ownedIds.has(card.id)), 0), [mtgSeriesCards, ownedIds]);
+  const mtgOptionalTotal = useMemo(() => mtgSeriesCards.filter((card) => card.countsTowardSetCompletion === false).length, [mtgSeriesCards]);
+  const mtgOptionalOwned = useMemo(() => mtgSeriesCards.reduce((count, card) => count + Number(card.countsTowardSetCompletion === false && ownedIds.has(card.id)), 0), [mtgSeriesCards, ownedIds]);
+  const allProgress = useMemo(() => completionFromOwnedIds(trackedCards, ownedIds), [trackedCards, ownedIds]);
+  const mtgTrackedCards = useMemo(() => trackedCards.filter((card) => setById.get(card.setId)?.seriesId === MTG_FINAL_FANTASY_SERIES_ID), [trackedCards, setById]);
+  const collectionProgressBySeries = useMemo(() => {
+    const values = new Map<string, { owned: number; total: number; percent: number }>();
+    for (const series of vault.catalog.series) values.set(series.id, { owned: 0, total: 0, percent: 0 });
+    for (const card of trackedCards) {
+      if (card.countsTowardSetCompletion === false) continue;
+      const seriesId = setById.get(card.setId)?.seriesId;
+      if (!seriesId) continue;
+      const current = values.get(seriesId) ?? { owned: 0, total: 0, percent: 0 };
+      current.total += 1;
+      if (ownedIds.has(card.id)) current.owned += 1;
+      values.set(seriesId, current);
+    }
+    for (const [seriesId, current] of values) values.set(seriesId, { ...current, percent: current.total ? Math.round(current.owned / current.total * 100) : 0 });
+    return values;
+  }, [vault.catalog.series, trackedCards, setById, ownedIds]);
+  const requiredMissingCount = useMemo(() => trackedCards.reduce((count, card) => count + Number(card.countsTowardSetCompletion !== false && !ownedIds.has(card.id)), 0), [trackedCards, ownedIds]);
   const pricingByCardId = useMemo(() => new Map(pricingCache.prices.map((price) => [price.cardId, price])), [pricingCache.prices]);
-  const mtgPricingSummary = useMemo(() => computePricingSummary(vault.catalog, pricingCache, MTG_FINAL_FANTASY_SERIES_ID), [vault.catalog, pricingCache]);
+  const mtgPricingSummary = useMemo(() => computePricingSummaryForCards(mtgTrackedCards, ownershipById, pricingCache), [mtgTrackedCards, ownershipById, pricingCache]);
   const currentItemLabel = activeCategory === 'cards' ? 'card' : activeCategory === 'media' ? 'DVD' : 'item';
   const itemPlural = activeCategory === 'cards' ? 'cards' : activeCategory === 'media' ? 'DVDs' : 'items';
   const [reviewImport, setReviewImport] = useState(false);
@@ -404,7 +436,7 @@ export default function App() {
     const setCards = [...new Map(vault.catalog.cards.filter((card) => descendantSetIds.has(card.setId)).map((card) => [card.id, card])).values()];
     const requiredCardCount = setCards.filter((card) => card.countsTowardSetCompletion !== false).length;
     const bonusCardCount = setCards.length - requiredCardCount;
-    const setProgress = completion(setCards, vault.catalog.ownership);
+    const setProgress = completionFromOwnedIds(setCards, ownedIds);
     const setLabel = `${series.name} ${displaySetName(set)}`;
     const sectionKey = `set:${series.id}:${set.id}`;
     const sectionId = `manage-set-${`${series.id}-${set.id}`.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
@@ -430,7 +462,7 @@ export default function App() {
     </section>;
   }
 
-  function updateOwnership(card: CardDefinition, field: 'owned' | 'holo', value: boolean) {
+  const updateOwnership = useCallback((card: CardDefinition, field: 'owned' | 'holo', value: boolean) => {
     setVault((prev) => {
       if (field === 'holo' && !isSrgHoloEligible(card, prev.catalog.sets)) return prev;
       const found = prev.catalog.ownership.find((item) => item.cardId === card.id);
@@ -442,10 +474,31 @@ export default function App() {
         ...(Object.keys(variantOwnership).length ? { variantOwnership } : {}),
         updatedAt: new Date().toISOString(),
       };
-      const ownership = [...prev.catalog.ownership.filter((item) => item.cardId !== card.id), record];
+      let replaced = false;
+      const ownership = prev.catalog.ownership.map((item) => {
+        if (item.cardId !== card.id) return item;
+        replaced = true;
+        return record;
+      });
+      if (!replaced) ownership.push(record);
       return { ...prev, updatedAt: new Date().toISOString(), catalog: { ...prev.catalog, ownership } };
     });
-  }
+  }, [setVault]);
+  const openCard = useCallback((card: CardDefinition, variantId?: string) => {
+    setSelected(card);
+    setSelectedVersionId(variantId);
+  }, []);
+  const goHome = useCallback(() => {
+    setSetId('');
+    setReleaseSetId('');
+    setSelected(null);
+    const behavior: ScrollBehavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior });
+  }, []);
+  const returnToTop = useCallback(() => {
+    const behavior: ScrollBehavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior });
+  }, []);
   function applyCollectionOwnership(owned: boolean) {
     if (!selectedSeries || !bulkCollectionCards.length) return;
     const missingCount = bulkCollectionCards.filter((card) => vault.catalog.ownership.find((item) => item.cardId === card.id)?.owned).length;
@@ -743,17 +796,27 @@ export default function App() {
 
   const activeName = selectedSet ? `${selectedSeries?.name ?? 'Collection'} ${displaySetName(selectedReleaseSet ?? selectedSet)}` : categoryLabel(activeCategory);
 
+  if (!ready) return <div className="app-shell app-loading" aria-busy="true">
+    <main className="main-content">
+      <header className="topbar" aria-label="Primary navigation"><div className="mobile-brand"><img src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/></div><span className="crumb">COLLECTIONS <span>/</span> <b>LOCAL VAULT</b></span></header>
+      <section className="local-vault-loading" role={error ? 'alert' : 'status'}>
+        <ShieldCheck size={22}/>
+        <div><strong>{error ? 'Your local vault could not be opened.' : 'Opening your local vault…'}</strong><p>{error || 'Collection controls will appear after this device’s saved data is ready.'}</p>{error && <button className="button outline" type="button" onClick={() => window.location.reload()}>Retry opening vault</button>}</div>
+      </section>
+    </main>
+  </div>;
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><img className="brand-wordmark" src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/><small>EVERYTHING, COLLECTED.</small></div>
       <button className="nav-item active"><Grid2X2 size={18} /> Overview</button>
       <div className="sidebar-label">YOUR COLLECTIONS <button aria-label="Add a collection" className="icon-button small" onClick={() => setModal('add-collection')}><Plus size={15} /></button></div>
-      {vault.catalog.series.map((series) => { const sets = navigationSets.filter((set) => set.seriesId === series.id); const selectedSets = sets.filter((set) => set.tracked); const seriesCards = trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === series.id); const done = completion(seriesCards, vault.catalog.ownership); const kind = seriesCategory(series.id); return <button className={`collection-nav ${series.id === selectedSeries?.id ? 'chosen' : ''}`} key={series.id} onClick={() => { setActiveCategory(kind); setReleaseSetId(''); if (selectedSets[0]) setSetId(selectedSets[0].id); else if (sets.length) { setSetId(''); setModal('manage-sets'); } else setModal('add-set'); }}><span className={`collection-dot ${kind === 'cards' ? 'lime' : kind === 'media' ? 'blue' : 'purple'}`}></span><span>{series.name}<small>{categoryLabel(kind)}</small></span><span className="nav-count">{done.owned}/{done.total}</span></button>; })}
+      {vault.catalog.series.map((series) => { const sets = navigationSets.filter((set) => set.seriesId === series.id); const selectedSets = sets.filter((set) => set.tracked); const done = collectionProgressBySeries.get(series.id) ?? { owned: 0, total: 0, percent: 0 }; const kind = seriesCategory(series.id); return <button className={`collection-nav ${series.id === selectedSeries?.id ? 'chosen' : ''}`} key={series.id} onClick={() => { setActiveCategory(kind); setReleaseSetId(''); if (selectedSets[0]) setSetId(selectedSets[0].id); else if (sets.length) { setSetId(''); setModal('manage-sets'); } else setModal('add-set'); }}><span className={`collection-dot ${kind === 'cards' ? 'lime' : kind === 'media' ? 'blue' : 'purple'}`}></span><span>{series.name}<small>{categoryLabel(kind)}</small></span><span className="nav-count">{done.owned}/{done.total}</span></button>; })}
       <div className="sidebar-foot"><div className="local-badge"><span className="pulse"></span>{cloudSync.status === 'synced' ? 'Synced vault' : 'Local vault'} <span>●</span></div><p>{cloudSync.status === 'synced' ? 'Private backup is connected.' : 'Your collection stays on this device.'}</p><button className="nav-item" onClick={() => setModal('help')}><CircleHelp size={17} /> How it works</button></div>
     </aside>
 
     <main className="main-content">
-      <header className="topbar"><div className="crumb">COLLECTIONS <span>/</span> <b>{activeName.toUpperCase()}</b></div><div className="mobile-brand"><img src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/></div><div className="top-actions"><button className={`sync-trigger ${cloudSync.status}`} onClick={() => setModal('sync')} aria-label={`Private sync: ${syncButtonLabel(cloudSync.status)}`}><Cloud size={15}/><span>{syncButtonLabel(cloudSync.status)}</span></button><button className="avatar" aria-label={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login ? cloudSync.login.slice(0, 1).toUpperCase() : 'V'}</button></div></header>
+      <header className="topbar" aria-label="Primary navigation"><div className="crumb">COLLECTIONS <span>/</span> <b>{activeName.toUpperCase()}</b></div><div className="mobile-brand"><img src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/></div><div className="top-actions"><button className="topbar-icon-button" type="button" onClick={goHome} aria-label="Home"><Home size={16}/></button><button className="topbar-icon-button" type="button" onClick={returnToTop} aria-label="Return to top"><ArrowUp size={16}/></button><button className={`sync-trigger ${cloudSync.status}`} onClick={() => setModal('sync')} aria-label={`Private sync: ${syncButtonLabel(cloudSync.status)}`}><Cloud size={15}/><span>{syncButtonLabel(cloudSync.status)}</span></button><span className="account-id" title={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login || 'Local'}</span><button className="avatar" aria-label={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login ? cloudSync.login.slice(0, 1).toUpperCase() : 'V'}</button></div></header>
       <div className="content-wrap">
         {ready && migrationWarnings.length > 0 && <section className="ownership-migration-notice" aria-label="Ownership migration warnings"><div><strong>{migrationWarnings.length} older ownership item{migrationWarnings.length === 1 ? '' : 's'} need review.</strong><p>Review each item and acknowledge it. Dismissing a warning never changes ownership; original migration records remain in your JSON backup.</p><div className="migration-warning-list">{migrationWarnings.map((warning) => <article key={warning.id}><div><b>{warning.seriesName} · {warning.setName}</b><strong>{warning.cardName}{warning.cardNumber ? ` · ${warning.cardNumber}` : ''}</strong><small>{warning.explanation}</small></div><div className="migration-warning-actions"><button className="button subtle" onClick={() => reviewMigrationWarning(warning)}>Review item</button><button className="button outline" onClick={() => { setWarningToDismiss(warning); setModal('migration-warning'); }}>Confirm &amp; Dismiss</button></div></article>)}</div></div><button className="button outline migration-backup" onClick={exportJson}><Download size={14}/> Download backup</button></section>}
         {ready && narutoUpdatePlan && (narutoUpdatePlan.hasChanges || narutoUpdatePlan.conflicts.length > 0) && <section className="catalog-update-banner" aria-label="Naruto catalog update available"><div><strong>Naruto Kayou catalog is ready</strong><p>{narutoCatalogUpdate?.sets.length} sets · {narutoCatalogUpdate?.cards.length.toLocaleString()} card definitions · verified names and image links</p></div><button className="button primary" onClick={() => setShowNarutoUpdateReview(true)}>{narutoUpdatePlan.conflicts.length ? 'Review conflict' : 'Review update'}</button></section>}
@@ -766,14 +829,14 @@ export default function App() {
 
         <section className="category-picker" aria-label="Choose a collection category"><div className="eyebrow">START WITH A TYPE</div><div className="category-choice" role="group" aria-label="Collection category">{categories.map((category) => <button key={category.id} aria-pressed={activeCategory === category.id} className={activeCategory === category.id ? 'active' : ''} onClick={() => selectCategory(category.id)}>{category.label}</button>)}</div></section>
 
-        <section className="summary-grid" aria-label="Collection summary"><Metric label="UNIQUE ITEMS" value={allProgress.total.toString().padStart(2, '0')} detail="in tracked sets" icon={<BookOpen size={17}/>} /><Metric label="IN YOUR VAULT" value={allProgress.owned.toString().padStart(2, '0')} detail="unique required items owned" icon={<Check size={17}/>} /><Metric label="STILL CHASING" value={trackedCards.filter((c) => c.countsTowardSetCompletion !== false && cardStatus(c.id, vault.catalog.ownership) === 'missing').length.toString().padStart(2, '0')} detail="required items not yet collected" icon={<ImagePlus size={17}/>} /></section>
+        <section className="summary-grid" aria-label="Collection summary"><Metric label="UNIQUE ITEMS" value={allProgress.total.toString().padStart(2, '0')} detail="in tracked sets" icon={<BookOpen size={17}/>} /><Metric label="IN YOUR VAULT" value={allProgress.owned.toString().padStart(2, '0')} detail="unique required items owned" icon={<Check size={17}/>} /><Metric label="STILL CHASING" value={requiredMissingCount.toString().padStart(2, '0')} detail="required items not yet collected" icon={<ImagePlus size={17}/>} /></section>
 
         {activeCategory === 'cards' && <MarketPricingPanel summary={mtgPricingSummary} cache={pricingCache} refreshing={pricingRefreshing} error={pricingError} supportedItems={mtgTrackedCards.length} onRefresh={() => void refreshPricing(true)}/>}
 
         <section className="collection-section">
           <div className="section-heading"><div><div className="eyebrow">THE ARCHIVE</div><h2>Your collections <span className="heading-count">{categorySeries.length.toString().padStart(2, '0')}</span></h2></div><div className="heading-actions"><button className="button outline" onClick={() => { setManageSetsSearch(''); setModal('manage-sets'); }}>Manage sets</button><button className="button outline" onClick={() => setModal('add-collection')}><Plus size={16}/> Add collection</button></div></div>
            {categorySeries.length ? <div className="collection-list">{categorySeries.map((series, index) => {
-              const allSets = navigationSets.filter((s) => s.seriesId === series.id); const sets = allSets.filter((s) => s.tracked); const seriesCards = trackedCards.filter((c) => vault.catalog.sets.find((set) => set.id === c.setId)?.seriesId === series.id); const done = completion(seriesCards, vault.catalog.ownership); const kind = seriesCategory(series.id); const accent = kind === 'cards' ? (index === 0 ? 'cover-naruto' : 'cover-blue') : kind === 'media' ? 'cover-blue' : 'cover-purple'; const releaseCount = visibleSets.filter((s) => allSets.some((root) => root.id === s.parentSetId)).length; const setSummary = series.id === SRG_SERIES_ID ? `${sets.length} platforms · ${releaseCount} releases` : sets.length ? `${sets.length} tracked · ${allSets.length} available` : `${allSets.length} sets available · none tracked`;
+              const allSets = navigationSets.filter((s) => s.seriesId === series.id); const sets = allSets.filter((s) => s.tracked); const done = collectionProgressBySeries.get(series.id) ?? { owned: 0, total: 0, percent: 0 }; const kind = seriesCategory(series.id); const accent = kind === 'cards' ? (index === 0 ? 'cover-naruto' : 'cover-blue') : kind === 'media' ? 'cover-blue' : 'cover-purple'; const releaseCount = visibleSets.filter((s) => allSets.some((root) => root.id === s.parentSetId)).length; const setSummary = series.id === SRG_SERIES_ID ? `${sets.length} platforms · ${releaseCount} releases` : sets.length ? `${sets.length} tracked · ${allSets.length} available` : `${allSets.length} sets available · none tracked`;
               return <button className={`collection-row ${accent}`} key={series.id} onClick={() => { setActiveCategory(kind); setReleaseSetId(''); if (sets[0]) setSetId(sets[0].id); else if (allSets.length) { setSetId(''); setModal('manage-sets'); } else setModal('add-set'); }}>
                 <span className={`collection-row-dot ${kind}`} aria-hidden="true"/>
                 <span className="collection-row-copy"><span className="cover-tag">{categoryLabel(kind).toUpperCase()}</span><strong>{series.name}</strong><small className="cover-sub">{setSummary}</small></span>
@@ -791,7 +854,7 @@ export default function App() {
           {selectedSeries?.id === SRG_SERIES_ID && <div className={`source-review ${srgWorkbookComparison.actionableDiscrepancies.length ? 'has-actionable' : 'reconciled'}`} role={srgWorkbookComparison.actionableDiscrepancies.length ? 'alert' : 'status'}><span><b>{srgWorkbookComparison.actionableDiscrepancies.length ? 'Workbook review' : 'Workbook reconciled'}</b>{srgWorkbookComparison.actionableDiscrepancies.length ? `${srgWorkbookComparison.actionableDiscrepancies.length} ownership ${srgWorkbookComparison.actionableDiscrepancies.length === 1 ? 'discrepancy' : 'discrepancies'} need review` : `No unresolved ownership discrepancies · ${srgWorkbookComparison.historicalDifferences.length} historical differences · ${srgWorkbookComparison.catalogAdditions.length} catalog additions`}</span><button onClick={() => setReviewImport(true)}>{srgWorkbookComparison.actionableDiscrepancies.length ? 'Review' : 'View audit'}</button></div>}
           <div className="result-line"><span>{visibleCards.length} {visibleCards.length === 1 ? currentItemLabel : itemPlural} <span>· {filter === 'all' ? 'all items' : filter}</span></span><span>{progress.owned} of {progress.total} owned{srgFullProgress ? ` · full ${srgFullProgress.owned}/${srgFullProgress.total} · Holo ${srgFullProgress.holoOwned}/${srgFullProgress.holoTotal}` : ''}</span></div>
           {showMtgFacets && <div className="mtg-progress-note"><span>Master printings, all sets: {mtgMasterOwned}/{mtgSeriesCards.length}</span><span>Optional printings: {mtgOptionalOwned}/{mtgOptionalTotal}</span><small>Master total includes hidden sets and optional alternate printings.</small></div>}
-          {visibleCards.length ? <div className={`card-grid ${view}-view`}>{visibleCards.map((card) => <CardTile key={card.id} card={card} inventory={inventoryForCard(card.id)} variants={vault.catalog.variants.filter((v) => v.cardId === card.id)} sets={vault.catalog.sets} view={view} itemLabel={currentItemLabel} price={pricingByCardId.get(card.id)} priceCache={pricingCache} onOpen={(variantId) => { setSelected(card); setSelectedVersionId(variantId); }} onOwnershipChange={updateOwnership}/>)}</div> : <div className="empty-state"><div className="empty-art"><Archive size={27}/><span>✦</span></div><h3>{cards.length ? 'Nothing in this view yet' : `Your ${activeCategory === 'media' ? 'DVD' : activeCategory === 'cards' ? 'card' : 'item'} collection is ready`}</h3><p>{cards.length ? 'Try another filter or search term.' : `Add ${itemPlural} one by one, or import a validated ownership file to get started.`}</p>{cards.length === 0 && <button className="button primary" onClick={() => setModal('add-card')}><Plus size={16}/> Add your first {currentItemLabel}</button>}</div>}
+          {visibleCards.length ? <div className={`card-grid ${view}-view`}>{visibleCards.map((card) => <CardTile key={card.id} card={card} ownership={ownershipById.get(card.id)} variants={variantsByCardId.get(card.id) ?? EMPTY_VARIANTS} sets={vault.catalog.sets} view={view} itemLabel={currentItemLabel} price={pricingByCardId.get(card.id)} priceCache={pricingCache} onOpen={openCard} onOwnershipChange={updateOwnership}/>)}</div> : <div className="empty-state"><div className="empty-art"><Archive size={27}/><span>✦</span></div><h3>{cards.length ? 'Nothing in this view yet' : `Your ${activeCategory === 'media' ? 'DVD' : activeCategory === 'cards' ? 'card' : 'item'} collection is ready`}</h3><p>{cards.length ? 'Try another filter or search term.' : `Add ${itemPlural} one by one, or import a validated ownership file to get started.`}</p>{cards.length === 0 && <button className="button primary" onClick={() => setModal('add-card')}><Plus size={16}/> Add your first {currentItemLabel}</button>}</div>}
         </section> : categorySeries.length ? <section className="cards-section"><div className="empty-state"><div className="empty-art"><Archive size={27}/><span>✦</span></div><h3>{categoryTrackedSets.length ? 'Choose a collection to get started' : 'No sets are currently tracked'}</h3><p>{categoryTrackedSets.length ? `Choose a collection in ${categoryLabel(activeCategory)} to view its sets.` : 'Turn a set on in Manage sets. Hidden sets keep their cards and ownership states.'}</p><button className="button primary" onClick={() => categorySeries.some((series) => vault.catalog.sets.some((set) => set.seriesId === series.id)) ? setModal('manage-sets') : setModal('add-collection')}>{categorySeries.some((series) => vault.catalog.sets.some((set) => set.seriesId === series.id)) ? 'Choose sets to track' : 'Add collection'}</button></div></section> : null}
 
         <section className="local-panel"><div className="panel-icon"><ShieldCheck size={19}/></div><div><strong>Your vault stays yours.</strong><p>Saved locally and ready offline. Connect a private backup when you want it on another browser.</p></div><div className="panel-actions"><button onClick={() => setModal('sync')}><Cloud size={15}/> Sync</button><button onClick={exportJson}><Download size={15}/> Backup</button><button onClick={exportCsv}><ArrowUpFromLine size={15}/> CSV</button><label className="panel-import"><Upload size={15}/> Import<input type="file" accept=".json,.csv,application/json,text/csv" onChange={(e) => void importFile(e.target.files?.[0])}/></label></div></section>
@@ -817,12 +880,13 @@ export default function App() {
     {showMarioSportsUpdateReview && marioSportsCatalogUpdate && marioSportsUpdatePlan && <Modal title="Mario Sports Superstars amiibo cards" onClose={() => setShowMarioSportsUpdateReview(false)}><div className="report-copy"><p>This catalog has all 90 officially numbered cards, covering 18 characters and five sports. It is Nintendo amiibo card merchandise released in 2017 for Nintendo 3DS.</p><ul><li>{marioSportsUpdatePlan.cardsToAdd} card definitions and {marioSportsUpdatePlan.imagesToAdd} verified original image links will be added.</li><li>{marioSportsUpdatePlan.ownershipToMarkOwned} cards without an ownership record will be marked Owned, based on your earlier confirmation. Existing Owned or Missing choices are kept.</li><li>Every image links to its MarioWiki file page and original scan. MarioWiki labels the scans “Fair use scan”; image files are not copied into this public repository.</li><li>Repeat imports preserve existing ownership, custom names, user images, and set visibility.</li></ul>{marioSportsUpdatePlan.conflicts.length > 0 && <div className="sync-error" role="alert">This update is paused for review: {marioSportsUpdatePlan.conflicts.join(' ')}</div>}<p className="report-foot"><a href={marioSportsCatalogUpdate.numberingSourceUrl} target="_blank" rel="noreferrer">Card numbering · amiibo life</a> · <a href={marioSportsCatalogUpdate.categoryUrl} target="_blank" rel="noreferrer">Card image source · Super Mario Wiki</a></p><div className="catalog-update-actions"><button className="button subtle" onClick={() => setShowMarioSportsUpdateReview(false)}>Not now</button><button className="button primary" disabled={!marioSportsUpdatePlan.hasChanges || marioSportsUpdatePlan.conflicts.length > 0} onClick={applyMarioSportsUpdate}>Add all 90 as owned</button></div></div></Modal>}
     {showInvincibleUpdateReview && invincibleCatalogUpdate && invincibleUpdatePlan && <Modal title="Invincible trading cards" onClose={() => setShowInvincibleUpdateReview(false)}><div className="report-copy"><p>This catalog uses the official Keepsake checklists: 601 Season 1 entries and 608 Season 2 entries.</p><ul><li>{invincibleUpdatePlan.setsToAdd} seasons and {invincibleUpdatePlan.cardsToAdd.toLocaleString()} checklist card entries will be added.</li><li>Each checklist row is one collectible, including the listed base cards, inserts, autographs, and relics. Parallel color/finish columns are excluded as separate collectibles.</li><li>All newly added cards start Missing. Existing Owned status, user-added images, and set visibility are kept on repeat imports.</li><li>No individual card-face images were available in the official checklist files. The app placeholder is used; product photography is not substituted for exact card art.</li></ul>{invincibleUpdatePlan.conflicts.length > 0 && <div className="sync-error" role="alert">This update is paused for review: {invincibleUpdatePlan.conflicts.join(' ')}</div>}<p className="report-foot">{invincibleCatalogUpdate.sets.map((set) => <span key={set.id}><a href={set.productUrl} target="_blank" rel="noreferrer">Official {set.name} product page</a> · <a href={set.checklistUrl} target="_blank" rel="noreferrer">checklist</a> · </span>)}</p><div className="catalog-update-actions"><button className="button subtle" onClick={() => setShowInvincibleUpdateReview(false)}>Not now</button><button className="button primary" disabled={!invincibleUpdatePlan.hasChanges || invincibleUpdatePlan.conflicts.length > 0} onClick={applyInvincibleUpdate}>Add both seasons</button></div></div></Modal>}
     {showMtgUpdateReview && mtgCatalogUpdate && mtgUpdatePlan && <Modal title="Magic: The Gathering — Final Fantasy" onClose={() => setShowMtgUpdateReview(false)}><div className="report-copy"><p>This catalog contains {mtgCatalogUpdate.sets.length} card-checklist groupings with {mtgCatalogUpdate.cards.length.toLocaleString()} unique physical paper-card printings. FIN is enabled initially; supplemental card checklists remain available in Manage sets. Sealed boxes, bundles, and decks are never collection entries: product names appear only as source metadata on eligible cards.</p><ul><li>{mtgUpdatePlan.setsToAdd} checklist groups, {mtgUpdatePlan.cardsToAdd.toLocaleString()} individual card printings, and {mtgUpdatePlan.variantsToAdd.toLocaleString()} normal/foil image selectors will be added.</li><li>Standard completion counts: FIN {mtgCatalogUpdate.sets.find((set) => set.mtgSetCode === 'FIN')?.expectedCardCount}; Commander {mtgCatalogUpdate.sets.find((set) => set.mtgSetCode === 'FIC')?.expectedCardCount}; Through the Ages {mtgCatalogUpdate.sets.find((set) => set.mtgSetCode === 'FCA')?.expectedCardCount}. Each set’s remaining printings are optional.</li><li>Promo, token, art-card, regional, media-insert, tournament, WPN event, and three Secret Lair card checklists have separate progress.</li><li>{mtgCatalogUpdate.imageCoverage.withImage.toLocaleString()} of {mtgCatalogUpdate.imageCoverage.total.toLocaleString()} printing records have Scryfall image links. Images stay remotely hosted; double-faced cards expose both faces in card detail.</li><li>Normal/Foil selectors only change the displayed reference image and share one Owned checkbox. All imported collectibles start Missing; existing ownership, visibility, and user images are preserved.</li><li>English is the default. Verified Japanese-only black Chocobo and Regional Promo printings are marked as Japanese and remain separate optional printings where applicable.</li></ul><p className="report-foot">Source counts needing review: {mtgCatalogUpdate.audit.filter((item) => item.sourceCountDiscrepancy && !item.sourceCountDiscrepancy.startsWith('Scoped import:')).map((item) => `${item.code} (${item.sourceCountDiscrepancy})`).join(' · ') || 'none'}</p>{mtgUpdatePlan.conflicts.length > 0 && <div className="sync-error" role="alert">This catalog update is paused for review: {mtgUpdatePlan.conflicts.join(' ')}</div>}<p className="report-foot"><a href="https://magic.wizards.com/en/news/feature/collecting-final-fantasy" target="_blank" rel="noreferrer">Wizards collecting guide</a> · <a href="https://scryfall.com/docs/api" target="_blank" rel="noreferrer">Scryfall API</a></p><div className="catalog-update-actions"><button className="button subtle" onClick={() => setShowMtgUpdateReview(false)}>Not now</button><button className="button primary" disabled={!mtgUpdatePlan.hasChanges || mtgUpdatePlan.conflicts.length > 0} onClick={applyMtgUpdate}>Add Final Fantasy MTG catalog</button></div></div></Modal>}
-    {selected && <CardDetail key={selected.id} card={selected} inventory={inventoryForCard(selected.id)} variants={vault.catalog.variants.filter((v) => v.cardId === selected.id)} sets={vault.catalog.sets} price={pricingByCardId.get(selected.id)} priceCache={pricingCache} initialVariantId={selectedVersionId} itemLabel={currentItemLabel} onClose={() => setSelected(null)} onOwnershipChange={updateOwnership} onImage={addImage}/>}
+    {selected && <CardDetail key={selected.id} card={selected} ownership={ownershipById.get(selected.id)} variants={variantsByCardId.get(selected.id) ?? EMPTY_VARIANTS} sets={vault.catalog.sets} price={pricingByCardId.get(selected.id)} priceCache={pricingCache} initialVariantId={selectedVersionId} itemLabel={currentItemLabel} onClose={() => setSelected(null)} onOwnershipChange={updateOwnership} onImage={addImage}/>}
   </div>;
 }
 
 function syncButtonLabel(status: ReturnType<typeof useCloudSync>['status']) {
   if (status === 'synced') return 'Synced';
+  if (status === 'changes-pending') return 'Changes pending';
   if (status === 'syncing') return 'Syncing';
   if (status === 'needs-initial-upload') return 'Start backup';
   if (status === 'sync-conflict') return 'Review copies';
@@ -860,15 +924,14 @@ function CardPriceLine({ card, price, cache, detailed = false }: { card: CardDef
   return <div className={`card-price ${detailed ? 'card-price-detail' : ''}`}><span>{values.join(' · ')}{stale ? ' · stale' : ''}</span>{detailed && <><small>Scryfall daily price reference · condition and transaction basis unspecified · retrieved {price.fetchedAt ? new Date(price.fetchedAt).toLocaleString() : 'unknown'}</small><a href={card.mtg.sourceUrl} target="_blank" rel="noreferrer">Open source <ExternalLink size={12}/></a></>}</div>;
 }
 type OwnershipChange = (card: CardDefinition, field: 'owned' | 'holo', checked: boolean) => void;
-function OwnershipControls({ card, inventory, sets, onChange }: { card: CardDefinition; inventory: Ownership[]; sets: CardSet[]; onChange: OwnershipChange }) {
-  const record = inventory.find((item) => item.cardId === card.id);
+function OwnershipControls({ card, ownership, sets, onChange }: { card: CardDefinition; ownership?: Ownership; sets: CardSet[]; onChange: OwnershipChange }) {
   const control = (label: 'Owned' | 'Holo', checked: boolean, field: 'owned' | 'holo') => <label className="ownership-option" key={field}><input type="checkbox" aria-label={label} checked={checked} onChange={(event) => onChange(card, field, event.target.checked)} onClick={(event) => event.stopPropagation()}/><span>{label}</span></label>;
   return <div className="ownership-controls" role="group" aria-label={`${card.name || card.number} ownership`}>
-    {control('Owned', record?.owned ?? false, 'owned')}
-    {isSrgHoloEligible(card, sets) && control('Holo', isHoloOwned(card.id, inventory), 'holo')}
+    {control('Owned', ownership?.owned ?? false, 'owned')}
+    {isSrgHoloEligible(card, sets) && control('Holo', ownership?.variantOwnership?.[SRG_HOLO_VARIANT_ID] === true, 'holo')}
   </div>;
 }
-export function CardTile({ card, inventory, variants, sets, view, itemLabel, price, priceCache = EMPTY_PRICING_CACHE, onOpen, onOwnershipChange }: { card: CardDefinition; inventory: Ownership[]; variants: CardVariant[]; sets: CardSet[]; view: View; itemLabel: string; price?: PrintingPrice; priceCache?: PricingCache; onOpen: (variantId?: string) => void; onOwnershipChange: OwnershipChange }) {
+export const CardTile = memo(function CardTile({ card, ownership, variants, sets, view, itemLabel, price, priceCache = EMPTY_PRICING_CACHE, onOpen, onOwnershipChange }: { card: CardDefinition; ownership?: Ownership; variants: CardVariant[]; sets: CardSet[]; view: View; itemLabel: string; price?: PrintingPrice; priceCache?: PricingCache; onOpen: (card: CardDefinition, variantId?: string) => void; onOwnershipChange: OwnershipChange }) {
   const treatmentVariants = variants.filter((variant) => variant.treatment);
   const normalVariant = treatmentVariants.find((variant) => variant.treatment === 'normal');
   const [selectedVariantId, setSelectedVariantId] = useState(normalVariant?.id ?? treatmentVariants[0]?.id ?? '');
@@ -878,24 +941,24 @@ export function CardTile({ card, inventory, variants, sets, view, itemLabel, pri
   const sources = selectedVariant ? [...treatmentSources, ...variants.filter((variant) => !variant.treatment).flatMap((variant) => variant.imageUrls)] : variants.flatMap((variant) => variant.imageUrls);
   const imageSource = sources.find((source) => source.source === 'user-provided') ?? treatmentSources[0] ?? sources[0];
   const image = imageSource?.url;
-  const physicallyOwned = inventory.some((item) => item.owned);
+  const physicallyOwned = ownership?.owned === true;
   const itemName = card.character && card.sport ? `${card.character} · ${card.sport}` : card.releaseName || card.name || card.number;
   const displayName = card.bonusLabel ? `${itemName} · ${card.bonusLabel}` : itemName;
   // Some official image hosts, including Bandai's, reject cross-site images when a Referer is sent.
   return <article className={`card-tile ${view === 'list' ? 'tile-list' : ''} ${view === 'checklist' ? 'tile-check' : ''} ${physicallyOwned ? 'has-owned' : ''}`}>
-    <button className="card-image" onClick={() => onOpen(selectedVariant?.id)} aria-label={`Open ${itemLabel}: ${displayName}${selectedVariant ? `, showing ${selectedVariant.name}` : ''}`}>{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} loading="lazy" fallbackLabel="IMAGE UNAVAILABLE"/> : <span className="placeholder"><span className="placeholder-mark">✳</span><small>IMAGE NOT ADDED</small></span>}</button>
+    <button className="card-image" onClick={() => onOpen(card, selectedVariant?.id)} aria-label={`Open ${itemLabel}: ${displayName}${selectedVariant ? `, showing ${selectedVariant.name}` : ''}`}>{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}`} loading="lazy" fallbackLabel="IMAGE UNAVAILABLE"/> : <span className="placeholder"><span className="placeholder-mark">✳</span><small>IMAGE NOT ADDED</small></span>}</button>
     <div className="tile-info">
-      <div className="tile-title-line"><button className="tile-title" onClick={() => onOpen(selectedVariant?.id)}>{displayName}</button>{card.number && <span className="tile-number" title={`Number ${card.number}`} aria-label={`Number ${card.number}`}>{card.number}</span>}</div>
+      <div className="tile-title-line"><button className="tile-title" onClick={() => onOpen(card, selectedVariant?.id)}>{displayName}</button>{card.number && <span className="tile-number" title={`Number ${card.number}`} aria-label={`Number ${card.number}`}>{card.number}</span>}</div>
       <span>{card.sport || (card.releaseName ? card.name : card.rarity || card.category || 'No rarity')}</span>
       {card.countsTowardSetCompletion === false && <small className="tile-variant-note">Optional · not counted toward set completion</small>}
       <CardPriceLine card={card} price={price} cache={priceCache}/>
       {view !== 'checklist' && treatmentVariants.length > 1 && <div className="tile-versions" role="group" aria-label={`${displayName} image version`}>{treatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}
       {selectedVariant?.imageNote && view !== 'checklist' && <small className="tile-variant-note" title={selectedVariant.imageNote}>Foil finish not pictured</small>}
     </div>
-    <OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>
+    <OwnershipControls card={card} ownership={ownership} sets={sets} onChange={onOwnershipChange}/>
   </article>;
-}
-function CardDetail({ card, inventory, variants, sets, initialVariantId, itemLabel, price, priceCache, onClose, onOwnershipChange, onImage }: { card: CardDefinition; inventory: Ownership[]; variants: CardVariant[]; sets: CardSet[]; initialVariantId?: string; itemLabel: string; price?: PrintingPrice; priceCache: PricingCache; onClose: () => void; onOwnershipChange: OwnershipChange; onImage: (c: CardDefinition, url: string, kind: 'verified-remote' | 'user-provided', variantId?: string) => void }) {
+});
+function CardDetail({ card, ownership, variants, sets, initialVariantId, itemLabel, price, priceCache, onClose, onOwnershipChange, onImage }: { card: CardDefinition; ownership?: Ownership; variants: CardVariant[]; sets: CardSet[]; initialVariantId?: string; itemLabel: string; price?: PrintingPrice; priceCache: PricingCache; onClose: () => void; onOwnershipChange: OwnershipChange; onImage: (c: CardDefinition, url: string, kind: 'verified-remote' | 'user-provided', variantId?: string) => void }) {
   const treatmentVariants = variants.filter((variant) => variant.treatment);
   const normalVariant = treatmentVariants.find((variant) => variant.treatment === 'normal');
   const [selectedVariantId, setSelectedVariantId] = useState(initialVariantId ?? normalVariant?.id ?? treatmentVariants[0]?.id ?? '');
@@ -912,7 +975,7 @@ function CardDetail({ card, inventory, variants, sets, initialVariantId, itemLab
   const itemName = card.character && card.sport ? `${card.character} · ${card.sport}` : card.releaseName || card.name || card.number;
   const displayName = card.bonusLabel ? `${itemName} · ${card.bonusLabel}` : itemName;
   const imageLabel = itemLabel === 'DVD' ? 'DVD cover' : itemLabel === 'card' ? 'Card image' : 'Item image';
-  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" aria-label={`Close ${itemLabel} detail`} onClick={onClose}><X size={18}/></button><div className="detail-image">{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}${faceName ? ` · ${faceName}` : ''}`} fallbackLabel="IMAGE UNAVAILABLE"/> : <div className="placeholder"><span className="placeholder-mark">✳</span><small>NO IMAGE YET</small></div>}{hasBackFace && <div className="detail-face-picker" role="group" aria-label="Card face">{(['front', 'back'] as const).map((face) => <button key={face} className={selectedFace === face ? 'active' : ''} aria-pressed={selectedFace === face} onClick={() => setSelectedFace(face)}>{face === 'front' ? 'Front' : 'Back'}</button>)}</div>}</div><div className="detail-content"><div className="eyebrow">{itemLabel.toUpperCase()} DETAIL · {card.number}</div><h2 id="detail-title">{displayName}</h2><p className="detail-rarity">{card.countsTowardSetCompletion === false ? 'Optional · not counted toward set completion' : card.releaseName ? `${card.name} · ${card.number}` : card.rarity || card.category || 'No details assigned'} <span>·</span> {card.id}</p>{card.mtg?.canonicalName && card.mtg.canonicalName !== card.name && <p className="detail-rarity">Magic card: {card.mtg.canonicalName}</p>}{treatmentVariants.length > 0 && <div className="variant-picker" role="group" aria-label="Card image version">{treatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{selectedVariant?.imageNote && <p className="variant-note">{selectedVariant.imageNote}</p>}<OwnershipControls card={card} inventory={inventory} sets={sets} onChange={onOwnershipChange}/>{card.sourceNote && <p className="detail-rarity">Source note: {card.sourceNote}</p>}{card.mtg && <p className="detail-rarity">{card.mtg.setName} ({card.mtg.setCode}) · {card.mtg.language.toUpperCase()} · {card.mtg.typeLine ?? 'Magic card'}{card.mtg.artist ? ` · ${card.mtg.artist}` : ''}</p>}<CardPriceLine card={card} price={price} cache={priceCache} detailed/><div className="image-editor"><strong>{selectedVariant ? `${selectedVariant.name} ${imageLabel.toLowerCase()}` : imageLabel}</strong><p>Only add a verified URL when you’ve confirmed it shows this exact item.</p><div className="image-add-row"><input aria-label="Image URL" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)}/><select aria-label="Image source" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="user-provided">My image</option><option value="verified-remote">Verified URL</option></select><button className="button primary" disabled={!url} onClick={() => { onImage(card, url, kind, selectedVariant?.id); setUrl(''); }}>Save</button></div></div></div></section></div>;
+  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" aria-label={`Close ${itemLabel} detail`} onClick={onClose}><X size={18}/></button><div className="detail-image">{image ? <CollectibleImage key={image} src={image} alt={`${displayName}${selectedVariant ? ` · ${selectedVariant.name}` : ''}${faceName ? ` · ${faceName}` : ''}`} fallbackLabel="IMAGE UNAVAILABLE"/> : <div className="placeholder"><span className="placeholder-mark">✳</span><small>NO IMAGE YET</small></div>}{hasBackFace && <div className="detail-face-picker" role="group" aria-label="Card face">{(['front', 'back'] as const).map((face) => <button key={face} className={selectedFace === face ? 'active' : ''} aria-pressed={selectedFace === face} onClick={() => setSelectedFace(face)}>{face === 'front' ? 'Front' : 'Back'}</button>)}</div>}</div><div className="detail-content"><div className="eyebrow">{itemLabel.toUpperCase()} DETAIL · {card.number}</div><h2 id="detail-title">{displayName}</h2><p className="detail-rarity">{card.countsTowardSetCompletion === false ? 'Optional · not counted toward set completion' : card.releaseName ? `${card.name} · ${card.number}` : card.rarity || card.category || 'No details assigned'} <span>·</span> {card.id}</p>{card.mtg?.canonicalName && card.mtg.canonicalName !== card.name && <p className="detail-rarity">Magic card: {card.mtg.canonicalName}</p>}{treatmentVariants.length > 0 && <div className="variant-picker" role="group" aria-label="Card image version">{treatmentVariants.map((variant) => <button key={variant.id} className={variant.id === selectedVariant?.id ? 'active' : ''} aria-pressed={variant.id === selectedVariant?.id} aria-label={`Show ${variant.name} image`} onClick={() => chooseVariant(variant)}>{variant.name}</button>)}</div>}{selectedVariant?.imageNote && <p className="variant-note">{selectedVariant.imageNote}</p>}<OwnershipControls card={card} ownership={ownership} sets={sets} onChange={onOwnershipChange}/>{card.sourceNote && <p className="detail-rarity">Source note: {card.sourceNote}</p>}{card.mtg && <p className="detail-rarity">{card.mtg.setName} ({card.mtg.setCode}) · {card.mtg.language.toUpperCase()} · {card.mtg.typeLine ?? 'Magic card'}{card.mtg.artist ? ` · ${card.mtg.artist}` : ''}</p>}<CardPriceLine card={card} price={price} cache={priceCache} detailed/><div className="image-editor"><strong>{selectedVariant ? `${selectedVariant.name} ${imageLabel.toLowerCase()}` : imageLabel}</strong><p>Only add a verified URL when you’ve confirmed it shows this exact item.</p><div className="image-add-row"><input aria-label="Image URL" type="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)}/><select aria-label="Image source" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="user-provided">My image</option><option value="verified-remote">Verified URL</option></select><button className="button primary" disabled={!url} onClick={() => { onImage(card, url, kind, selectedVariant?.id); setUrl(''); }}>Save</button></div></div></div></section></div>;
 }
 
 function retryableRemoteImageUrl(source: string) {

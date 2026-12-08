@@ -5,7 +5,7 @@ import { applyVaultMerge, isPristineVault, prepareVaultMerge, shouldSaveRecovery
 import { hasRecoveryVault, listRecoveryVaults, loadSyncBaseline, saveRecoveryVault, saveSyncBaseline, saveVault, withBackupMetadata, type SyncBaseline } from './storage';
 import { classifySyncFailure, MAX_AUTOMATIC_SYNC_RETRIES, nextSyncRetryDelay } from './syncReliability';
 
-export type CloudSyncStatus = 'checking' | 'local-only' | 'signed-out' | 'needs-initial-upload' | 'syncing' | 'synced' | 'device-offline' | 'service-unavailable' | 'authentication-required' | 'configuration-error' | 'sync-conflict' | 'failed';
+export type CloudSyncStatus = 'checking' | 'local-only' | 'signed-out' | 'needs-initial-upload' | 'changes-pending' | 'syncing' | 'synced' | 'device-offline' | 'service-unavailable' | 'authentication-required' | 'configuration-error' | 'sync-conflict' | 'failed';
 export type DeviceFlow = { deviceCode: string; userCode: string; verificationUri: string; interval: number; expiresIn: number; lastPollAt: number };
 export type SyncMergeReview = { deviceSnapshot: VaultData; privateCopy: RemoteVault; plan: VaultMergePlan; choices: Record<string, MergeChoice> };
 
@@ -272,19 +272,23 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
   }, [inspectRemote, recordFailure, saveConfirmedBaseline, setRemoteSnapshot, setVault]);
 
   const writeVault = useCallback(async (source: VaultData, expectedRevision: string | null) => {
+    // Manual and automatic syncs both confirm the exact local snapshot in
+    // IndexedDB before sending it to GitHub.
+    await saveVault(source);
     const snapshot = { ...source, updatedAt: new Date().toISOString() };
     const saved = await putRemoteVault(expectedRevision, snapshot);
     const confirmed = { ...saved, data: saved.data ?? snapshot };
     await saveConfirmedBaseline(confirmed);
     setRemoteSnapshot(confirmed);
     setMergeReview(null);
-    if (vaultsEqual(vaultRef.current, source)) setVault(confirmed.data ?? snapshot);
+    const currentMatchesUpload = vaultsEqual(vaultRef.current, source);
+    if (currentMatchesUpload) setVault(confirmed.data ?? snapshot);
     setLastSavedAt(saved.updatedAt!);
     setError('');
     retryAttempt.current = 0;
     retryAfterMs.current = undefined;
-    setStatus('synced');
-    setMessage('Saved and confirmed in the private GitHub vault.');
+    setStatus(currentMatchesUpload ? 'synced' : 'changes-pending');
+    setMessage(currentMatchesUpload ? 'Saved and confirmed in the private GitHub vault.' : 'GitHub confirmed an earlier save. Newer device changes are still waiting to sync.');
     setBootstrapped(true);
   }, [saveConfirmedBaseline, setRemoteSnapshot, setVault]);
 
@@ -363,7 +367,7 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
   }, [runSyncNow]);
 
   useEffect(() => {
-    if (!ready || !bootstrapped || status !== 'synced' || !remote?.exists || !remote.data || syncInFlight.current) return;
+    if (!ready || !bootstrapped || !['synced', 'changes-pending'].includes(status) || !remote?.exists || !remote.data || syncInFlight.current) return;
     if (suppressAutoSync.current) { suppressAutoSync.current = false; return; }
     if (vaultsEqual(vault, remote.data)) return;
     const timer = window.setTimeout(() => {
@@ -568,8 +572,10 @@ export function useCloudSync(vault: VaultData, setVault: Dispatch<SetStateAction
     data: copyForDownload(copy.vault, 'previous-device', null, copy.savedAt),
   })), []);
 
-  const updateInProgress = status === 'checking' || status === 'syncing'
-    || (status === 'synced' && !!remote?.exists && !!remote.data && !vaultsEqual(vault, remote.data));
+  const changesPending = status === 'synced' && !!remote?.exists && !!remote.data && !vaultsEqual(vault, remote.data);
+  const visibleStatus = changesPending ? 'changes-pending' : status;
+  const visibleMessage = changesPending ? 'Changes on this device are waiting to be confirmed on GitHub.' : message;
+  const updateInProgress = status === 'checking' || status === 'syncing' || changesPending || status === 'changes-pending';
 
-  return { status, configured, login, message, error, device, remote, mergeReview, lastSavedAt, recoveryAvailable, updateInProgress, beginSignIn, checkSignIn, syncNow, disconnect, refreshRemote, getRecoveryCopies, getCurrentDeviceCopy, getLastConfirmedCopy, setMergeChoice, chooseAllMerge, applyMergeReview };
+  return { status: visibleStatus, configured, login, message: visibleMessage, error, device, remote, mergeReview, lastSavedAt, recoveryAvailable, updateInProgress, beginSignIn, checkSignIn, syncNow, disconnect, refreshRemote, getRecoveryCopies, getCurrentDeviceCopy, getLastConfirmedCopy, setMergeChoice, chooseAllMerge, applyMergeReview };
 }

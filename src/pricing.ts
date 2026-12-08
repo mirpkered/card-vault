@@ -1,4 +1,4 @@
-import { getTrackedCards, type CardDefinition, type Catalog } from './domain';
+import { getTrackedCards, type CardDefinition, type Catalog, type Ownership } from './domain';
 
 export const PRICING_CACHE_SCHEMA = 2;
 export const SCRYFALL_PROVIDER_ID = 'scryfall';
@@ -79,9 +79,12 @@ export function referencePriceMinor(price: PrintingPrice | undefined): number | 
 
 export function computePricingSummary(catalog: Catalog, cache: PricingCache, seriesId: string): PricingSummary {
   const sets = new Map(catalog.sets.map((set) => [set.id, set]));
-  const ownership = new Map(catalog.ownership.map((record) => [record.cardId, record]));
-  const prices = new Map(cache.prices.map((price) => [price.cardId, price]));
   const items = getTrackedCards(catalog).filter((card) => sets.get(card.setId)?.seriesId === seriesId);
+  return computePricingSummaryForCards(items, new Map(catalog.ownership.map((record) => [record.cardId, record])), cache);
+}
+
+export function computePricingSummaryForCards(items: CardDefinition[], ownership: ReadonlyMap<string, Ownership>, cache: PricingCache): PricingSummary {
+  const prices = new Map(cache.prices.map((price) => [price.cardId, price]));
   const summary: PricingSummary = { ownedValueMinor: 0, ownedPriced: 0, ownedEligible: 0, requiredMissingCostMinor: 0, requiredMissingPriced: 0, requiredMissingEligible: 0, optionalMissingCostMinor: 0, optionalMissingPriced: 0, optionalMissingEligible: 0 };
   for (const card of items) {
     const price = referencePriceMinor(prices.get(card.id));

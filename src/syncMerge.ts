@@ -76,6 +76,11 @@ function mergeOwnershipRows(deviceRows: SyncRecord[], privateRows: SyncRecord[],
 }
 
 export function vaultsEqual(left: VaultData, right: VaultData): boolean {
+  if (left === right) return true;
+  // Every application-owned edit advances updatedAt. This safe rejection avoids
+  // canonicalizing and stringifying the entire catalog on ordinary edits. Keep
+  // the structural fallback for equal timestamps, imports, and legacy data.
+  if (left.schemaVersion !== right.schemaVersion || left.updatedAt !== right.updatedAt) return false;
   return same(left, right);
 }
 
