@@ -1,6 +1,6 @@
 # Collect Everything!
 
-Collect Everything! is a local-first, image-focused collection completion tracker for Cards, Media, and Misc collections. It is a standalone React + TypeScript + Vite Progressive Web App, optimized for iPhone portrait use while remaining functional on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Magic: The Gathering — Final Fantasy, Union Arena, Mario Sports Superstars, and Keepsake Invincible card catalogs are included. An empty SNL DVDs media collection is created without inventing titles or artwork.
+Collect Everything! is a local-first, image-focused collection completion tracker for Cards, Media, and Misc collections. It is a standalone React + TypeScript + Vite Progressive Web App, optimized for iPhone portrait use while remaining functional on desktop. Kayou Naruto, Super Rare Games, Final Fantasy TCG, Magic: The Gathering — Final Fantasy, Union Arena, Mario Sports Superstars, Keepsake Invincible, and Pokémon TCG card catalogs are included. An empty SNL DVDs media collection is created without inventing titles or artwork.
 
 ## Run locally
 
@@ -81,6 +81,10 @@ Invalid or conflicting records stop import/sync review rather than overwriting t
 ## Super Rare Games catalog
 
 The public catalog separates Nintendo Switch and Nintendo Switch 2 releases. Each release uses its verified catalog structure, with an independent Holo variant for eligible card #5 entries. Catalog records are separate from the private vault; new catalog entries begin unowned. See [Super Rare Games catalog rules](docs/srg-catalog.md).
+
+## Pokémon TCG catalog
+
+The initial Pokémon catalog includes the English numbered Base Set, Jungle, and Fossil checklists (228 cards total). New catalog records start Missing, and their art links are hosted remotely by TCGdex. First Edition, shadowless, and other print-run/error variations are not separate entries. See [Pokémon catalog scope and sources](docs/pokemon-catalog.md); refresh the source snapshot with `npm run catalog:pokemon -- --refresh`.
 ## Tests and build
 
 ```sh
@@ -88,6 +92,7 @@ npm test
 npm run typecheck
 npm run lint
 npm run build
+npm run catalog:pokemon
 ```
 
 `npm test` runs the Vitest suite, a Node service-worker lifecycle simulation (including the legacy v9 cache transition), and the Python importer tests for Super Rare workbook and Naruto package conversion. `npm run lint` checks the application, worker, and scripts with ESLint.

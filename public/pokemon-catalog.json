@@ -1,0 +1,2328 @@
+{
+  "schemaVersion": 1,
+  "source": "TCGdex English card database",
+  "cataloguedAt": "2026-12-08T14:00:57.757Z",
+  "apiBaseUrl": "https://api.tcgdex.net/v2/en",
+  "series": {
+    "id": "series:pokemon-tcg-english",
+    "name": "Pokémon TCG",
+    "category": "cards",
+    "releaseYear": 1999,
+    "collectionType": "English numbered expansion checklist"
+  },
+  "sets": [
+    {
+      "apiId": "base1",
+      "id": "set:pokemon-tcg:base-set",
+      "name": "Base Set",
+      "cardCount": 102,
+      "releaseDate": "1999-01-09",
+      "checklistUrl": "https://pktcg.app/series/base-set/",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/sets/base1",
+      "trackedByDefault": true
+    },
+    {
+      "apiId": "base2",
+      "id": "set:pokemon-tcg:jungle",
+      "name": "Jungle",
+      "cardCount": 64,
+      "releaseDate": "1999-06-16",
+      "checklistUrl": "https://pktcg.app/series/jungle/",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/sets/base2",
+      "trackedByDefault": true
+    },
+    {
+      "apiId": "base3",
+      "id": "set:pokemon-tcg:fossil",
+      "name": "Fossil",
+      "cardCount": 62,
+      "releaseDate": "1999-10-10",
+      "checklistUrl": "https://pktcg.app/series/fossil/",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/sets/base3",
+      "trackedByDefault": true
+    }
+  ],
+  "cards": [
+    {
+      "apiId": "base1-1",
+      "id": "card:set:pokemon-tcg:base-set:001",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "1/102",
+      "name": "Alakazam",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/1/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-1"
+    },
+    {
+      "apiId": "base1-2",
+      "id": "card:set:pokemon-tcg:base-set:002",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "2/102",
+      "name": "Blastoise",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/2/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-2"
+    },
+    {
+      "apiId": "base1-3",
+      "id": "card:set:pokemon-tcg:base-set:003",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "3/102",
+      "name": "Chansey",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/3/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-3"
+    },
+    {
+      "apiId": "base1-4",
+      "id": "card:set:pokemon-tcg:base-set:004",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "4/102",
+      "name": "Charizard",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/4/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-4"
+    },
+    {
+      "apiId": "base1-5",
+      "id": "card:set:pokemon-tcg:base-set:005",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "5/102",
+      "name": "Clefairy",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/5/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-5"
+    },
+    {
+      "apiId": "base1-6",
+      "id": "card:set:pokemon-tcg:base-set:006",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "6/102",
+      "name": "Gyarados",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/6/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-6"
+    },
+    {
+      "apiId": "base1-7",
+      "id": "card:set:pokemon-tcg:base-set:007",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "7/102",
+      "name": "Hitmonchan",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/7/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-7"
+    },
+    {
+      "apiId": "base1-8",
+      "id": "card:set:pokemon-tcg:base-set:008",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "8/102",
+      "name": "Machamp",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/8/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-8"
+    },
+    {
+      "apiId": "base1-9",
+      "id": "card:set:pokemon-tcg:base-set:009",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "9/102",
+      "name": "Magneton",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/9/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-9"
+    },
+    {
+      "apiId": "base1-10",
+      "id": "card:set:pokemon-tcg:base-set:010",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "10/102",
+      "name": "Mewtwo",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/10/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-10"
+    },
+    {
+      "apiId": "base1-11",
+      "id": "card:set:pokemon-tcg:base-set:011",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "11/102",
+      "name": "Nidoking",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/11/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-11"
+    },
+    {
+      "apiId": "base1-12",
+      "id": "card:set:pokemon-tcg:base-set:012",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "12/102",
+      "name": "Ninetales",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/12/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-12"
+    },
+    {
+      "apiId": "base1-13",
+      "id": "card:set:pokemon-tcg:base-set:013",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "13/102",
+      "name": "Poliwrath",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/13/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-13"
+    },
+    {
+      "apiId": "base1-14",
+      "id": "card:set:pokemon-tcg:base-set:014",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "14/102",
+      "name": "Raichu",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/14/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-14"
+    },
+    {
+      "apiId": "base1-15",
+      "id": "card:set:pokemon-tcg:base-set:015",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "15/102",
+      "name": "Venusaur",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/15/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-15"
+    },
+    {
+      "apiId": "base1-16",
+      "id": "card:set:pokemon-tcg:base-set:016",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "16/102",
+      "name": "Zapdos",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/16/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-16"
+    },
+    {
+      "apiId": "base1-17",
+      "id": "card:set:pokemon-tcg:base-set:017",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "17/102",
+      "name": "Beedrill",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/17/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-17"
+    },
+    {
+      "apiId": "base1-18",
+      "id": "card:set:pokemon-tcg:base-set:018",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "18/102",
+      "name": "Dragonair",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/18/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-18"
+    },
+    {
+      "apiId": "base1-19",
+      "id": "card:set:pokemon-tcg:base-set:019",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "19/102",
+      "name": "Dugtrio",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/19/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-19"
+    },
+    {
+      "apiId": "base1-20",
+      "id": "card:set:pokemon-tcg:base-set:020",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "20/102",
+      "name": "Electabuzz",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/20/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-20"
+    },
+    {
+      "apiId": "base1-21",
+      "id": "card:set:pokemon-tcg:base-set:021",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "21/102",
+      "name": "Electrode",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/21/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-21"
+    },
+    {
+      "apiId": "base1-22",
+      "id": "card:set:pokemon-tcg:base-set:022",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "22/102",
+      "name": "Pidgeotto",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/22/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-22"
+    },
+    {
+      "apiId": "base1-23",
+      "id": "card:set:pokemon-tcg:base-set:023",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "23/102",
+      "name": "Arcanine",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/23/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-23"
+    },
+    {
+      "apiId": "base1-24",
+      "id": "card:set:pokemon-tcg:base-set:024",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "24/102",
+      "name": "Charmeleon",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/24/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-24"
+    },
+    {
+      "apiId": "base1-25",
+      "id": "card:set:pokemon-tcg:base-set:025",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "25/102",
+      "name": "Dewgong",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/25/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-25"
+    },
+    {
+      "apiId": "base1-26",
+      "id": "card:set:pokemon-tcg:base-set:026",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "26/102",
+      "name": "Dratini",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/26/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-26"
+    },
+    {
+      "apiId": "base1-27",
+      "id": "card:set:pokemon-tcg:base-set:027",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "27/102",
+      "name": "Farfetch'd",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/27/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-27"
+    },
+    {
+      "apiId": "base1-28",
+      "id": "card:set:pokemon-tcg:base-set:028",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "28/102",
+      "name": "Growlithe",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/28/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-28"
+    },
+    {
+      "apiId": "base1-29",
+      "id": "card:set:pokemon-tcg:base-set:029",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "29/102",
+      "name": "Haunter",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/29/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-29"
+    },
+    {
+      "apiId": "base1-30",
+      "id": "card:set:pokemon-tcg:base-set:030",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "30/102",
+      "name": "Ivysaur",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/30/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-30"
+    },
+    {
+      "apiId": "base1-31",
+      "id": "card:set:pokemon-tcg:base-set:031",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "31/102",
+      "name": "Jynx",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/31/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-31"
+    },
+    {
+      "apiId": "base1-32",
+      "id": "card:set:pokemon-tcg:base-set:032",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "32/102",
+      "name": "Kadabra",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/32/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-32"
+    },
+    {
+      "apiId": "base1-33",
+      "id": "card:set:pokemon-tcg:base-set:033",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "33/102",
+      "name": "Kakuna",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/33/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-33"
+    },
+    {
+      "apiId": "base1-34",
+      "id": "card:set:pokemon-tcg:base-set:034",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "34/102",
+      "name": "Machoke",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/34/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-34"
+    },
+    {
+      "apiId": "base1-35",
+      "id": "card:set:pokemon-tcg:base-set:035",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "35/102",
+      "name": "Magikarp",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/35/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-35"
+    },
+    {
+      "apiId": "base1-36",
+      "id": "card:set:pokemon-tcg:base-set:036",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "36/102",
+      "name": "Magmar",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/36/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-36"
+    },
+    {
+      "apiId": "base1-37",
+      "id": "card:set:pokemon-tcg:base-set:037",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "37/102",
+      "name": "Nidorino",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/37/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-37"
+    },
+    {
+      "apiId": "base1-38",
+      "id": "card:set:pokemon-tcg:base-set:038",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "38/102",
+      "name": "Poliwhirl",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/38/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-38"
+    },
+    {
+      "apiId": "base1-39",
+      "id": "card:set:pokemon-tcg:base-set:039",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "39/102",
+      "name": "Porygon",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/39/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-39"
+    },
+    {
+      "apiId": "base1-40",
+      "id": "card:set:pokemon-tcg:base-set:040",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "40/102",
+      "name": "Raticate",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/40/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-40"
+    },
+    {
+      "apiId": "base1-41",
+      "id": "card:set:pokemon-tcg:base-set:041",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "41/102",
+      "name": "Seel",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/41/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-41"
+    },
+    {
+      "apiId": "base1-42",
+      "id": "card:set:pokemon-tcg:base-set:042",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "42/102",
+      "name": "Wartortle",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/42/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-42"
+    },
+    {
+      "apiId": "base1-43",
+      "id": "card:set:pokemon-tcg:base-set:043",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "43/102",
+      "name": "Abra",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/43/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-43"
+    },
+    {
+      "apiId": "base1-44",
+      "id": "card:set:pokemon-tcg:base-set:044",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "44/102",
+      "name": "Bulbasaur",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/44/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-44"
+    },
+    {
+      "apiId": "base1-45",
+      "id": "card:set:pokemon-tcg:base-set:045",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "45/102",
+      "name": "Caterpie",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/45/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-45"
+    },
+    {
+      "apiId": "base1-46",
+      "id": "card:set:pokemon-tcg:base-set:046",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "46/102",
+      "name": "Charmander",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/46/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-46"
+    },
+    {
+      "apiId": "base1-47",
+      "id": "card:set:pokemon-tcg:base-set:047",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "47/102",
+      "name": "Diglett",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/47/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-47"
+    },
+    {
+      "apiId": "base1-48",
+      "id": "card:set:pokemon-tcg:base-set:048",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "48/102",
+      "name": "Doduo",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/48/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-48"
+    },
+    {
+      "apiId": "base1-49",
+      "id": "card:set:pokemon-tcg:base-set:049",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "49/102",
+      "name": "Drowzee",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/49/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-49"
+    },
+    {
+      "apiId": "base1-50",
+      "id": "card:set:pokemon-tcg:base-set:050",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "50/102",
+      "name": "Gastly",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/50/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-50"
+    },
+    {
+      "apiId": "base1-51",
+      "id": "card:set:pokemon-tcg:base-set:051",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "51/102",
+      "name": "Koffing",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/51/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-51"
+    },
+    {
+      "apiId": "base1-52",
+      "id": "card:set:pokemon-tcg:base-set:052",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "52/102",
+      "name": "Machop",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/52/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-52"
+    },
+    {
+      "apiId": "base1-53",
+      "id": "card:set:pokemon-tcg:base-set:053",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "53/102",
+      "name": "Magnemite",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/53/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-53"
+    },
+    {
+      "apiId": "base1-54",
+      "id": "card:set:pokemon-tcg:base-set:054",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "54/102",
+      "name": "Metapod",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/54/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-54"
+    },
+    {
+      "apiId": "base1-55",
+      "id": "card:set:pokemon-tcg:base-set:055",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "55/102",
+      "name": "Nidoran♂",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/55/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-55"
+    },
+    {
+      "apiId": "base1-56",
+      "id": "card:set:pokemon-tcg:base-set:056",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "56/102",
+      "name": "Onix",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/56/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-56"
+    },
+    {
+      "apiId": "base1-57",
+      "id": "card:set:pokemon-tcg:base-set:057",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "57/102",
+      "name": "Pidgey",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/57/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-57"
+    },
+    {
+      "apiId": "base1-58",
+      "id": "card:set:pokemon-tcg:base-set:058",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "58/102",
+      "name": "Pikachu",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/58/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-58"
+    },
+    {
+      "apiId": "base1-59",
+      "id": "card:set:pokemon-tcg:base-set:059",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "59/102",
+      "name": "Poliwag",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/59/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-59"
+    },
+    {
+      "apiId": "base1-60",
+      "id": "card:set:pokemon-tcg:base-set:060",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "60/102",
+      "name": "Ponyta",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/60/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-60"
+    },
+    {
+      "apiId": "base1-61",
+      "id": "card:set:pokemon-tcg:base-set:061",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "61/102",
+      "name": "Rattata",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/61/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-61"
+    },
+    {
+      "apiId": "base1-62",
+      "id": "card:set:pokemon-tcg:base-set:062",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "62/102",
+      "name": "Sandshrew",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/62/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-62"
+    },
+    {
+      "apiId": "base1-63",
+      "id": "card:set:pokemon-tcg:base-set:063",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "63/102",
+      "name": "Squirtle",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/63/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-63"
+    },
+    {
+      "apiId": "base1-64",
+      "id": "card:set:pokemon-tcg:base-set:064",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "64/102",
+      "name": "Starmie",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/64/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-64"
+    },
+    {
+      "apiId": "base1-65",
+      "id": "card:set:pokemon-tcg:base-set:065",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "65/102",
+      "name": "Staryu",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/65/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-65"
+    },
+    {
+      "apiId": "base1-66",
+      "id": "card:set:pokemon-tcg:base-set:066",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "66/102",
+      "name": "Tangela",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/66/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-66"
+    },
+    {
+      "apiId": "base1-67",
+      "id": "card:set:pokemon-tcg:base-set:067",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "67/102",
+      "name": "Voltorb",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/67/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-67"
+    },
+    {
+      "apiId": "base1-68",
+      "id": "card:set:pokemon-tcg:base-set:068",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "68/102",
+      "name": "Vulpix",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/68/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-68"
+    },
+    {
+      "apiId": "base1-69",
+      "id": "card:set:pokemon-tcg:base-set:069",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "69/102",
+      "name": "Weedle",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/69/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-69"
+    },
+    {
+      "apiId": "base1-70",
+      "id": "card:set:pokemon-tcg:base-set:070",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "70/102",
+      "name": "Clefairy Doll",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/70/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-70"
+    },
+    {
+      "apiId": "base1-71",
+      "id": "card:set:pokemon-tcg:base-set:071",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "71/102",
+      "name": "Computer Search",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/71/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-71"
+    },
+    {
+      "apiId": "base1-72",
+      "id": "card:set:pokemon-tcg:base-set:072",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "72/102",
+      "name": "Devolution Spray",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/72/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-72"
+    },
+    {
+      "apiId": "base1-73",
+      "id": "card:set:pokemon-tcg:base-set:073",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "73/102",
+      "name": "Impostor Professor Oak",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/73/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-73"
+    },
+    {
+      "apiId": "base1-74",
+      "id": "card:set:pokemon-tcg:base-set:074",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "74/102",
+      "name": "Item Finder",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/74/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-74"
+    },
+    {
+      "apiId": "base1-75",
+      "id": "card:set:pokemon-tcg:base-set:075",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "75/102",
+      "name": "Lass",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/75/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-75"
+    },
+    {
+      "apiId": "base1-76",
+      "id": "card:set:pokemon-tcg:base-set:076",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "76/102",
+      "name": "Pokémon Breeder",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/76/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-76"
+    },
+    {
+      "apiId": "base1-77",
+      "id": "card:set:pokemon-tcg:base-set:077",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "77/102",
+      "name": "Pokémon Trader",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/77/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-77"
+    },
+    {
+      "apiId": "base1-78",
+      "id": "card:set:pokemon-tcg:base-set:078",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "78/102",
+      "name": "Scoop Up",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/78/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-78"
+    },
+    {
+      "apiId": "base1-79",
+      "id": "card:set:pokemon-tcg:base-set:079",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "79/102",
+      "name": "Super Energy Removal",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/79/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-79"
+    },
+    {
+      "apiId": "base1-80",
+      "id": "card:set:pokemon-tcg:base-set:080",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "80/102",
+      "name": "Defender",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/80/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-80"
+    },
+    {
+      "apiId": "base1-81",
+      "id": "card:set:pokemon-tcg:base-set:081",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "81/102",
+      "name": "Energy Retrieval",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/81/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-81"
+    },
+    {
+      "apiId": "base1-82",
+      "id": "card:set:pokemon-tcg:base-set:082",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "82/102",
+      "name": "Full Heal",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/82/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-82"
+    },
+    {
+      "apiId": "base1-83",
+      "id": "card:set:pokemon-tcg:base-set:083",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "83/102",
+      "name": "Maintenance",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/83/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-83"
+    },
+    {
+      "apiId": "base1-84",
+      "id": "card:set:pokemon-tcg:base-set:084",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "84/102",
+      "name": "PlusPower",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/84/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-84"
+    },
+    {
+      "apiId": "base1-85",
+      "id": "card:set:pokemon-tcg:base-set:085",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "85/102",
+      "name": "Pokémon Center",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/85/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-85"
+    },
+    {
+      "apiId": "base1-86",
+      "id": "card:set:pokemon-tcg:base-set:086",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "86/102",
+      "name": "Pokémon Flute",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/86/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-86"
+    },
+    {
+      "apiId": "base1-87",
+      "id": "card:set:pokemon-tcg:base-set:087",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "87/102",
+      "name": "Pokédex",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/87/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-87"
+    },
+    {
+      "apiId": "base1-88",
+      "id": "card:set:pokemon-tcg:base-set:088",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "88/102",
+      "name": "Professor Oak",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/88/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-88"
+    },
+    {
+      "apiId": "base1-89",
+      "id": "card:set:pokemon-tcg:base-set:089",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "89/102",
+      "name": "Revive",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/89/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-89"
+    },
+    {
+      "apiId": "base1-90",
+      "id": "card:set:pokemon-tcg:base-set:090",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "90/102",
+      "name": "Super Potion",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/90/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-90"
+    },
+    {
+      "apiId": "base1-91",
+      "id": "card:set:pokemon-tcg:base-set:091",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "91/102",
+      "name": "Bill",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/91/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-91"
+    },
+    {
+      "apiId": "base1-92",
+      "id": "card:set:pokemon-tcg:base-set:092",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "92/102",
+      "name": "Energy Removal",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/92/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-92"
+    },
+    {
+      "apiId": "base1-93",
+      "id": "card:set:pokemon-tcg:base-set:093",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "93/102",
+      "name": "Gust of Wind",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/93/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-93"
+    },
+    {
+      "apiId": "base1-94",
+      "id": "card:set:pokemon-tcg:base-set:094",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "94/102",
+      "name": "Potion",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/94/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-94"
+    },
+    {
+      "apiId": "base1-95",
+      "id": "card:set:pokemon-tcg:base-set:095",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "95/102",
+      "name": "Switch",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/95/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-95"
+    },
+    {
+      "apiId": "base1-96",
+      "id": "card:set:pokemon-tcg:base-set:096",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "96/102",
+      "name": "Double Colorless Energy",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/96/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-96"
+    },
+    {
+      "apiId": "base1-97",
+      "id": "card:set:pokemon-tcg:base-set:097",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "97/102",
+      "name": "Fighting Energy",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/97/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-97"
+    },
+    {
+      "apiId": "base1-98",
+      "id": "card:set:pokemon-tcg:base-set:098",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "98/102",
+      "name": "Fire Energy",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/98/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-98"
+    },
+    {
+      "apiId": "base1-99",
+      "id": "card:set:pokemon-tcg:base-set:099",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "99/102",
+      "name": "Grass Energy",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/99/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-99"
+    },
+    {
+      "apiId": "base1-100",
+      "id": "card:set:pokemon-tcg:base-set:100",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "100/102",
+      "name": "Lightning Energy",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/100/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-100"
+    },
+    {
+      "apiId": "base1-101",
+      "id": "card:set:pokemon-tcg:base-set:101",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "101/102",
+      "name": "Psychic Energy",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/101/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-101"
+    },
+    {
+      "apiId": "base1-102",
+      "id": "card:set:pokemon-tcg:base-set:102",
+      "setId": "set:pokemon-tcg:base-set",
+      "number": "102/102",
+      "name": "Water Energy",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base1/102/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base1-102"
+    },
+    {
+      "apiId": "base2-1",
+      "id": "card:set:pokemon-tcg:jungle:001",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "1/64",
+      "name": "Clefable",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/1/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-1"
+    },
+    {
+      "apiId": "base2-2",
+      "id": "card:set:pokemon-tcg:jungle:002",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "2/64",
+      "name": "Electrode",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/2/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-2"
+    },
+    {
+      "apiId": "base2-3",
+      "id": "card:set:pokemon-tcg:jungle:003",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "3/64",
+      "name": "Flareon",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/3/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-3"
+    },
+    {
+      "apiId": "base2-4",
+      "id": "card:set:pokemon-tcg:jungle:004",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "4/64",
+      "name": "Jolteon",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/4/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-4"
+    },
+    {
+      "apiId": "base2-5",
+      "id": "card:set:pokemon-tcg:jungle:005",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "5/64",
+      "name": "Kangaskhan",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/5/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-5"
+    },
+    {
+      "apiId": "base2-6",
+      "id": "card:set:pokemon-tcg:jungle:006",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "6/64",
+      "name": "Mr. Mime",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/6/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-6"
+    },
+    {
+      "apiId": "base2-7",
+      "id": "card:set:pokemon-tcg:jungle:007",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "7/64",
+      "name": "Nidoqueen",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/7/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-7"
+    },
+    {
+      "apiId": "base2-8",
+      "id": "card:set:pokemon-tcg:jungle:008",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "8/64",
+      "name": "Pidgeot",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/8/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-8"
+    },
+    {
+      "apiId": "base2-9",
+      "id": "card:set:pokemon-tcg:jungle:009",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "9/64",
+      "name": "Pinsir",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/9/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-9"
+    },
+    {
+      "apiId": "base2-10",
+      "id": "card:set:pokemon-tcg:jungle:010",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "10/64",
+      "name": "Scyther",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/10/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-10"
+    },
+    {
+      "apiId": "base2-11",
+      "id": "card:set:pokemon-tcg:jungle:011",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "11/64",
+      "name": "Snorlax",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/11/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-11"
+    },
+    {
+      "apiId": "base2-12",
+      "id": "card:set:pokemon-tcg:jungle:012",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "12/64",
+      "name": "Vaporeon",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/12/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-12"
+    },
+    {
+      "apiId": "base2-13",
+      "id": "card:set:pokemon-tcg:jungle:013",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "13/64",
+      "name": "Venomoth",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/13/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-13"
+    },
+    {
+      "apiId": "base2-14",
+      "id": "card:set:pokemon-tcg:jungle:014",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "14/64",
+      "name": "Victreebel",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/14/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-14"
+    },
+    {
+      "apiId": "base2-15",
+      "id": "card:set:pokemon-tcg:jungle:015",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "15/64",
+      "name": "Vileplume",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/15/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-15"
+    },
+    {
+      "apiId": "base2-16",
+      "id": "card:set:pokemon-tcg:jungle:016",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "16/64",
+      "name": "Wigglytuff",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/16/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-16"
+    },
+    {
+      "apiId": "base2-17",
+      "id": "card:set:pokemon-tcg:jungle:017",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "17/64",
+      "name": "Clefable",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/17/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-17"
+    },
+    {
+      "apiId": "base2-18",
+      "id": "card:set:pokemon-tcg:jungle:018",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "18/64",
+      "name": "Electrode",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/18/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-18"
+    },
+    {
+      "apiId": "base2-19",
+      "id": "card:set:pokemon-tcg:jungle:019",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "19/64",
+      "name": "Flareon",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/19/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-19"
+    },
+    {
+      "apiId": "base2-20",
+      "id": "card:set:pokemon-tcg:jungle:020",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "20/64",
+      "name": "Jolteon",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/20/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-20"
+    },
+    {
+      "apiId": "base2-21",
+      "id": "card:set:pokemon-tcg:jungle:021",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "21/64",
+      "name": "Kangaskhan",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/21/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-21"
+    },
+    {
+      "apiId": "base2-22",
+      "id": "card:set:pokemon-tcg:jungle:022",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "22/64",
+      "name": "Mr. Mime",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/22/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-22"
+    },
+    {
+      "apiId": "base2-23",
+      "id": "card:set:pokemon-tcg:jungle:023",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "23/64",
+      "name": "Nidoqueen",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/23/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-23"
+    },
+    {
+      "apiId": "base2-24",
+      "id": "card:set:pokemon-tcg:jungle:024",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "24/64",
+      "name": "Pidgeot",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/24/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-24"
+    },
+    {
+      "apiId": "base2-25",
+      "id": "card:set:pokemon-tcg:jungle:025",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "25/64",
+      "name": "Pinsir",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/25/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-25"
+    },
+    {
+      "apiId": "base2-26",
+      "id": "card:set:pokemon-tcg:jungle:026",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "26/64",
+      "name": "Scyther",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/26/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-26"
+    },
+    {
+      "apiId": "base2-27",
+      "id": "card:set:pokemon-tcg:jungle:027",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "27/64",
+      "name": "Snorlax",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/27/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-27"
+    },
+    {
+      "apiId": "base2-28",
+      "id": "card:set:pokemon-tcg:jungle:028",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "28/64",
+      "name": "Vaporeon",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/28/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-28"
+    },
+    {
+      "apiId": "base2-29",
+      "id": "card:set:pokemon-tcg:jungle:029",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "29/64",
+      "name": "Venomoth",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/29/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-29"
+    },
+    {
+      "apiId": "base2-30",
+      "id": "card:set:pokemon-tcg:jungle:030",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "30/64",
+      "name": "Victreebel",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/30/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-30"
+    },
+    {
+      "apiId": "base2-31",
+      "id": "card:set:pokemon-tcg:jungle:031",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "31/64",
+      "name": "Vileplume",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/31/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-31"
+    },
+    {
+      "apiId": "base2-32",
+      "id": "card:set:pokemon-tcg:jungle:032",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "32/64",
+      "name": "Wigglytuff",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/32/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-32"
+    },
+    {
+      "apiId": "base2-33",
+      "id": "card:set:pokemon-tcg:jungle:033",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "33/64",
+      "name": "Butterfree",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/33/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-33"
+    },
+    {
+      "apiId": "base2-34",
+      "id": "card:set:pokemon-tcg:jungle:034",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "34/64",
+      "name": "Dodrio",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/34/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-34"
+    },
+    {
+      "apiId": "base2-35",
+      "id": "card:set:pokemon-tcg:jungle:035",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "35/64",
+      "name": "Exeggutor",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/35/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-35"
+    },
+    {
+      "apiId": "base2-36",
+      "id": "card:set:pokemon-tcg:jungle:036",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "36/64",
+      "name": "Fearow",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/36/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-36"
+    },
+    {
+      "apiId": "base2-37",
+      "id": "card:set:pokemon-tcg:jungle:037",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "37/64",
+      "name": "Gloom",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/37/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-37"
+    },
+    {
+      "apiId": "base2-38",
+      "id": "card:set:pokemon-tcg:jungle:038",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "38/64",
+      "name": "Lickitung",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/38/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-38"
+    },
+    {
+      "apiId": "base2-39",
+      "id": "card:set:pokemon-tcg:jungle:039",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "39/64",
+      "name": "Marowak",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/39/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-39"
+    },
+    {
+      "apiId": "base2-40",
+      "id": "card:set:pokemon-tcg:jungle:040",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "40/64",
+      "name": "Nidorina",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/40/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-40"
+    },
+    {
+      "apiId": "base2-41",
+      "id": "card:set:pokemon-tcg:jungle:041",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "41/64",
+      "name": "Parasect",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/41/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-41"
+    },
+    {
+      "apiId": "base2-42",
+      "id": "card:set:pokemon-tcg:jungle:042",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "42/64",
+      "name": "Persian",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/42/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-42"
+    },
+    {
+      "apiId": "base2-43",
+      "id": "card:set:pokemon-tcg:jungle:043",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "43/64",
+      "name": "Primeape",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/43/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-43"
+    },
+    {
+      "apiId": "base2-44",
+      "id": "card:set:pokemon-tcg:jungle:044",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "44/64",
+      "name": "Rapidash",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/44/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-44"
+    },
+    {
+      "apiId": "base2-45",
+      "id": "card:set:pokemon-tcg:jungle:045",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "45/64",
+      "name": "Rhydon",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/45/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-45"
+    },
+    {
+      "apiId": "base2-46",
+      "id": "card:set:pokemon-tcg:jungle:046",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "46/64",
+      "name": "Seaking",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/46/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-46"
+    },
+    {
+      "apiId": "base2-47",
+      "id": "card:set:pokemon-tcg:jungle:047",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "47/64",
+      "name": "Tauros",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/47/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-47"
+    },
+    {
+      "apiId": "base2-48",
+      "id": "card:set:pokemon-tcg:jungle:048",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "48/64",
+      "name": "Weepinbell",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/48/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-48"
+    },
+    {
+      "apiId": "base2-49",
+      "id": "card:set:pokemon-tcg:jungle:049",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "49/64",
+      "name": "Bellsprout",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/49/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-49"
+    },
+    {
+      "apiId": "base2-50",
+      "id": "card:set:pokemon-tcg:jungle:050",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "50/64",
+      "name": "Cubone",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/50/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-50"
+    },
+    {
+      "apiId": "base2-51",
+      "id": "card:set:pokemon-tcg:jungle:051",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "51/64",
+      "name": "Eevee",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/51/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-51"
+    },
+    {
+      "apiId": "base2-52",
+      "id": "card:set:pokemon-tcg:jungle:052",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "52/64",
+      "name": "Exeggcute",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/52/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-52"
+    },
+    {
+      "apiId": "base2-53",
+      "id": "card:set:pokemon-tcg:jungle:053",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "53/64",
+      "name": "Goldeen",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/53/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-53"
+    },
+    {
+      "apiId": "base2-54",
+      "id": "card:set:pokemon-tcg:jungle:054",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "54/64",
+      "name": "Jigglypuff",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/54/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-54"
+    },
+    {
+      "apiId": "base2-55",
+      "id": "card:set:pokemon-tcg:jungle:055",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "55/64",
+      "name": "Mankey",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/55/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-55"
+    },
+    {
+      "apiId": "base2-56",
+      "id": "card:set:pokemon-tcg:jungle:056",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "56/64",
+      "name": "Meowth",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/56/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-56"
+    },
+    {
+      "apiId": "base2-57",
+      "id": "card:set:pokemon-tcg:jungle:057",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "57/64",
+      "name": "Nidoran♀",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/57/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-57"
+    },
+    {
+      "apiId": "base2-58",
+      "id": "card:set:pokemon-tcg:jungle:058",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "58/64",
+      "name": "Oddish",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/58/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-58"
+    },
+    {
+      "apiId": "base2-59",
+      "id": "card:set:pokemon-tcg:jungle:059",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "59/64",
+      "name": "Paras",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/59/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-59"
+    },
+    {
+      "apiId": "base2-60",
+      "id": "card:set:pokemon-tcg:jungle:060",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "60/64",
+      "name": "Pikachu",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/60/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-60"
+    },
+    {
+      "apiId": "base2-61",
+      "id": "card:set:pokemon-tcg:jungle:061",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "61/64",
+      "name": "Rhyhorn",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/61/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-61"
+    },
+    {
+      "apiId": "base2-62",
+      "id": "card:set:pokemon-tcg:jungle:062",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "62/64",
+      "name": "Spearow",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/62/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-62"
+    },
+    {
+      "apiId": "base2-63",
+      "id": "card:set:pokemon-tcg:jungle:063",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "63/64",
+      "name": "Venonat",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/63/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-63"
+    },
+    {
+      "apiId": "base2-64",
+      "id": "card:set:pokemon-tcg:jungle:064",
+      "setId": "set:pokemon-tcg:jungle",
+      "number": "64/64",
+      "name": "Poké Ball",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base2/64/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base2-64"
+    },
+    {
+      "apiId": "base3-1",
+      "id": "card:set:pokemon-tcg:fossil:001",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "1/62",
+      "name": "Aerodactyl",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/1/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-1"
+    },
+    {
+      "apiId": "base3-2",
+      "id": "card:set:pokemon-tcg:fossil:002",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "2/62",
+      "name": "Articuno",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/2/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-2"
+    },
+    {
+      "apiId": "base3-3",
+      "id": "card:set:pokemon-tcg:fossil:003",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "3/62",
+      "name": "Ditto",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/3/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-3"
+    },
+    {
+      "apiId": "base3-4",
+      "id": "card:set:pokemon-tcg:fossil:004",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "4/62",
+      "name": "Dragonite",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/4/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-4"
+    },
+    {
+      "apiId": "base3-5",
+      "id": "card:set:pokemon-tcg:fossil:005",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "5/62",
+      "name": "Gengar",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/5/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-5"
+    },
+    {
+      "apiId": "base3-6",
+      "id": "card:set:pokemon-tcg:fossil:006",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "6/62",
+      "name": "Haunter",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/6/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-6"
+    },
+    {
+      "apiId": "base3-7",
+      "id": "card:set:pokemon-tcg:fossil:007",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "7/62",
+      "name": "Hitmonlee",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/7/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-7"
+    },
+    {
+      "apiId": "base3-8",
+      "id": "card:set:pokemon-tcg:fossil:008",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "8/62",
+      "name": "Hypno",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/8/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-8"
+    },
+    {
+      "apiId": "base3-9",
+      "id": "card:set:pokemon-tcg:fossil:009",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "9/62",
+      "name": "Kabutops",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/9/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-9"
+    },
+    {
+      "apiId": "base3-10",
+      "id": "card:set:pokemon-tcg:fossil:010",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "10/62",
+      "name": "Lapras",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/10/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-10"
+    },
+    {
+      "apiId": "base3-11",
+      "id": "card:set:pokemon-tcg:fossil:011",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "11/62",
+      "name": "Magneton",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/11/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-11"
+    },
+    {
+      "apiId": "base3-12",
+      "id": "card:set:pokemon-tcg:fossil:012",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "12/62",
+      "name": "Moltres",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/12/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-12"
+    },
+    {
+      "apiId": "base3-13",
+      "id": "card:set:pokemon-tcg:fossil:013",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "13/62",
+      "name": "Muk",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/13/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-13"
+    },
+    {
+      "apiId": "base3-14",
+      "id": "card:set:pokemon-tcg:fossil:014",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "14/62",
+      "name": "Raichu",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/14/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-14"
+    },
+    {
+      "apiId": "base3-15",
+      "id": "card:set:pokemon-tcg:fossil:015",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "15/62",
+      "name": "Zapdos",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/15/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-15"
+    },
+    {
+      "apiId": "base3-16",
+      "id": "card:set:pokemon-tcg:fossil:016",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "16/62",
+      "name": "Aerodactyl",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/16/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-16"
+    },
+    {
+      "apiId": "base3-17",
+      "id": "card:set:pokemon-tcg:fossil:017",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "17/62",
+      "name": "Articuno",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/17/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-17"
+    },
+    {
+      "apiId": "base3-18",
+      "id": "card:set:pokemon-tcg:fossil:018",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "18/62",
+      "name": "Ditto",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/18/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-18"
+    },
+    {
+      "apiId": "base3-19",
+      "id": "card:set:pokemon-tcg:fossil:019",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "19/62",
+      "name": "Dragonite",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/19/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-19"
+    },
+    {
+      "apiId": "base3-20",
+      "id": "card:set:pokemon-tcg:fossil:020",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "20/62",
+      "name": "Gengar",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/20/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-20"
+    },
+    {
+      "apiId": "base3-21",
+      "id": "card:set:pokemon-tcg:fossil:021",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "21/62",
+      "name": "Haunter",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/21/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-21"
+    },
+    {
+      "apiId": "base3-22",
+      "id": "card:set:pokemon-tcg:fossil:022",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "22/62",
+      "name": "Hitmonlee",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/22/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-22"
+    },
+    {
+      "apiId": "base3-23",
+      "id": "card:set:pokemon-tcg:fossil:023",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "23/62",
+      "name": "Hypno",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/23/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-23"
+    },
+    {
+      "apiId": "base3-24",
+      "id": "card:set:pokemon-tcg:fossil:024",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "24/62",
+      "name": "Kabutops",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/24/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-24"
+    },
+    {
+      "apiId": "base3-25",
+      "id": "card:set:pokemon-tcg:fossil:025",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "25/62",
+      "name": "Lapras",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/25/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-25"
+    },
+    {
+      "apiId": "base3-26",
+      "id": "card:set:pokemon-tcg:fossil:026",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "26/62",
+      "name": "Magneton",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/26/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-26"
+    },
+    {
+      "apiId": "base3-27",
+      "id": "card:set:pokemon-tcg:fossil:027",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "27/62",
+      "name": "Moltres",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/27/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-27"
+    },
+    {
+      "apiId": "base3-28",
+      "id": "card:set:pokemon-tcg:fossil:028",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "28/62",
+      "name": "Muk",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/28/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-28"
+    },
+    {
+      "apiId": "base3-29",
+      "id": "card:set:pokemon-tcg:fossil:029",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "29/62",
+      "name": "Raichu",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/29/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-29"
+    },
+    {
+      "apiId": "base3-30",
+      "id": "card:set:pokemon-tcg:fossil:030",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "30/62",
+      "name": "Zapdos",
+      "rarity": "Rare",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/30/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-30"
+    },
+    {
+      "apiId": "base3-31",
+      "id": "card:set:pokemon-tcg:fossil:031",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "31/62",
+      "name": "Arbok",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/31/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-31"
+    },
+    {
+      "apiId": "base3-32",
+      "id": "card:set:pokemon-tcg:fossil:032",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "32/62",
+      "name": "Cloyster",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/32/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-32"
+    },
+    {
+      "apiId": "base3-33",
+      "id": "card:set:pokemon-tcg:fossil:033",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "33/62",
+      "name": "Gastly",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/33/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-33"
+    },
+    {
+      "apiId": "base3-34",
+      "id": "card:set:pokemon-tcg:fossil:034",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "34/62",
+      "name": "Golbat",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/34/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-34"
+    },
+    {
+      "apiId": "base3-35",
+      "id": "card:set:pokemon-tcg:fossil:035",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "35/62",
+      "name": "Golduck",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/35/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-35"
+    },
+    {
+      "apiId": "base3-36",
+      "id": "card:set:pokemon-tcg:fossil:036",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "36/62",
+      "name": "Golem",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/36/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-36"
+    },
+    {
+      "apiId": "base3-37",
+      "id": "card:set:pokemon-tcg:fossil:037",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "37/62",
+      "name": "Graveler",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/37/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-37"
+    },
+    {
+      "apiId": "base3-38",
+      "id": "card:set:pokemon-tcg:fossil:038",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "38/62",
+      "name": "Kingler",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/38/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-38"
+    },
+    {
+      "apiId": "base3-39",
+      "id": "card:set:pokemon-tcg:fossil:039",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "39/62",
+      "name": "Magmar",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/39/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-39"
+    },
+    {
+      "apiId": "base3-40",
+      "id": "card:set:pokemon-tcg:fossil:040",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "40/62",
+      "name": "Omastar",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/40/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-40"
+    },
+    {
+      "apiId": "base3-41",
+      "id": "card:set:pokemon-tcg:fossil:041",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "41/62",
+      "name": "Sandslash",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/41/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-41"
+    },
+    {
+      "apiId": "base3-42",
+      "id": "card:set:pokemon-tcg:fossil:042",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "42/62",
+      "name": "Seadra",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/42/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-42"
+    },
+    {
+      "apiId": "base3-43",
+      "id": "card:set:pokemon-tcg:fossil:043",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "43/62",
+      "name": "Slowbro",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/43/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-43"
+    },
+    {
+      "apiId": "base3-44",
+      "id": "card:set:pokemon-tcg:fossil:044",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "44/62",
+      "name": "Tentacruel",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/44/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-44"
+    },
+    {
+      "apiId": "base3-45",
+      "id": "card:set:pokemon-tcg:fossil:045",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "45/62",
+      "name": "Weezing",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/45/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-45"
+    },
+    {
+      "apiId": "base3-46",
+      "id": "card:set:pokemon-tcg:fossil:046",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "46/62",
+      "name": "Ekans",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/46/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-46"
+    },
+    {
+      "apiId": "base3-47",
+      "id": "card:set:pokemon-tcg:fossil:047",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "47/62",
+      "name": "Geodude",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/47/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-47"
+    },
+    {
+      "apiId": "base3-48",
+      "id": "card:set:pokemon-tcg:fossil:048",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "48/62",
+      "name": "Grimer",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/48/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-48"
+    },
+    {
+      "apiId": "base3-49",
+      "id": "card:set:pokemon-tcg:fossil:049",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "49/62",
+      "name": "Horsea",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/49/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-49"
+    },
+    {
+      "apiId": "base3-50",
+      "id": "card:set:pokemon-tcg:fossil:050",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "50/62",
+      "name": "Kabuto",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/50/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-50"
+    },
+    {
+      "apiId": "base3-51",
+      "id": "card:set:pokemon-tcg:fossil:051",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "51/62",
+      "name": "Krabby",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/51/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-51"
+    },
+    {
+      "apiId": "base3-52",
+      "id": "card:set:pokemon-tcg:fossil:052",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "52/62",
+      "name": "Omanyte",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/52/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-52"
+    },
+    {
+      "apiId": "base3-53",
+      "id": "card:set:pokemon-tcg:fossil:053",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "53/62",
+      "name": "Psyduck",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/53/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-53"
+    },
+    {
+      "apiId": "base3-54",
+      "id": "card:set:pokemon-tcg:fossil:054",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "54/62",
+      "name": "Shellder",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/54/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-54"
+    },
+    {
+      "apiId": "base3-55",
+      "id": "card:set:pokemon-tcg:fossil:055",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "55/62",
+      "name": "Slowpoke",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/55/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-55"
+    },
+    {
+      "apiId": "base3-56",
+      "id": "card:set:pokemon-tcg:fossil:056",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "56/62",
+      "name": "Tentacool",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/56/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-56"
+    },
+    {
+      "apiId": "base3-57",
+      "id": "card:set:pokemon-tcg:fossil:057",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "57/62",
+      "name": "Zubat",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/57/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-57"
+    },
+    {
+      "apiId": "base3-58",
+      "id": "card:set:pokemon-tcg:fossil:058",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "58/62",
+      "name": "Mr. Fuji",
+      "rarity": "Uncommon",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/58/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-58"
+    },
+    {
+      "apiId": "base3-59",
+      "id": "card:set:pokemon-tcg:fossil:059",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "59/62",
+      "name": "Energy Search",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/59/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-59"
+    },
+    {
+      "apiId": "base3-60",
+      "id": "card:set:pokemon-tcg:fossil:060",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "60/62",
+      "name": "Gambler",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/60/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-60"
+    },
+    {
+      "apiId": "base3-61",
+      "id": "card:set:pokemon-tcg:fossil:061",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "61/62",
+      "name": "Recycle",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/61/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-61"
+    },
+    {
+      "apiId": "base3-62",
+      "id": "card:set:pokemon-tcg:fossil:062",
+      "setId": "set:pokemon-tcg:fossil",
+      "number": "62/62",
+      "name": "Mysterious Fossil",
+      "rarity": "Common",
+      "imageUrl": "https://assets.tcgdex.net/en/base/base3/62/high.webp",
+      "sourceUrl": "https://api.tcgdex.net/v2/en/cards/base3-62"
+    }
+  ],
+  "imageRightsNote": "Card scans are linked remotely from TCGdex assets. The TCGdex database MIT license applies to its database, not to Pokémon card artwork; it is not a license to redistribute the artwork."
+}

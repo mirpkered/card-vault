@@ -25,3 +25,4 @@ worker/.dev.vars
 worker/.dev.vars.*
 !worker/.dev.vars.example
 .wrangler/
+.catalog-cache/
