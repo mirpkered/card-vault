@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 export const APP_BUILD_ID = typeof __APP_BUILD_ID__ === 'string' ? __APP_BUILD_ID__ : 'development';
 
-export type AppUpdateStatus = 'idle' | 'checking' | 'current' | 'available' | 'offline' | 'updating' | 'unsupported' | 'error';
+export type AppUpdateStatus = 'idle' | 'checking' | 'current' | 'available' | 'refresh-required' | 'offline' | 'updating' | 'unsupported' | 'error';
 export type AppUpdateSnapshot = { status: AppUpdateStatus; message: string; noticeDismissed: boolean };
 
 export function canApplyAppUpdate(vaultReady: boolean, localSavePending: boolean, privateSyncPending: boolean): boolean {
@@ -28,6 +28,7 @@ const messages: Record<AppUpdateStatus, string> = {
   checking: 'Checking for updates…',
   current: 'This app is up to date.',
   available: 'A newer app build is ready to install.',
+  'refresh-required': 'The app page and its active update worker are on different builds. Reload the app when saves and sync are idle.',
   offline: 'You’re offline. The app still works; update checks will resume when you reconnect.',
   updating: 'Applying the update…',
   unsupported: 'App updates are not available in this browser.',
@@ -65,15 +66,50 @@ function announceWaitingWorker(worker = registration?.waiting) {
   return true;
 }
 
+async function activeWorkerMatchesPageBuild(): Promise<boolean | null> {
+  const worker = registration?.active;
+  if (!worker || typeof MessageChannel === 'undefined') return null;
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timeout = window.setTimeout(() => {
+      channel.port1.close();
+      channel.port2.close();
+      resolve(null);
+    }, 2000);
+    channel.port1.onmessage = (event: MessageEvent<{ buildId?: unknown }>) => {
+      window.clearTimeout(timeout);
+      channel.port1.close();
+      channel.port2.close();
+      resolve(typeof event.data?.buildId === 'string' ? event.data.buildId === APP_BUILD_ID : null);
+    };
+    try {
+      worker.postMessage({ type: 'GET_BUILD_ID' }, [channel.port2]);
+    } catch {
+      window.clearTimeout(timeout);
+      channel.port1.close();
+      channel.port2.close();
+      resolve(null);
+    }
+  });
+}
+
+async function publishConfirmedBuildStatus() {
+  const matches = await activeWorkerMatchesPageBuild();
+  if (matches === false) publish('refresh-required');
+  else if (matches === true) publish('current');
+  else publish('error');
+}
+
 function observeWorker(worker: ServiceWorker) {
   if (observedWorkers.has(worker)) return;
   observedWorkers.add(worker);
   worker.addEventListener('statechange', () => {
     if (worker.state === 'installed' && registration?.active) announceWaitingWorker(worker);
-    if (worker.state === 'redundant' && registration?.installing === worker) publish('current');
+    // A failed installation is not evidence that the app is current.
+    if (worker.state === 'redundant' && registration?.installing === worker) publish('error');
     if (worker.state === 'activated' && registration?.active === worker && !applyingUpdate) {
       trackedWaitingWorker = null;
-      publish('current');
+      void publishConfirmedBuildStatus();
     }
   });
 }
@@ -106,7 +142,7 @@ async function settleInstallingWorker() {
     if (worker.state === 'installed' && registration.active) announceWaitingWorker(worker);
     return;
   }
-  if (snapshot.status === 'checking') publish('current');
+  if (snapshot.status === 'checking') await publishConfirmedBuildStatus();
 }
 
 export async function checkForAppUpdate(force = true): Promise<void> {
@@ -140,7 +176,7 @@ export async function checkForAppUpdate(force = true): Promise<void> {
       await currentRegistration.update();
       await settleInstallingWorker();
       if (currentRegistration.waiting && currentRegistration.active) announceWaitingWorker(currentRegistration.waiting);
-      else if (!currentRegistration.installing && snapshot.status === 'checking') publish('current');
+      else if (!currentRegistration.installing && snapshot.status === 'checking') await publishConfirmedBuildStatus();
     } catch {
       publish(navigator.onLine ? 'error' : 'offline');
     }
@@ -186,7 +222,7 @@ async function startCheck(): Promise<void> {
     }
     await settleInstallingWorker();
     if (registration?.waiting && registration.active) announceWaitingWorker(registration.waiting);
-    else if (!registration?.installing && snapshot.status === 'checking') publish('current');
+    else if (!registration?.installing && snapshot.status === 'checking') await publishConfirmedBuildStatus();
   } catch {
     publish(navigator.onLine ? 'error' : 'offline');
   }
