@@ -61,6 +61,28 @@ describe('pricing data isolation and matching', () => {
     expect(computePricingSummary(catalog, { ...emptyPricingCache(), prices }, 'series:mtg-final-fantasy')).toMatchObject({ ownedValueMinor: 100, ownedPriced: 1, ownedEligible: 1, requiredMissingCostMinor: 200, requiredMissingPriced: 1, requiredMissingEligible: 1, optionalMissingCostMinor: 200, optionalMissingEligible: 1 });
   });
 
+  it('uses the saved owned finish for valuation and does not substitute a different finish', () => {
+    const catalog = emptyCatalog();
+    catalog.series.push({ id: 'series:mtg-final-fantasy', name: 'MTG Final Fantasy' });
+    catalog.sets.push({ id: 'set:mtg-final-fantasy:fin', seriesId: 'series:mtg-final-fantasy', name: 'FIN', tracked: true });
+    const foilCard = mtgCard('foil-owned', 'id-foil');
+    const normalCard = mtgCard('normal-owned', 'id-normal');
+    const missingFoilValue = mtgCard('foil-price-missing', 'id-foil-missing');
+    catalog.cards.push(foilCard, normalCard, missingFoilValue);
+    catalog.ownership.push(
+      { cardId: foilCard.id, owned: true, ownedFinish: 'foil', updatedAt: 'now' },
+      { cardId: normalCard.id, owned: true, ownedFinish: 'normal', updatedAt: 'now' },
+      { cardId: missingFoilValue.id, owned: true, ownedFinish: 'foil', updatedAt: 'now' },
+    );
+    const prices: PrintingPrice[] = [foilCard, normalCard, missingFoilValue].map((card) => ({ cardId: card.id, scryfallId: card.mtg!.scryfallId, providerId: 'scryfall', currency: 'USD', priceType: 'daily-reference', sourceUrl: card.mtg!.sourceUrl, fetchedAt: '2026-12-06T00:00:00.000Z', status: 'available', amountByFinishMinor: card.id === missingFoilValue.id ? { nonfoil: 250 } : { nonfoil: 100, foil: 500 } }));
+
+    expect(computePricingSummary(catalog, { ...emptyPricingCache(), prices }, 'series:mtg-final-fantasy')).toMatchObject({
+      ownedValueMinor: 600,
+      ownedPriced: 2,
+      ownedEligible: 3,
+    });
+  });
+
   it('requests prices only for tracked sets and deduplicates provider printing IDs', () => {
     const catalog = emptyCatalog();
     catalog.sets.push(

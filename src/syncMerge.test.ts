@@ -119,6 +119,20 @@ describe('private sync merge review', () => {
     expect(plan.conflicts).toHaveLength(0);
     expect(merged.catalog.ownership[0]).toEqual({ cardId, owned: false, variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'private' });
   });
+
+  it('three-way merges a saved Normal/Foil finish independently from Owned and Holo', () => {
+    const device = vault();
+    const remote = vault();
+    const cardId = device.catalog.cards[0].id;
+    const base = [{ cardId, owned: true, ownedFinish: 'normal' as const, variantOwnership: { 'variant:super-rare-games:holo': false }, updatedAt: 'base' }];
+    device.catalog.ownership = [{ cardId, owned: false, ownedFinish: 'normal', variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'device' }];
+    remote.catalog.ownership = [{ cardId, owned: true, ownedFinish: 'foil', variantOwnership: { 'variant:super-rare-games:holo': false }, updatedAt: 'private' }];
+
+    const plan = prepareVaultMerge(device, remote, base);
+    const merged = applyVaultMerge(plan, {});
+    expect(plan.conflicts).toHaveLength(0);
+    expect(merged.catalog.ownership[0]).toEqual({ cardId, owned: false, ownedFinish: 'foil', variantOwnership: { 'variant:super-rare-games:holo': true }, updatedAt: 'private' });
+  });
 });
 
 describe('GitHub master refresh policy', () => {

@@ -26,6 +26,15 @@ export type MtgCardMetadata = {
   serialized?: boolean; optional?: boolean; optionalReason?: string; illustrationId?: string;
 };
 export type CardDefinition = { id: string; setId: string; number: string; name: string; category?: string; character?: string; sport?: string; rarity?: string; slot?: 'title' | 'numbered'; sourceNote?: string; sourceUrls?: string[]; releaseName?: string; releaseNumber?: string; releaseSourceCompletionIndicator?: SourceCompletionIndicator; releaseSourceRow?: number; countsTowardSetCompletion?: boolean; relatedCardId?: string; bonusLabel?: string; mtg?: MtgCardMetadata };
+export function decodeHtmlAmpersands(value: string): string {
+  let decoded = value;
+  for (let pass = 0; pass < 3; pass++) {
+    const next = decoded.replace(/&amp;|&#0*38;|&#x0*26;/gi, '&');
+    if (next === decoded) break;
+    decoded = next;
+  }
+  return decoded;
+}
 export type CardVariant = {
   id: string;
   cardId: string;
@@ -36,7 +45,8 @@ export type CardVariant = {
 };
 export type ImageSource = { url: string; source: 'verified-remote' | 'user-provided'; verifiedAt?: string; face?: 'front' | 'back' };
 export const SRG_HOLO_VARIANT_ID = 'variant:super-rare-games:holo';
-export type Ownership = { cardId: string; owned: boolean; variantOwnership?: Record<string, boolean>; updatedAt: string };
+export type OwnershipFinish = 'normal' | 'foil';
+export type Ownership = { cardId: string; owned: boolean; ownedFinish?: OwnershipFinish; variantOwnership?: Record<string, boolean>; updatedAt: string };
 export type OwnershipLookup = { byId: Map<string, Ownership>; ownedIds: Set<string>; holoOwnedIds: Set<string> };
 export function indexOwnership(inventory: Ownership[]): OwnershipLookup {
   const byId = new Map<string, Ownership>();
@@ -84,7 +94,7 @@ export type CatalogMigrationBackup = {
 };
 export type VaultData = { schemaVersion: number; updatedAt: string; catalog: Catalog; ownershipMigrationBackups: OwnershipMigrationBackup[]; catalogMigrationBackups: CatalogMigrationBackup[]; ownershipMigrationAcknowledgments: string[]; srgWorkbookReviewDecisions?: SrgWorkbookReviewDecision[]; srgCatalogLastCheckedAt?: string };
 
-export const CURRENT_SCHEMA_VERSION = 10;
+export const CURRENT_SCHEMA_VERSION = 11;
 export const SRG_SERIES_ID = 'series:srg-switch';
 export const SRG_SET_ID = 'set:srg-switch:nintendo-switch-releases';
 export const SRG_SWITCH2_SET_ID = 'set:srg-switch:nintendo-switch-2';
@@ -664,6 +674,7 @@ export function validateCatalog(catalog: Catalog): string[] {
   for (const item of catalog.ownership) {
     if (!has('cards', item.cardId)) errors.push(`Ownership references missing card ${item.cardId}.`);
     if (typeof item.owned !== 'boolean') errors.push(`Ownership for ${item.cardId} must record Owned as true or false.`);
+    if (item.ownedFinish !== undefined && item.ownedFinish !== 'normal' && item.ownedFinish !== 'foil') errors.push(`Ownership for ${item.cardId} has an unsupported owned finish.`);
     const legacy = item as unknown as Record<string, unknown>;
     if (['personal', 'duplicates', 'duplicatesKnown', 'incoming', 'variantId'].some((key) => key in legacy)) errors.push(`Ownership for ${item.cardId} contains retired quantity or version fields.`);
     if (item.variantOwnership !== undefined && (!item.variantOwnership || typeof item.variantOwnership !== 'object' || Array.isArray(item.variantOwnership))) errors.push(`Ownership for ${item.cardId} has invalid variant ownership.`);
@@ -871,6 +882,33 @@ export function migrateVault(value: unknown): VaultData {
     if (validateVault(value)) return { ...value, srgWorkbookReviewDecisions: mergeSrgWorkbookReviewDecisions(value.srgWorkbookReviewDecisions ?? []) };
     throw new Error(`Schema v${CURRENT_SCHEMA_VERSION} backup is invalid.`);
   }
+  if (schemaVersion === 10) {
+    if (!source.catalog || typeof source.catalog !== 'object' || Array.isArray(source.catalog)) throw new Error('Schema v10 backup is invalid.');
+    const catalog = source.catalog as Catalog;
+    const catalogErrors = validateCatalog(catalog);
+    if (catalogErrors.length) throw new Error(`Schema v10 backup is invalid: ${catalogErrors.join(' ')}`);
+    const ownershipBackups = source.ownershipMigrationBackups ?? [];
+    const acknowledgments = source.ownershipMigrationAcknowledgments ?? [];
+    const reviewDecisions = source.srgWorkbookReviewDecisions ?? [];
+    const catalogBackups = source.catalogMigrationBackups ?? [];
+    if (!Array.isArray(ownershipBackups) || !Array.isArray(acknowledgments) || !acknowledgments.every((id) => typeof id === 'string')
+      || !validateSrgWorkbookReviewDecisions(reviewDecisions) || !validateCatalogMigrationBackups(catalogBackups)
+      || (source.srgCatalogLastCheckedAt !== undefined && (typeof source.srgCatalogLastCheckedAt !== 'string' || Number.isNaN(Date.parse(source.srgCatalogLastCheckedAt))))) {
+      throw new Error('Schema v10 backup is invalid: migration or review metadata is malformed.');
+    }
+    const migrated: VaultData = {
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      updatedAt: typeof source.updatedAt === 'string' ? source.updatedAt : new Date().toISOString(),
+      catalog,
+      ownershipMigrationBackups: ownershipBackups as OwnershipMigrationBackup[],
+      catalogMigrationBackups: catalogBackups as CatalogMigrationBackup[],
+      ownershipMigrationAcknowledgments: [...new Set(acknowledgments as string[])],
+      srgWorkbookReviewDecisions: mergeSrgWorkbookReviewDecisions(reviewDecisions as SrgWorkbookReviewDecision[]),
+      ...(typeof source.srgCatalogLastCheckedAt === 'string' ? { srgCatalogLastCheckedAt: source.srgCatalogLastCheckedAt } : {}),
+    };
+    if (!validateVault(migrated)) throw new Error('Schema v10 backup could not be upgraded safely.');
+    return migrated;
+  }
   if (schemaVersion === 9) {
     if (!source.catalog || typeof source.catalog !== 'object' || Array.isArray(source.catalog)) throw new Error('Schema v9 backup is invalid.');
     const sourceCatalog = source.catalog as Catalog;
@@ -976,13 +1014,14 @@ export function buildMissingChecklist(cards: CardDefinition[], sets: CardSet[], 
     if (!set) continue;
     let group = groups.get(set.id);
     if (!group) {
-      group = { title: set.seriesId === SRG_SERIES_ID ? formatSrgReleaseLabel(set) : set.name, entries: [] };
+      group = { title: decodeHtmlAmpersands(set.seriesId === SRG_SERIES_ID ? formatSrgReleaseLabel(set) : set.name), entries: [] };
       groups.set(set.id, group);
     }
     if (!ownedIds.has(card.id)) {
+      const cardName = decodeHtmlAmpersands(card.name);
       const label = card.number === 'Title' ? 'Title Card'
-        : card.name === `Card ${card.number}` ? `Card #${card.number}`
-          : `#${card.number} — ${card.name}`;
+        : cardName === `Card ${card.number}` ? `Card #${card.number}`
+          : `#${card.number} — ${cardName}`;
       group.entries.push(`[ ] ${label}`);
     }
     if (isSrgHoloEligible(card, sets) && !holoOwnedIds.has(card.id)) {
@@ -1126,7 +1165,7 @@ export function filterCards(cards: CardDefinition[], inventory: Ownership[], fil
   const ownedIds = filter === 'all' ? undefined : ownershipLookup?.ownedIds;
   const holoOwnedIds = facets.holo && facets.holo !== 'all' ? ownershipLookup?.holoOwnedIds : undefined;
   return cards.filter((card) => (filter === 'all' || (ownedIds?.has(card.id) ? 'owned' : 'missing') === filter)
-    && (!normalized || `${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''} ${card.mtg?.setCode ?? ''} ${card.mtg?.setName ?? ''} ${card.mtg?.collectorNumber ?? ''} ${card.mtg?.canonicalName ?? ''} ${card.mtg?.alternateName ?? ''} ${card.mtg?.typeLine ?? ''} ${card.mtg?.colorIdentity.join(' ') ?? ''} ${card.mtg?.treatments.join(' ') ?? ''} ${card.mtg?.associatedGames?.join(' ') ?? ''} ${card.mtg?.productAssociations?.join(' ') ?? ''}`.toLowerCase().includes(normalized))
+    && (!normalized || decodeHtmlAmpersands(`${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''} ${card.mtg?.setCode ?? ''} ${card.mtg?.setName ?? ''} ${card.mtg?.collectorNumber ?? ''} ${card.mtg?.canonicalName ?? ''} ${card.mtg?.alternateName ?? ''} ${card.mtg?.typeLine ?? ''} ${card.mtg?.colorIdentity.join(' ') ?? ''} ${card.mtg?.treatments.join(' ') ?? ''} ${card.mtg?.associatedGames?.join(' ') ?? ''} ${card.mtg?.productAssociations?.join(' ') ?? ''}`).toLowerCase().includes(normalized))
     && (!facets.character || card.character === facets.character)
     && (!facets.sport || card.sport === facets.sport)
     && (!facets.mtg?.rarity || card.rarity === facets.mtg.rarity)
@@ -1142,7 +1181,7 @@ export function filterCards(cards: CardDefinition[], inventory: Ownership[], fil
 export type InventoryImportValidation = { updates: Ownership[]; errors: string[]; ambiguousDuplicateOnlyCardIds: string[]; legacyRecords: LegacyOwnershipRecord[] };
 export function validateInventoryRows(rows: Record<string, string>[], cards: CardDefinition[], variants: CardVariant[] = [], sets: CardSet[] = []): InventoryImportValidation {
   const errors: string[] = []; const known = new Set(cards.map((card) => card.id));
-  const aggregates = new Map<string, { owned: boolean; holo?: boolean; updatedAt: string; personal: number; duplicates: number; legacy: LegacyOwnershipRecord[] }>();
+  const aggregates = new Map<string, { owned: boolean; ownedFinish?: OwnershipFinish; holo?: boolean; updatedAt: string; personal: number; duplicates: number; legacy: LegacyOwnershipRecord[] }>();
   const cardsById = new Map(cards.map((card) => [card.id, card]));
   const variantsById = new Map(variants.map((variant) => [variant.id, variant]));
   const canonicalFormat = rows.some((row) => row.owned?.trim().toLowerCase() === 'true' || row.owned?.trim().toLowerCase() === 'false');
@@ -1153,6 +1192,9 @@ export function validateInventoryRows(rows: Record<string, string>[], cards: Car
     if (row.variant_id && variants.length && !variant) errors.push(`Row ${line} references unknown image/version ID ${row.variant_id}.`);
     const targetCardId = !canonicalFormat && variant?.treatment === 'full-art' && known.has(variant.cardId) ? variant.cardId : row.card_id;
     const existing = aggregates.get(targetCardId) ?? { owned: false, updatedAt: '', personal: 0, duplicates: 0, legacy: [] };
+    const finish = row.owned_finish?.trim().toLowerCase();
+    if (finish && finish !== 'normal' && finish !== 'foil') errors.push(`Row ${line} has an invalid owned finish; use normal or foil.`);
+    else if (finish === 'normal' || finish === 'foil') existing.ownedFinish = finish;
     const card = cardsById.get(row.card_id);
     const eligibilitySets = sets.length ? sets : [
       { id: SRG_SET_ID, seriesId: SRG_SERIES_ID, name: 'Nintendo Switch', tracked: true, platformId: 'nintendo-switch' as const, setKind: 'platform' as const },
@@ -1193,6 +1235,7 @@ export function validateInventoryRows(rows: Record<string, string>[], cards: Car
   const updates = [...aggregates.entries()].map(([cardId, record]) => ({
     cardId,
     owned: record.owned,
+    ...(record.ownedFinish ? { ownedFinish: record.ownedFinish } : {}),
     ...(record.holo === undefined ? {} : { variantOwnership: { [SRG_HOLO_VARIANT_ID]: record.holo } }),
     updatedAt: record.updatedAt || new Date().toISOString(),
   }));

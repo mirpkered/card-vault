@@ -1,4 +1,4 @@
-import { initialVault, type Catalog, type Ownership, type VaultData } from './domain';
+import { initialVault, type Catalog, type Ownership, type OwnershipFinish, type VaultData } from './domain';
 
 export type MergeChoice = 'device' | 'private';
 export type MergeConflict = {
@@ -47,6 +47,12 @@ function mergeBoolean(base: boolean, device: boolean, privateCopy: boolean): boo
   return device;
 }
 
+function mergeValue<T>(base: T | undefined, device: T | undefined, privateCopy: T | undefined): T | undefined {
+  if (Object.is(device, privateCopy)) return device;
+  if (Object.is(device, base)) return privateCopy;
+  return device;
+}
+
 function mergeOwnershipRows(deviceRows: SyncRecord[], privateRows: SyncRecord[], baseRows: Ownership[]): SyncRecord[] {
   const deviceById = new Map(deviceRows.map((row) => [keyOf('ownership', row), row]));
   const privateById = new Map(privateRows.map((row) => [keyOf('ownership', row), row]));
@@ -58,6 +64,9 @@ function mergeOwnershipRows(deviceRows: SyncRecord[], privateRows: SyncRecord[],
     const base = baseById.get(id);
     const result = { ...(device ?? privateCopy ?? {}), cardId: id } as SyncRecord;
     result.owned = mergeBoolean(ownershipState(base, 'owned'), ownershipState(device, 'owned'), ownershipState(privateCopy, 'owned'));
+    const ownedFinish = mergeValue<OwnershipFinish>(base?.ownedFinish as OwnershipFinish | undefined, device?.ownedFinish as OwnershipFinish | undefined, privateCopy?.ownedFinish as OwnershipFinish | undefined);
+    if (ownedFinish) result.ownedFinish = ownedFinish;
+    else delete result.ownedFinish;
     const keys = new Set<string>();
     for (const row of [base, device, privateCopy]) {
       const variants = row?.variantOwnership;

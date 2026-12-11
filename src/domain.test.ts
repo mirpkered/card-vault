@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildMissingChecklist, cardStatus, completion, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
+  buildMissingChecklist, cardStatus, completion, decodeHtmlAmpersands, emptyVault, filterCards, findConflicts, getTrackedCards, isHoloOwned,
   isSrgHoloEligible, migrateVault, parseCsv, reviewReleaseMarkers, sortCardsByNumber,
   setOwnedForCards, SRG_HOLO_VARIANT_ID, SRG_SERIES_ID, SRG_SET_ID, superRareFullCompletion, validateCatalog,
-  validateInventoryRows, type CardDefinition, type CardVariant, type Ownership,
+  validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type Ownership,
 } from './domain';
 
 const cards: CardDefinition[] = [
@@ -82,12 +82,12 @@ describe('universal collection ownership', () => {
 
   it('supports bulk Owned/Missing updates without changing a separate variant value', () => {
     const holoCard = { ...cards[0], setId: SRG_SET_ID, number: '5', slot: 'numbered' as const };
-    const current: Ownership[] = [{ cardId: holoCard.id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'before' }];
+    const current: Ownership[] = [{ cardId: holoCard.id, owned: false, ownedFinish: 'foil', variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'before' }];
     const marked = setOwnedForCards(current, [holoCard, cards[1]], true, 'marked');
-    expect(marked.find((item) => item.cardId === holoCard.id)).toEqual({ cardId: holoCard.id, owned: true, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'marked' });
+    expect(marked.find((item) => item.cardId === holoCard.id)).toEqual({ cardId: holoCard.id, owned: true, ownedFinish: 'foil', variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'marked' });
     expect(marked.find((item) => item.cardId === cards[1].id)).toMatchObject({ owned: true, updatedAt: 'marked' });
     const cleared = setOwnedForCards(marked, [holoCard], false, 'cleared');
-    expect(cleared.find((item) => item.cardId === holoCard.id)).toMatchObject({ owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true } });
+    expect(cleared.find((item) => item.cardId === holoCard.id)).toMatchObject({ owned: false, ownedFinish: 'foil', variantOwnership: { [SRG_HOLO_VARIANT_ID]: true } });
     expect(cleared.find((item) => item.cardId === cards[1].id)?.owned).toBe(true);
   });
 
@@ -101,6 +101,15 @@ describe('universal collection ownership', () => {
     expect(filterCards(sports, ownership, 'missing', '', { character: 'Luigi', sport: 'Baseball' })).toEqual([sports[1]]);
     expect(filterCards(sports, ownership, 'missing', '', { character: 'Mario', sport: 'Soccer' })).toEqual([]);
     expect(filterCards(sports, ownership, 'all', 'mario')).toEqual([sports[0], sports[2]]);
+  });
+
+  it('decodes encoded ampersands in collectible labels, search, and missing checklists', () => {
+    const encoded = { ...cards[0], name: 'Ovjang &amp; Mnejing' };
+    const set: CardSet = { id: 'set:one', seriesId: 'series:one', name: 'Set &amp; Collection', tracked: true };
+    expect(decodeHtmlAmpersands('&amp;amp;&#38;&#x26;')).toBe('&&&');
+    expect(filterCards([encoded], [], 'all', 'Ovjang & Mnejing')).toEqual([encoded]);
+    expect(buildMissingChecklist([encoded], [set], [])).toContain('## Set & Collection');
+    expect(buildMissingChecklist([encoded], [set], [])).toContain('#01 — Ovjang & Mnejing');
   });
 
   it('keeps set visibility independent of saved ownership', () => {
@@ -181,7 +190,7 @@ describe('schema v8 migration and backup', () => {
   it('converts legacy quantities without losing the source rows or acquisitions', () => {
     const old = legacyVault();
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[0].id)).toMatchObject({ owned: true });
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[1].id)).toMatchObject({ owned: false });
     expect(migrated.catalog.ownership.find((item) => item.cardId === cards[2].id)).toMatchObject({ owned: false });
@@ -239,13 +248,23 @@ describe('schema v8 migration and backup', () => {
     expect(validateCatalog({ ...current.catalog, acquisitions: [] } as never)).toContain('Catalog must not contain retired acquisition records.');
   });
 
+  it('migrates schema v10 to v11 without changing any existing ownership or Holo state', () => {
+    const current = migrateVault(legacyVault());
+    const originalOwnership = JSON.parse(JSON.stringify(current.catalog.ownership)) as Ownership[];
+    const old = { ...current, schemaVersion: 10 };
+    const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
+    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.catalog.ownership).toEqual(originalOwnership);
+    expect(migrated.ownershipMigrationBackups).toEqual(current.ownershipMigrationBackups);
+  });
+
   it('upgrades older category/visibility defaults and keeps the empty SNL collection', () => {
     const old = emptyVault() as unknown as { schemaVersion: number; updatedAt: string; catalog: Record<string, any> };
     old.schemaVersion = 2;
     old.catalog.series = old.catalog.series.filter((series: { id: string }) => series.id !== 'series:media:snl-dvds').map(({ category: _category, ...series }: { category?: string; id: string }) => series);
     old.catalog.sets = old.catalog.sets.filter((set: { id: string }) => set.id !== 'set:media:snl-dvds:collection').map(({ tracked: _tracked, ...set }: { tracked?: boolean; id: string }) => set);
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     expect(migrated.catalog.series.find((series) => series.id === 'series:media:snl-dvds')).toMatchObject({ category: 'media' });
     expect(migrated.catalog.sets.find((set) => set.id === 'set:media:snl-dvds:collection')).toMatchObject({ tracked: true });
   });
@@ -275,15 +294,20 @@ describe('schema v8 migration and backup', () => {
 describe('ownership CSV validation and safe sync conflicts', () => {
   const testCards = [...cards, { id: `${SRG_SET_ID}:x:5`, setId: SRG_SET_ID, number: '5', name: 'Holo slot', slot: 'numbered' as const }];
 
-  it('exports and imports canonical Owned and Holo booleans', () => {
-    const parsed = parseCsv(`card_id,set_id,card_number,name,owned,holo\n${cards[0].id},set:one,01,Kakashi,true,\n${testCards[3].id},${SRG_SET_ID},5,Holo slot,false,true`);
+  it('exports and imports canonical Owned, finish, and Holo values', () => {
+    const parsed = parseCsv(`card_id,set_id,card_number,name,owned,owned_finish,holo\n${cards[0].id},set:one,01,Kakashi,true,foil,\n${testCards[3].id},${SRG_SET_ID},5,Holo slot,false,,true`);
     expect(parsed.errors).toEqual([]);
     const checked = validateInventoryRows(parsed.rows, testCards);
     expect(checked.errors).toEqual([]);
     expect(checked.updates).toEqual([
-      expect.objectContaining({ cardId: cards[0].id, owned: true }),
+      expect.objectContaining({ cardId: cards[0].id, owned: true, ownedFinish: 'foil' }),
       expect.objectContaining({ cardId: testCards[3].id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true } }),
     ]);
+  });
+
+  it('rejects unknown owned finish values instead of silently normalizing them', () => {
+    expect(validateInventoryRows([{ card_id: cards[0].id, owned: 'true', owned_finish: 'etched' }], cards).errors)
+      .toContain('Row 2 has an invalid owned finish; use normal or foil.');
   });
 
   it('accepts legacy quantity exports, maps only Personal to Owned, and reports duplicate-only ambiguity', () => {

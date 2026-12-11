@@ -137,7 +137,7 @@ describe('Super Rare Games platform catalog', () => {
       if (card5 && platformId === 'nintendo-switch') old.catalog.ownership.push({ cardId: card5.id, owned: false, variantOwnership: { [SRG_HOLO_VARIANT_ID]: true }, updatedAt: 'keep-holo' });
     }
     const migrated = migrateVault(JSON.parse(JSON.stringify(old)));
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     for (const releaseNumber of ['001', '002']) {
       const release = migrated.catalog.sets.find((set) => set.platformId === 'nintendo-switch' && set.releaseNumber === releaseNumber)!;
       const cards = migrated.catalog.cards.filter((card) => card.setId === release.id);

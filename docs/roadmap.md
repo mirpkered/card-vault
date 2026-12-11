@@ -1,6 +1,6 @@
 # Collect Everything! — Canonical Product Roadmap
 
-**Last reconciled:** 2026-12-07
+**Last reconciled:** 2026-12-08
 **Canonical repository:** [mirpkered/card-vault](https://github.com/mirpkered/card-vault)
 **Production:** [GitHub Pages](https://mirpkered.github.io/card-vault/) · [sync-enabled app](https://collect-everything-private-sync.mirpkered.workers.dev/)
 **Product status:** Personal application in active development. A future Mirpworks release is possible, but is not authorized by this roadmap.
@@ -17,7 +17,7 @@ A possible public Mirpworks application is a long-term direction only. Developme
 
 ## Permanent product principles
 
-- **Simple ownership:** one Owned Boolean; unchecked means not marked Owned. Incoming, Duplicate, and numeric quantity tracking remain retired. Super Rare Games card #5 retains independent Owned and Holo controls.
+- **Simple ownership:** one Owned Boolean; unchecked means not marked Owned. Where Normal/Foil choices exist, one selected owned finish is stored as metadata on that same ownership record, without a second finish checkbox. Incoming, Duplicate, and numeric quantity tracking remain retired. Super Rare Games card #5 retains independent Owned and Holo controls.
 - **User-controlled data:** support local-only use, portable exports and recoverable backups. Optional user-controlled sync remains the proposed direction; centralized Mirpworks inventory storage is not required for an initial public release.
 - **Catalog independence:** public catalog updates, artwork and pricing must not overwrite ownership.
 - **Accuracy:** never invent collectibles, variants, prices, ownership, or artwork. Represent uncertainty and unavailable data honestly.
@@ -34,10 +34,10 @@ A possible public Mirpworks application is a long-term direction only. Developme
 | Phase 2 — catalogs and source verification | **PASS WITH DOCUMENTED LIMITATIONS** | Current public catalog snapshots and source metadata were checked for this update. Specialty source and artwork limits remain documented below. |
 | Phase 3A — initial pricing | **PARTIALLY COMPLETE — DEPLOYED** | Daily Scryfall price references for eligible MTG — Final Fantasy printings; limited to this provider and collection. |
 | Phase 3S — security and privacy closeout | **CONDITIONAL HOLD** | Public safeguards and current deployment are in place. External Support remediation and local cleanup verification remain pending; do not resume ordinary feature work until controllable security work is closed. |
-| Post-stabilization maintenance | **ONGOING** | PRs #21–#24 are merged. Latest main is `cda854addca9f78221aa009a6264e3b3f2ccc684`; build `cda854addca9` was verified live on both application origins on 2026-12-07. |
+| Post-stabilization maintenance | **ONGOING** | PRs #21–#25, #27 and #28 are merged. Latest main is `e45d07cf1ee56e6b0c4b48dc8ccc8cfc3ce3099b`; on 2026-12-08 both application origins served the deployed app and Pokémon catalog (3 sets, 228 cards). PR #26 remains open; its privacy-and-regression check passes, but it is not merged or deployed. |
 | Phases 3B–12 | **PLANNED / FUTURE** | These are proposals. No implementation is authorized by this roadmap update. |
 
-At reconciliation, GitHub showed no open pull requests or open issues. PRs #18–#24 are merged. Earlier PRs #3, #12, and #13 closed without merging; work is considered delivered only where it is present in current main through later consolidated changes.
+At reconciliation on 2026-12-08, GitHub showed PR #26 open and no open issues. PRs #18–#25, #27 and #28 are merged. Earlier PRs #3, #12, and #13 closed without merging; work is considered delivered only where it is present in current main through later consolidated changes.
 
 ## Phase 1 — Application stabilization and reconciliation
 
@@ -97,7 +97,11 @@ Every future phase must run privacy and credential checks, use synthetic invento
 - **PR #22 — Fix Worker deployment workflow permissions:** merged; narrowed deployment workflow permissions.
 - **PR #23 — Fix catalog update and display issues:** merged; corrected verified catalog/display behavior and improved authentication diagnostics.
 - **PR #24 — Keep reviewed sync merges retryable:** merged and production verified; clears a stale review after the reviewed merge is saved locally, avoids object-key-order false conflicts, and shows differing fields in conflict details.
-- **Performance, Synchronization & Persistent Navigation Refinement — IN PROGRESS, locally implemented and validated; not merged or deployed.** Synthetic profiling identified repeated linear ownership lookups during catalog filtering, unnecessary card-row rerenders and repeated derived calculations. The implementation indexes ownership once per snapshot, memoizes card rows and derived totals, serializes/coalesces queued IndexedDB snapshots, avoids unnecessary full-snapshot equality serialization, and preserves edits made during an in-flight upload for a subsequent sync. It also adds persistent Home, Return to top, sync and account controls with iOS safe-area CSS, and prevents collection editing until the local IndexedDB vault has loaded successfully. Synthetic measurements on 2026-12-07: 5,800-card owned filtering improved from a 369.51 ms baseline median to a 1.43 ms warmed median; 16,466 synthetic entries filtered in 8.56 ms, with a 3.34 MB serialized test snapshot prepared in 23.14 ms. In JSDOM, 50 rapid taps on a 1,500-card set had a 48.62 ms p95 DOM event-to-checked-state response and all 50 changes were present in IndexedDB 75.11 ms after the taps. These are synthetic Node/JSDOM measurements, not physical iPhone paint/input or production network timings. Production sync duration and payload behavior have not been measured with authenticated live writes. The Phase 3S conditional hold still blocks merge/deployment; physical iPhone verification remains pending.
+- **PR #25 — Canonical product roadmap:** merged; established this roadmap.
+- **PR #26 — Improve ownership responsiveness and persistent navigation:** open and not deployed; its `privacy-and-regression` check passed. Synthetic profiling identified repeated linear ownership lookups during catalog filtering, unnecessary card-row rerenders and repeated derived calculations. The proposed implementation indexes ownership once per snapshot, memoizes card rows and derived totals, coalesces queued IndexedDB snapshots, avoids unnecessary full-snapshot equality serialization, and preserves edits made during an in-flight upload for a subsequent sync. It also adds persistent Home, Return to top, sync and account controls with iOS safe-area CSS. Synthetic measurements on 2026-12-07: 5,800-card owned filtering improved from a 369.51 ms baseline median to a 1.43 ms warmed median; 16,466 synthetic entries filtered in 8.56 ms, with a 3.34 MB serialized test snapshot prepared in 23.14 ms. In JSDOM, 50 rapid taps on a 1,500-card set had a 48.62 ms p95 DOM event-to-checked-state response and all 50 changes were present in IndexedDB 75.11 ms after the taps. These are synthetic Node/JSDOM measurements, not physical iPhone paint/input or production network timings. They do not establish real-world sync latency or explain repeated attempts; physical iPhone verification also remains pending.
+- **PR #27 — Sort Naruto cards by set rarity:** merged and deployed.
+- **PR #28 — Add Pokémon Base, Jungle, and Fossil catalogs:** merged and deployed; the two production origins served the 3-set, 228-card catalog on 2026-12-08. Adding the catalog to a personal vault remains an explicit in-app review action.
+- **Owner-reported sync latency and retry investigation — PLANNED, gated by Phase 3S closeout.** On 2026-12-08 the owner reported that synchronization takes a long time and commonly needs multiple attempts. The cause is not yet established, and PR #26 must not be assumed to resolve it. Investigate client-side preparation/serialization, payload size, Worker request stages, GitHub API calls and rate limits, authentication, conflict detection, retry/backoff behavior, and duplicate or overlapping requests. Establish stage timings, request counts, payload-size bands, and success/retry distributions using synthetic inventories and redacted diagnostics; do not log inventory contents or perform live ownership writes for measurement. Compare a safe read-only production health observation with synthetic end-to-end tests. Propose changes only after locating the measured bottleneck. Acceptance should include fewer attempts under normal conditions, accurate status, bounded retries, no overlapping redundant syncs, and preservation of local pending additions and removals through timeouts, restarts, conflicts, and retries.
 
 These entries track maintenance between major phases; they do not authorize broader work.
 
@@ -168,8 +172,9 @@ Following major assignments, reconcile statuses against main, CI, production and
 ## Immediate priority
 
 1. Complete Phase 3S security acceptance with evidence, including external Support follow-up and verification of local cleanup. Keep the current privacy safeguards and legitimate backups intact.
-2. Re-run the Phase 2 acceptance check against current public catalog snapshots after the security gate; retain documented source/artwork limitations.
-3. When Phase 3S passes or passes with documented limitations, resume Phase 3B pricing expansion. Do not jump ahead to modular catalogs, universal imports, multi-user accounts or a public catalog library.
+2. After the security gate, investigate the owner-reported slow and retry-prone synchronization. Reconcile the findings with PR #26 before proposing or implementing changes; preserve local-first behavior and conflict safety.
+3. Re-run the Phase 2 acceptance check against current public catalog snapshots and retain documented source/artwork limitations.
+4. After sync reliability has been measured and addressed as warranted, resume Phase 3B pricing expansion. Do not jump ahead to modular catalogs, universal imports, multi-user accounts or a public catalog library.
 
 ## Project references
 
