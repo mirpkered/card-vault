@@ -82,6 +82,35 @@ describe('IndexedDB ownership migration', () => {
 describe('sync recovery and backup safety', () => {
   beforeEach(async () => resetDatabase());
 
+  it('serializes rapid local snapshots and keeps all 50 cumulative ownership edits', async () => {
+    const base = emptyVault();
+    const cards = Array.from({ length: 50 }, (_, index) => ({
+      id: `synthetic:performance:${index + 1}`,
+      setId: 'set:kayou-naruto-nrea02',
+      number: String(index + 1),
+      name: `Synthetic card ${index + 1}`,
+    }));
+    base.catalog.cards.push(...cards);
+    let snapshot = base;
+    const writes: Promise<void>[] = [];
+    for (const card of cards) {
+      snapshot = {
+        ...snapshot,
+        updatedAt: `2026-12-07T00:00:${String(writes.length).padStart(2, '0')}.000Z`,
+        catalog: {
+          ...snapshot.catalog,
+          ownership: [...snapshot.catalog.ownership, { cardId: card.id, owned: true, updatedAt: 'synthetic' }],
+        },
+      };
+      writes.push(saveVault(snapshot));
+    }
+    await Promise.all(writes);
+    const saved = await loadVault();
+    expect(saved.catalog.ownership).toHaveLength(50);
+    expect(saved.catalog.ownership.every((record) => record.owned)).toBe(true);
+    expect(saved.catalog.cards).toHaveLength(50);
+  });
+
   it('preserves an existing recovery copy and appends each newer recovery separately', async () => {
     const older = emptyVault();
     older.updatedAt = '2026-12-01T12:00:00.000Z';

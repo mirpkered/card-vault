@@ -113,4 +113,65 @@ describe('private sync recovery behavior', () => {
     const reloaded = await loadVault();
     expect(reloaded.catalog.ownership).toContainEqual(expect.objectContaining({ cardId, owned: false }));
   });
+
+  it('uploads a later local edit after an in-flight snapshot without overlapping writes', async () => {
+    const vault = makeVault();
+    const firstCardId = vault.catalog.cards[0].id;
+    const secondCardId = `${vault.catalog.cards[0].setId}:second-sync-safety`;
+    vault.catalog.cards.push({ id: secondCardId, setId: vault.catalog.cards[0].setId, number: 'SYNC-2', name: 'Second sync safety test' });
+    vault.catalog.ownership.push({ cardId: secondCardId, owned: false, updatedAt: '2026-12-05T14:00:00.000Z' });
+    const fetchMock = vi.mocked(fetch);
+    let resolveFirstPut: ((value: Response) => void) | undefined;
+    const putBodies: VaultData[] = [];
+    fetchMock.mockImplementation(async (input, init) => {
+      const path = String(input);
+      if (path === '/api/health') return response({ ok: true, configured: true });
+      if (path === '/api/session') return response({ authenticated: true, login: 'test-user', expiresAt: Date.now() + 60_000 });
+      if (path === '/api/data' && init?.method !== 'PUT') return response({ exists: true, data: vault, revision, commitSha, updatedAt: vault.updatedAt });
+      if (path === '/api/data' && init?.method === 'PUT') {
+        const request = JSON.parse(String(init.body)) as { data: VaultData };
+        putBodies.push(request.data);
+        if (putBodies.length === 1) return await new Promise<Response>((resolve) => { resolveFirstPut = resolve; });
+        return response({ exists: true, data: request.data, revision: 'c'.repeat(40), commitSha: 'd'.repeat(40), updatedAt: request.data.updatedAt });
+      }
+      throw new Error(`Unexpected test request: ${path}`);
+    });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+
+    const { result } = renderHook(() => {
+      const [current, setVault] = useState(vault);
+      const sync = useCloudSync(current, setVault, true);
+      return { current, setVault, sync };
+    });
+    await waitFor(() => expect(result.current.sync.status).toBe('synced'));
+    act(() => result.current.setVault((current) => ({
+      ...current,
+      updatedAt: '2026-12-05T15:12:00.000Z',
+      catalog: { ...current.catalog, ownership: current.catalog.ownership.map((item) => item.cardId === firstCardId ? { ...item, owned: true, updatedAt: '2026-12-05T15:12:00.000Z' } : item) },
+    })));
+    let firstSync!: Promise<void>;
+    act(() => { firstSync = result.current.sync.syncNow(); });
+    await waitFor(() => expect(putBodies).toHaveLength(1));
+    expect(putBodies[0].catalog.ownership.find((item) => item.cardId === firstCardId)?.owned).toBe(true);
+    expect(putBodies[0].catalog.ownership.find((item) => item.cardId === secondCardId)?.owned).toBe(false);
+
+    act(() => result.current.setVault((current) => ({
+      ...current,
+      updatedAt: '2026-12-05T15:13:00.000Z',
+      catalog: { ...current.catalog, ownership: current.catalog.ownership.map((item) => item.cardId === secondCardId ? { ...item, owned: true, updatedAt: '2026-12-05T15:13:00.000Z' } : item) },
+    })));
+    act(() => { void result.current.sync.syncNow(); });
+    expect(putBodies).toHaveLength(1);
+
+    await act(async () => {
+      resolveFirstPut?.(response({ exists: true, data: putBodies[0], revision: 'e'.repeat(40), commitSha: 'f'.repeat(40), updatedAt: putBodies[0].updatedAt }));
+      await firstSync;
+    });
+    expect(result.current.sync.status).toBe('changes-pending');
+    await waitFor(() => expect(putBodies).toHaveLength(2), { timeout: 5000 });
+    expect(putBodies[1].catalog.ownership.find((item) => item.cardId === firstCardId)?.owned).toBe(true);
+    expect(putBodies[1].catalog.ownership.find((item) => item.cardId === secondCardId)?.owned).toBe(true);
+    await waitFor(() => expect(result.current.sync.status).toBe('synced'));
+    expect(fetchMock.mock.calls.filter(([input, init]) => String(input) === '/api/data' && init?.method === 'PUT')).toHaveLength(2);
+  }, 10000);
 });

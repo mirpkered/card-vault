@@ -62,8 +62,12 @@ export async function loadVault(): Promise<VaultData> {
   });
 }
 
-export async function saveVault(data: VaultData): Promise<void> {
-  if (!('indexedDB' in globalThis)) throw new Error('IndexedDB is unavailable in this browser. Export a backup before closing this page.');
+type VaultSaveWaiter = { resolve: () => void; reject: (error: unknown) => void };
+let queuedVaultSnapshot: VaultData | null = null;
+let queuedVaultWaiters: VaultSaveWaiter[] = [];
+let vaultSaveDrainRunning = false;
+
+async function saveVaultDirect(data: VaultData): Promise<void> {
   const db = await openVaultDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
@@ -71,6 +75,49 @@ export async function saveVault(data: VaultData): Promise<void> {
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onerror = () => { db.close(); reject(tx.error); };
   });
+}
+
+/**
+ * Serialize local snapshots and collapse only writes that have not started.
+ * Each newer vault is a complete snapshot containing all earlier edits, so a
+ * rapid run of checkbox changes can be committed once without losing state.
+ */
+export function saveVault(data: VaultData): Promise<void> {
+  if (!('indexedDB' in globalThis)) return Promise.reject(new Error('IndexedDB is unavailable in this browser. Export a backup before closing this page.'));
+  const saved = new Promise<void>((resolve, reject) => {
+    queuedVaultSnapshot = data;
+    queuedVaultWaiters.push({ resolve, reject });
+  });
+  if (!vaultSaveDrainRunning) {
+    vaultSaveDrainRunning = true;
+    void drainVaultSaveQueue();
+  }
+  return saved;
+}
+
+async function drainVaultSaveQueue(): Promise<void> {
+  try {
+    while (queuedVaultSnapshot) {
+      const snapshot = queuedVaultSnapshot;
+      const waiters = queuedVaultWaiters;
+      queuedVaultSnapshot = null;
+      queuedVaultWaiters = [];
+      try {
+        await saveVaultDirect(snapshot);
+        for (const waiter of waiters) waiter.resolve();
+      } catch (error) {
+        for (const waiter of waiters) waiter.reject(error);
+      }
+    }
+  } finally {
+    vaultSaveDrainRunning = false;
+    // A new caller can enqueue after the loop's last check but before this
+    // finally runs only through a separate microtask; start another drain if so.
+    if (queuedVaultSnapshot) {
+      vaultSaveDrainRunning = true;
+      void drainVaultSaveQueue();
+    }
+  }
 }
 
 export async function saveSyncBaseline(baseline: SyncBaseline): Promise<void> {

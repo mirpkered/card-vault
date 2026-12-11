@@ -9,6 +9,7 @@ const labels: Record<Controller['status'], string> = {
   'local-only': 'Local only',
   'signed-out': 'Not connected',
   'needs-initial-upload': 'First backup needed',
+  'changes-pending': 'Changes pending',
   syncing: 'Syncing',
   synced: 'Synced',
   'device-offline': 'Device offline',
@@ -103,7 +104,7 @@ export function SyncPanel({ sync }: { sync: Controller }) {
     {connected && <>
       <div className="connected-row"><div><span className="sync-overline">CONNECTED ACCOUNT</span><strong>{sync.login}</strong>{sync.lastSavedAt && <small>Last confirmed on GitHub {new Date(sync.lastSavedAt).toLocaleString()}</small>}</div><button className="button subtle" onClick={() => void sync.disconnect()} disabled={busy}><Unplug size={15}/> Sign out</button></div>
       {sync.status === 'needs-initial-upload' && <div className="sync-warning"><strong>Start the private backup</strong><p>This creates the first GitHub master copy from this device. Check that the correct inventory is loaded before continuing.</p><button className="button primary full" onClick={() => void sync.syncNow()} disabled={busy}><Cloud size={16}/> Save first private backup</button></div>}
-      {sync.status !== 'sync-conflict' && <div className="sync-actions"><p>{sync.status === 'synced' ? 'GitHub is the master copy. This device checks for newer saves when opened and while active.' : 'Retry checks GitHub and saves any pending device changes after comparing revisions.'}</p><button className="button outline full" onClick={() => void sync.syncNow()} disabled={busy}><RefreshCw size={15}/> {sync.status === 'synced' ? 'Check GitHub now' : 'Retry sync'}</button></div>}
+      {sync.status !== 'sync-conflict' && <div className="sync-actions"><p>{sync.status === 'synced' ? 'GitHub is the master copy. This device checks for newer saves when opened and while active.' : sync.status === 'changes-pending' ? 'Changes are waiting for GitHub confirmation and will upload shortly. You can also sync them now.' : 'Retry checks GitHub and saves any pending device changes after comparing revisions.'}</p><button className="button outline full" onClick={() => void sync.syncNow()} disabled={busy}><RefreshCw size={15}/> {sync.status === 'synced' ? 'Check GitHub now' : sync.status === 'changes-pending' ? 'Sync changes now' : 'Retry sync'}</button></div>}
     </>}
 
     <div className="sync-recovery"><p><b>Current device inventory</b><br/>Saves the latest local vault to this browser first, then downloads it. This includes changes that may still be waiting to sync.</p><button className="button outline full" onClick={() => void downloadCurrentDeviceCopy()}><Download size={15}/> Download current device copy</button>{connected && sync.remote?.exists && sync.remote.data && <button className="button outline full" onClick={downloadLastConfirmedCopy}><Download size={15}/> Download last confirmed GitHub copy</button>}</div>

@@ -281,3 +281,12 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .detail-face-picker button.active{border-color:#8aaa56;background:#293222;color:#d7f39b}
 .detail-face-picker button:focus-visible{outline:2px solid #c4eb76;outline-offset:2px}
 @media(max-width:720px){.mtg-progress-note{gap:7px 12px}.detail-face-picker{bottom:8px}.detail-face-picker button{min-height:44px}}
+.topbar{position:sticky;top:0;z-index:12;box-sizing:border-box;height:calc(61px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:rgba(17,19,19,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top-actions{display:flex;align-items:center;gap:7px;min-width:0}
+.topbar-icon-button{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid #303731;border-radius:7px;background:#191d1b;color:#bdc5b8;touch-action:manipulation}
+.topbar-icon-button:hover,.topbar-icon-button:focus-visible{border-color:#65764e;color:var(--lime)}
+.topbar-icon-button:focus-visible,.sync-trigger:focus-visible,.avatar:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.account-id{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9da69a;font:9px var(--mono);letter-spacing:.2px}
+.sync-trigger.changes-pending svg{color:#e9cc8a}
+@media(max-width:720px){.topbar{height:calc(52px + env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.top-actions{gap:4px}.topbar-icon-button{width:34px;height:36px}.account-id{max-width:58px;font-size:8px}.avatar{width:28px;height:28px;flex:none}}
+.app-loading .main-content{min-height:100vh;margin-left:0}.app-loading .topbar{position:relative}.local-vault-loading{display:flex;align-items:flex-start;gap:13px;max-width:560px;margin:clamp(42px,12vh,120px) auto;padding:18px;border:1px solid #343c36;border-radius:10px;background:#1a201c;color:var(--lime)}.local-vault-loading>div{color:#e3e9de}.local-vault-loading strong{font-size:14px}.local-vault-loading p{margin:7px 0 0;color:#9aa397;font-size:12px;line-height:1.55}.local-vault-loading .button{margin-top:13px}

@@ -47,6 +47,18 @@ export type ImageSource = { url: string; source: 'verified-remote' | 'user-provi
 export const SRG_HOLO_VARIANT_ID = 'variant:super-rare-games:holo';
 export type OwnershipFinish = 'normal' | 'foil';
 export type Ownership = { cardId: string; owned: boolean; ownedFinish?: OwnershipFinish; variantOwnership?: Record<string, boolean>; updatedAt: string };
+export type OwnershipLookup = { byId: Map<string, Ownership>; ownedIds: Set<string>; holoOwnedIds: Set<string> };
+export function indexOwnership(inventory: Ownership[]): OwnershipLookup {
+  const byId = new Map<string, Ownership>();
+  const ownedIds = new Set<string>();
+  const holoOwnedIds = new Set<string>();
+  for (const item of inventory) {
+    byId.set(item.cardId, item);
+    if (item.owned) ownedIds.add(item.cardId);
+    if (item.variantOwnership?.[SRG_HOLO_VARIANT_ID] === true) holoOwnedIds.add(item.cardId);
+  }
+  return { byId, ownedIds, holoOwnedIds };
+}
 export type LegacyOwnershipRecord = Record<string, unknown> & { cardId: string };
 export type OwnershipMigrationBackup = {
   id: string;
@@ -994,6 +1006,7 @@ export function cardStatus(cardId: string, inventory: Ownership[]): CardStatus {
 }
 /** Create a shopping checklist from required Missing entries in the current collection or set view. */
 export function buildMissingChecklist(cards: CardDefinition[], sets: CardSet[], inventory: Ownership[]): string {
+  const { ownedIds, holoOwnedIds } = indexOwnership(inventory);
   const groups = new Map<string, { title: string; entries: string[] }>();
   for (const card of cards) {
     if (card.countsTowardSetCompletion === false) continue;
@@ -1004,14 +1017,14 @@ export function buildMissingChecklist(cards: CardDefinition[], sets: CardSet[], 
       group = { title: decodeHtmlAmpersands(set.seriesId === SRG_SERIES_ID ? formatSrgReleaseLabel(set) : set.name), entries: [] };
       groups.set(set.id, group);
     }
-    if (cardStatus(card.id, inventory) === 'missing') {
+    if (!ownedIds.has(card.id)) {
       const cardName = decodeHtmlAmpersands(card.name);
       const label = card.number === 'Title' ? 'Title Card'
         : cardName === `Card ${card.number}` ? `Card #${card.number}`
           : `#${card.number} — ${cardName}`;
       group.entries.push(`[ ] ${label}`);
     }
-    if (isSrgHoloEligible(card, sets) && !isHoloOwned(card.id, inventory)) {
+    if (isSrgHoloEligible(card, sets) && !holoOwnedIds.has(card.id)) {
       group.entries.push(`[ ] Card #${card.number} Holo`);
     }
   }
@@ -1019,11 +1032,18 @@ export function buildMissingChecklist(cards: CardDefinition[], sets: CardSet[], 
     .map((group) => `## ${group.title}\n${group.entries.join('\n')}`);
   return sections.length ? `Collect Everything! — Missing checklist\n\n${sections.join('\n\n')}\n` : '';
 }
+export function completionFromOwnedIds(cards: CardDefinition[], owned: ReadonlySet<string>) {
+  let total = 0;
+  let ownedCount = 0;
+  for (const card of cards) {
+    if (card.countsTowardSetCompletion === false) continue;
+    total += 1;
+    if (owned.has(card.id)) ownedCount += 1;
+  }
+  return { owned: ownedCount, total, percent: total ? Math.round(ownedCount / total * 100) : 0 };
+}
 export function completion(cards: CardDefinition[], inventory: Ownership[]) {
-  const owned = new Set(inventory.filter((item) => item.owned).map((item) => item.cardId));
-  const requiredCards = cards.filter((card) => card.countsTowardSetCompletion !== false);
-  const ownedCount = requiredCards.filter((card) => owned.has(card.id)).length;
-  return { owned: ownedCount, total: requiredCards.length, percent: requiredCards.length ? Math.round(ownedCount / requiredCards.length * 100) : 0 };
+  return completionFromOwnedIds(cards, indexOwnership(inventory).ownedIds);
 }
 export function setOwnedForCards(inventory: Ownership[], cards: CardDefinition[], owned: boolean, updatedAt = new Date().toISOString()): Ownership[] {
   const cardIds = new Set(cards.map((card) => card.id));
@@ -1037,9 +1057,10 @@ export function setOwnedForCards(inventory: Ownership[], cards: CardDefinition[]
   return result;
 }
 export function superRareFullCompletion(cards: CardDefinition[], inventory: Ownership[], sets: CardSet[]) {
-  const standard = completion(cards, inventory);
+  const { ownedIds, holoOwnedIds } = indexOwnership(inventory);
+  const standard = completionFromOwnedIds(cards, ownedIds);
   const holoCards = cards.filter((card) => card.countsTowardSetCompletion !== false && isSrgHoloEligible(card, sets));
-  const holoOwned = holoCards.filter((card) => isHoloOwned(card.id, inventory)).length;
+  const holoOwned = holoCards.filter((card) => holoOwnedIds.has(card.id)).length;
   const total = standard.total + holoCards.length;
   const owned = standard.owned + holoOwned;
   return { owned, total, percent: total ? Math.round(owned / total * 100) : 0, holoOwned, holoTotal: holoCards.length };
@@ -1137,9 +1158,13 @@ export function findConflicts(local: VaultData, remote: VaultData): string[] {
 export type MtgCardFilterFacets = { rarity?: string; colorIdentity?: string; treatment?: string; associatedGame?: string; productAssociation?: string };
 export const MTG_COLORLESS_FILTER_VALUE = '__colorless__';
 export type CardFilterFacets = { character?: string; sport?: string; holo?: 'all' | 'owned' | 'missing'; mtg?: MtgCardFilterFacets };
-export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}, sets: CardSet[] = []): CardDefinition[] {
+export function filterCards(cards: CardDefinition[], inventory: Ownership[], filter: CardStatus | 'all', query = '', facets: CardFilterFacets = {}, sets: CardSet[] = [], suppliedOwnershipLookup?: OwnershipLookup): CardDefinition[] {
   const normalized = query.trim().toLowerCase();
-  return cards.filter((card) => (filter === 'all' || cardStatus(card.id, inventory) === filter)
+  const needsOwnership = filter !== 'all' || (!!facets.holo && facets.holo !== 'all');
+  const ownershipLookup = needsOwnership ? suppliedOwnershipLookup ?? indexOwnership(inventory) : undefined;
+  const ownedIds = filter === 'all' ? undefined : ownershipLookup?.ownedIds;
+  const holoOwnedIds = facets.holo && facets.holo !== 'all' ? ownershipLookup?.holoOwnedIds : undefined;
+  return cards.filter((card) => (filter === 'all' || (ownedIds?.has(card.id) ? 'owned' : 'missing') === filter)
     && (!normalized || decodeHtmlAmpersands(`${card.name} ${card.number} ${card.character ?? ''} ${card.sport ?? ''} ${card.rarity ?? ''} ${card.category ?? ''} ${card.releaseName ?? ''} ${card.releaseNumber ?? ''} ${card.bonusLabel ?? ''} ${card.mtg?.setCode ?? ''} ${card.mtg?.setName ?? ''} ${card.mtg?.collectorNumber ?? ''} ${card.mtg?.canonicalName ?? ''} ${card.mtg?.alternateName ?? ''} ${card.mtg?.typeLine ?? ''} ${card.mtg?.colorIdentity.join(' ') ?? ''} ${card.mtg?.treatments.join(' ') ?? ''} ${card.mtg?.associatedGames?.join(' ') ?? ''} ${card.mtg?.productAssociations?.join(' ') ?? ''}`).toLowerCase().includes(normalized))
     && (!facets.character || card.character === facets.character)
     && (!facets.sport || card.sport === facets.sport)
@@ -1150,7 +1175,7 @@ export function filterCards(cards: CardDefinition[], inventory: Ownership[], fil
     && (!facets.mtg?.treatment || card.mtg?.treatments.includes(facets.mtg.treatment))
     && (!facets.mtg?.associatedGame || card.mtg?.associatedGames?.includes(facets.mtg.associatedGame))
     && (!facets.mtg?.productAssociation || card.mtg?.productAssociations?.includes(facets.mtg.productAssociation))
-    && (!facets.holo || facets.holo === 'all' || (isSrgHoloEligible(card, sets) && (isHoloOwned(card.id, inventory) ? 'owned' : 'missing') === facets.holo)));
+    && (!facets.holo || facets.holo === 'all' || (isSrgHoloEligible(card, sets) && (holoOwnedIds?.has(card.id) ? 'owned' : 'missing') === facets.holo)));
 }
 
 export type InventoryImportValidation = { updates: Ownership[]; errors: string[]; ambiguousDuplicateOnlyCardIds: string[]; legacyRecords: LegacyOwnershipRecord[] };
