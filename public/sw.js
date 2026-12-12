@@ -33,10 +33,18 @@ async function cacheCurrentShell(cache) {
 
   const bundleUrls = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
     .map((match) => new URL(match[1], indexUrl).href);
-  const assetUrls = [...new Set([...SHELL_ASSETS.map((path) => new URL(path, self.location.href).href), ...bundleUrls])];
-  await Promise.all(assetUrls.map(async (assetUrl) => {
+  // The app shell is required to run the new build. Pre-cached icons and
+  // catalogs are optional: a transient failure on one must not abort the
+  // whole service-worker install and leave Home Screen apps stuck on an old build.
+  await Promise.all(bundleUrls.map(async (assetUrl) => {
     const assetResponse = await fetch(assetUrl, { cache: 'reload' });
     if (!assetResponse.ok && assetResponse.type !== 'opaque') throw new Error(`Could not cache application asset (${assetResponse.status}): ${assetUrl}`);
+    await cache.put(assetUrl, assetResponse);
+  }));
+  await Promise.allSettled(SHELL_ASSETS.map(async (path) => {
+    const assetUrl = new URL(path, self.location.href).href;
+    const assetResponse = await fetch(assetUrl, { cache: 'reload' });
+    if (!assetResponse.ok && assetResponse.type !== 'opaque') return;
     await cache.put(assetUrl, assetResponse);
   }));
 }
