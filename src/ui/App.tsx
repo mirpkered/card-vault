@@ -1142,7 +1142,7 @@ function restoreBackupIntoFreshCatalog(current: VaultData, backup: VaultData): V
   const variants = current.catalog.variants.map((variant) => {
     const saved = savedVariants.get(variant.id);
     if (!saved) return variant;
-    const imageKeys = new Set(variant.imageUrls.map((image) => `${image.url}\\u0000${image.face ?? ''}`));
+    const imageKeys = new Set(variant.imageUrls.map((image) => JSON.stringify([image.url, image.face ?? ''])));
     const imageUrls = [...variant.imageUrls, ...saved.imageUrls.filter((image) => {
       const key = `${image.url}\\u0000${image.face ?? ''}`;
       if (imageKeys.has(key)) return false;
