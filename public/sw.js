@@ -74,7 +74,7 @@ async function findCompleteAppCache(currentCache) {
 }
 
 async function matchAppRequest(cache, request) {
-  const hit = await matchAppRequest(cache, request);
+  const hit = await cache.match(request);
   if (hit) return hit;
   const fallback = await findCompleteAppCache(cache);
   return fallback ? await fallback.match(request) : null;
@@ -183,7 +183,7 @@ self.addEventListener('fetch', (event) => {
       try {
         const response = await fetch(request);
         if (response.ok) {
-          try { try { await cache.put(request, response.clone()); } catch { /* Return the network response even when caching fails. */ } } catch { /* The network response is still usable. */ }
+          try { await cache.put(request, response.clone()); } catch { /* The network response is still usable. */ }
           try { await cache.put(new URL('./index.html', self.location.href), response.clone()); } catch { /* Preserve online navigation if caching fails. */ }
           try { await pruneOldAppCachesIfReady(cache); } catch { /* Keep older caches if cleanup fails. */ }
         }
