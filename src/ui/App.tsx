@@ -12,6 +12,7 @@ import { applyInvincibleCatalogUpdate, parseInvincibleCatalogUpdate, planInvinci
 import { applyMtgCatalogUpdate, MTG_FINAL_FANTASY_SERIES_ID, parseMtgCatalogUpdate, planMtgCatalogUpdate, type MtgCatalogUpdate } from '../mtgCatalog';
 import { applyPokemonCatalogUpdate, parsePokemonCatalogUpdate, planPokemonCatalogUpdate, type PokemonCatalogUpdate } from '../pokemonCatalog';
 import { addVerifiedSrgDiscoveryItem, fetchSrgOfficialCatalog, planSrgDiscovery, srgCatalogGapWarnings, validateSrgDiscoveryResult, type SrgDiscoveryPlanItem, type SrgDiscoveryResult, type SrgDiscoveredRelease } from '../srgCatalog';
+import { isPristineVault } from '../syncMerge';
 import { useCloudSync } from '../useCloudSync';
 import { SyncPanel } from './SyncPanel';
 import './sync.css';
@@ -688,13 +689,23 @@ export default function App() {
       } else {
     const incoming = migrateVault(JSON.parse(await file.text()));
         const conflicts = findConflicts(vault, incoming);
-        if (conflicts.length) throw new Error(`Restore paused: ${conflicts.length} overlapping records differ. Export a backup and review both files before choosing a copy. ${conflicts.slice(0, 2).join(' ')}`);
-        const merge = window.confirm(`Restore ${incoming.catalog.cards.length} cards and merge non-conflicting records with your current vault? No records will be deleted.`);
-        if (!merge) return;
-        setVault(mergeVault(vault, incoming));
-        const preferredSet = incoming.catalog.sets.find((item) => item.seriesId === SRG_SERIES_ID && !item.archived && item.tracked) ?? incoming.catalog.sets.find((item) => !item.archived && item.tracked) ?? incoming.catalog.sets.find((item) => !item.archived);
+        let restored: VaultData;
+        if (conflicts.length && canRestoreBackupIntoFreshCatalog(vault)) {
+          const restore = window.confirm(`This backup has ${conflicts.length} records that differ from the catalog in this fresh app. I can keep this app’s current catalog, restore Owned status and set tracking from your backup, and preserve custom records and saved images. Continue?`);
+          if (!restore) return;
+          restored = restoreBackupIntoFreshCatalog(vault, incoming);
+        } else {
+          if (conflicts.length) throw new Error(`Restore paused: ${conflicts.length} overlapping records differ and this app already contains local data. Export a backup and review both files before choosing a copy. ${conflicts.slice(0, 2).join(' ')}`);
+          const merge = window.confirm(`Restore ${incoming.catalog.cards.length} cards and merge non-conflicting records with your current vault? No records will be deleted.`);
+          if (!merge) return;
+          restored = mergeVault(vault, incoming);
+        }
+        setVault(restored);
+        const preferredSet = restored.catalog.sets.find((item) => item.seriesId === SRG_SERIES_ID && !item.archived && item.tracked) ?? restored.catalog.sets.find((item) => !item.archived && item.tracked) ?? restored.catalog.sets.find((item) => !item.archived);
         if (preferredSet) { setActiveCategory(seriesCategory(preferredSet.seriesId)); setSetId(preferredSet.id); }
-        setNotice(`Backup restored with ${incoming.catalog.cards.length} card definitions across ${incoming.catalog.sets.length} sets.`);
+        setNotice(conflicts.length
+          ? 'Backup restored using this app’s current catalog. Owned status, set tracking, custom records, and saved images were carried forward.'
+          : `Backup restored with ${incoming.catalog.cards.length} card definitions across ${incoming.catalog.sets.length} sets.`);
       }
       setError('');
     } catch (e) { setError(e instanceof Error ? e.message : 'Import failed.'); }
@@ -1111,6 +1122,58 @@ function csvCell(value: string | number | boolean) { const text = String(value);
 function categoryLabel(category: CollectionCategory) { return categories.find((item) => item.id === category)?.label ?? 'Cards'; }
 function itemsLabel(category: CollectionCategory) { return category === 'cards' ? 'cards' : category === 'media' ? 'DVDs' : 'items'; }
 function slugify(value: string) { return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function canRestoreBackupIntoFreshCatalog(vault: VaultData): boolean {
+  return isPristineVault(vault)
+    && vault.ownershipMigrationBackups.length === 0
+    && vault.catalogMigrationBackups.length === 0
+    && (vault.srgWorkbookReviewDecisions?.length ?? 0) === 0;
+}
+
+function restoreBackupIntoFreshCatalog(current: VaultData, backup: VaultData): VaultData {
+  const mergeById = <T extends { id: string }>(fresh: T[], saved: T[]) => [...fresh, ...saved.filter((item) => !fresh.some((existing) => existing.id === item.id))];
+  const savedSets = new Map(backup.catalog.sets.map((set) => [set.id, set]));
+  const sets = current.catalog.sets.map((set) => {
+    const saved = savedSets.get(set.id);
+    if (!saved) return set;
+    const { archived: _currentArchived, ...currentFields } = set;
+    return { ...currentFields, tracked: saved.tracked, ...(saved.archived ? { archived: true } : {}) };
+  });
+  const savedVariants = new Map(backup.catalog.variants.map((variant) => [variant.id, variant]));
+  const variants = current.catalog.variants.map((variant) => {
+    const saved = savedVariants.get(variant.id);
+    if (!saved) return variant;
+    const imageKeys = new Set(variant.imageUrls.map((image) => `${image.url}\\u0000${image.face ?? ''}`));
+    const imageUrls = [...variant.imageUrls, ...saved.imageUrls.filter((image) => {
+      const key = `${image.url}\\u0000${image.face ?? ''}`;
+      if (imageKeys.has(key)) return false;
+      imageKeys.add(key);
+      return true;
+    })];
+    return { ...variant, imageUrls };
+  });
+  const ownership = new Map(current.catalog.ownership.map((item) => [item.cardId, item]));
+  backup.catalog.ownership.forEach((item) => ownership.set(item.cardId, item));
+  return {
+    ...current,
+    schemaVersion: current.schemaVersion,
+    updatedAt: new Date().toISOString(),
+    ownershipMigrationBackups: mergeById(current.ownershipMigrationBackups, backup.ownershipMigrationBackups),
+    catalogMigrationBackups: mergeById(current.catalogMigrationBackups, backup.catalogMigrationBackups),
+    ownershipMigrationAcknowledgments: [...new Set([...current.ownershipMigrationAcknowledgments, ...backup.ownershipMigrationAcknowledgments])],
+    srgWorkbookReviewDecisions: mergeSrgWorkbookReviewDecisions(current.srgWorkbookReviewDecisions ?? [], backup.srgWorkbookReviewDecisions ?? []),
+    srgCatalogLastCheckedAt: [current.srgCatalogLastCheckedAt, backup.srgCatalogLastCheckedAt].filter((value): value is string => !!value).sort().at(-1),
+    catalog: {
+      publishers: mergeById(current.catalog.publishers, backup.catalog.publishers),
+      franchises: mergeById(current.catalog.franchises, backup.catalog.franchises),
+      series: mergeById(current.catalog.series, backup.catalog.series),
+      sets: mergeById(sets, backup.catalog.sets.filter((set) => !savedSets.has(set.id))),
+      cards: mergeById(current.catalog.cards, backup.catalog.cards),
+      variants: mergeById(variants, backup.catalog.variants.filter((variant) => !savedVariants.has(variant.id))),
+      ownership: [...ownership.values()],
+    },
+  };
+}
+
 function mergeVault(local: VaultData, remote: VaultData): VaultData {
   const mergeById = <T extends { id: string }>(a: T[], b: T[]) => [...a, ...b.filter((y) => !a.some((x) => x.id === y.id))];
   const ownership = [...local.catalog.ownership]; for (const incoming of remote.catalog.ownership) if (!ownership.some((x) => x.cardId === incoming.cardId)) ownership.push(incoming);
