@@ -26,19 +26,15 @@ async function cacheCurrentShell(cache) {
   const response = await fetch(indexUrl, { cache: 'reload' });
   if (!response.ok) throw new Error(`Could not cache the application shell (${response.status}).`);
   const html = await response.text();
-  // Build a fresh response after reading the network response. This avoids
-  // relying on a clone of a body that another browser cache layer may have
-  // consumed while the service worker is being installed.
-  await cache.put(indexUrl, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  // Cache Storage is an offline enhancement. Keep the update installable if
+  // iOS rejects a cache write; the online response remains available at runtime.
+  try { await cache.put(indexUrl, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); } catch { /* Keep the prior shell as an offline fallback. */ }
 
   const bundleUrls = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
     .map((match) => new URL(match[1], indexUrl).href);
-  // The app shell is required to run the new build. Pre-cached icons and
-  // catalogs are optional: a transient failure on one must not abort the
-  // whole service-worker install and leave Home Screen apps stuck on an old build.
-  await Promise.all(bundleUrls.map(async (assetUrl) => {
+  await Promise.allSettled(bundleUrls.map(async (assetUrl) => {
     const assetResponse = await fetch(assetUrl, { cache: 'reload' });
-    if (!assetResponse.ok && assetResponse.type !== 'opaque') throw new Error(`Could not cache application asset (${assetResponse.status}): ${assetUrl}`);
+    if (!assetResponse.ok && assetResponse.type !== 'opaque') return;
     await cache.put(assetUrl, assetResponse);
   }));
   await Promise.allSettled(SHELL_ASSETS.map(async (path) => {
@@ -48,10 +44,46 @@ async function cacheCurrentShell(cache) {
     await cache.put(assetUrl, assetResponse);
   }));
 }
-
 function updateHasLegacyOwner(keys) {
   return keys.some((key) => LEGACY_CACHE.test(key))
     || keys.includes('collect-everything-app-unversioned');
+}
+
+async function cacheHasCompleteShell(cache) {
+  try {
+    const indexUrl = new URL('./index.html', self.location.href);
+    const index = await cache.match(indexUrl);
+    if (!index) return false;
+    const html = await index.text();
+    const bundleUrls = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/g)]
+      .map((match) => new URL(match[1], indexUrl).href);
+    return bundleUrls.length > 0 && (await Promise.all(bundleUrls.map((url) => cache.match(url)))).every(Boolean);
+  } catch { return false; }
+}
+
+async function findCompleteAppCache(currentCache) {
+  if (await cacheHasCompleteShell(currentCache)) return currentCache;
+  try {
+    for (const key of await caches.keys()) {
+      if (key === CACHE || !APP_CACHE.test(key)) continue;
+      const candidate = await caches.open(key);
+      if (await cacheHasCompleteShell(candidate)) return candidate;
+    }
+  } catch { /* Cache enumeration is an offline optimization. */ }
+  return null;
+}
+
+async function matchAppRequest(cache, request) {
+  const hit = await matchAppRequest(cache, request);
+  if (hit) return hit;
+  const fallback = await findCompleteAppCache(cache);
+  return fallback ? await fallback.match(request) : null;
+}
+
+async function pruneOldAppCachesIfReady(cache) {
+  if (!(await cacheHasCompleteShell(cache))) return;
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((key) => key !== CACHE && APP_CACHE.test(key)).map((key) => caches.delete(key)));
 }
 
 function remoteImageRetryPair(sourceUrl, retryUrl) {
@@ -93,7 +125,9 @@ self.addEventListener('activate', (event) => {
       }
     }
 
-    await Promise.all(keys.filter((key) => key !== CACHE && APP_CACHE.test(key)).map((key) => caches.delete(key)));
+    if (await cacheHasCompleteShell(current)) {
+      await Promise.all(keys.filter((key) => key !== CACHE && APP_CACHE.test(key)).map((key) => caches.delete(key)));
+    }
     await self.clients.claim();
   })());
 });
@@ -129,14 +163,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin && request.destination === 'image' && url.searchParams.has('__ce_image_retry')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(request);
+      const hit = await matchAppRequest(cache, request);
       if (hit) return hit;
       const response = await fetch(request, { cache: 'reload' });
       if (response.ok || response.type === 'opaque') {
         const keys = await cache.keys();
         const remoteImages = keys.filter((key) => key.destination === 'image' && new URL(key.url).origin !== self.location.origin);
         if (remoteImages.length >= 60) await cache.delete(remoteImages[0]);
-        await cache.put(request, response.clone());
+        try { await cache.put(request, response.clone()); } catch { /* Return the network response even when caching fails. */ }
       }
       return response;
     })());
@@ -148,16 +182,21 @@ self.addEventListener('fetch', (event) => {
     if (request.mode === 'navigate') {
       try {
         const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
+        if (response.ok) {
+          try { try { await cache.put(request, response.clone()); } catch { /* Return the network response even when caching fails. */ } } catch { /* The network response is still usable. */ }
+          try { await cache.put(new URL('./index.html', self.location.href), response.clone()); } catch { /* Preserve online navigation if caching fails. */ }
+          try { await pruneOldAppCachesIfReady(cache); } catch { /* Keep older caches if cleanup fails. */ }
+        }
         return response;
       } catch {
-        return await cache.match(request)
-          || await cache.match(new URL('./index.html', self.location.href))
+        const fallback = await findCompleteAppCache(cache) || cache;
+        return await fallback.match(request)
+          || await fallback.match(new URL('./index.html', self.location.href))
           || Response.error();
       }
     }
 
-    const hit = await cache.match(request);
+    const hit = await matchAppRequest(cache, request);
     if (hit) return hit;
 
     const response = await fetch(request);
@@ -167,8 +206,9 @@ self.addEventListener('fetch', (event) => {
         const remoteImages = keys.filter((key) => key.destination === 'image' && new URL(key.url).origin !== self.location.origin);
         if (remoteImages.length >= 60) await cache.delete(remoteImages[0]);
       }
-      await cache.put(request, response.clone());
+      try { await cache.put(request, response.clone()); } catch { /* Return the network response even when caching fails. */ }
     }
+    try { await pruneOldAppCachesIfReady(cache); } catch { /* Keep older caches if cleanup fails. */ }
     return response;
   })());
 });
