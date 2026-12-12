@@ -47,7 +47,7 @@
       <pre id="device">Checking…</pre>
     </section>
 
-    <button id="check" type="button">Check and request update</button>
+    <button id="check" type="button" disabled>Check and request update</button>
     <button id="activate" type="button" hidden>Activate downloaded update</button>
     <p><a class="link secondary" href="./">Open Collect Everything!</a></p>
     <p class="small">If the active worker still differs from the live worker after the check, take a screenshot of this page and send it here. Please don’t clear website data; that can remove locally stored collection data.</p>
@@ -63,6 +63,7 @@
       const workerUrl = new URL('sw.js', baseUrl);
       let registration = null;
       let liveBuildId = null;
+      let checking = false;
 
       function setStatus(message, kind) {
         status.textContent = message;
@@ -115,6 +116,7 @@
       }
 
       async function inspect() {
+        activateButton.hidden = true;
         liveBuildId = null;
         try {
           liveBuildId = await readLiveBuildId();
@@ -126,10 +128,12 @@
         try {
           registration = await navigator.serviceWorker?.getRegistration(window.location.href) || null;
           if (!registration) {
+            checkButton.disabled = true;
             device.textContent = 'No service worker registration was found for this page.';
-            setStatus(liveBuildId ? 'The site is reachable, but this browser has no matching app worker registration.' : 'Could not inspect this browser and the live worker.', liveBuildId ? 'warn' : 'error');
+            setStatus(liveBuildId ? 'This browser has no app worker registration. Open this page in the same browser context that launches the app.' : 'Could not inspect this browser and the live worker.', liveBuildId ? 'warn' : 'error');
             return;
           }
+          checkButton.disabled = checking;
           const activeText = await workerDescription(registration.active);
           const waitingText = await workerDescription(registration.waiting);
           const installingText = await workerDescription(registration.installing);
@@ -162,16 +166,20 @@
         const deadline = Date.now() + 15000;
         while (Date.now() < deadline) {
           if (reg.waiting || (reg.installing && reg.installing.state === 'installed' && reg.active)) return;
+          if (!reg.installing && reg.active) return;
           await new Promise((resolve) => window.setTimeout(resolve, 300));
         }
       }
 
       checkButton.addEventListener('click', async () => {
+        checking = true;
         checkButton.disabled = true;
         activateButton.hidden = true;
         setStatus('Requesting a fresh worker check…');
         try {
           if (!('serviceWorker' in navigator)) throw new Error('Service workers are not available in this browser.');
+          const existing = await navigator.serviceWorker.getRegistration(window.location.href);
+          if (!existing) throw new Error('No existing app worker registration was found in this browser. No registration was created.');
           registration = await navigator.serviceWorker.register(workerUrl.href, { updateViaCache: 'none' });
           registration.addEventListener('updatefound', () => {
             const worker = registration.installing;
@@ -190,7 +198,8 @@
           await inspect();
           setStatus('Update request failed: ' + (error?.message || String(error)), 'error');
         } finally {
-          checkButton.disabled = false;
+          checking = false;
+          checkButton.disabled = !registration;
         }
       });
 
