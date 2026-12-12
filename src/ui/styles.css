@@ -285,6 +285,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .top-actions{display:flex;align-items:center;gap:7px;min-width:0}
 .topbar-icon-button{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid #303731;border-radius:7px;background:#191d1b;color:#bdc5b8;touch-action:manipulation}
 .topbar-icon-button:hover,.topbar-icon-button:focus-visible{border-color:#65764e;color:var(--lime)}
+.topbar-icon-button{cursor:pointer}
+.file-picker-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .topbar-icon-button:focus-visible,.sync-trigger:focus-visible,.avatar:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .account-id{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9da69a;font:9px var(--mono);letter-spacing:.2px}
 .sync-trigger.changes-pending svg{color:#e9cc8a}
