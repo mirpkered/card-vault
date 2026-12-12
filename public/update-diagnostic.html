@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101512">
+  <title>Collect Everything! Update Check</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #101512; color: #edf2e9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); }
+    main { width: min(100%, 620px); margin: 0 auto; }
+    h1 { margin: 8px 0; font-size: clamp(1.7rem, 7vw, 2.2rem); line-height: 1.1; }
+    p { color: #bac4b8; }
+    .card { margin: 18px 0; padding: 16px; border: 1px solid #39463a; border-radius: 16px; background: #171e19; overflow-wrap: anywhere; }
+    .label { margin: 0 0 6px; color: #b4c4a9; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #e4e9df; font: .92rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .status { min-height: 3em; font-weight: 600; }
+    button, .link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 16px; border: 1px solid #788663; border-radius: 12px; background: #25301f; color: #f3f6ed; font: inherit; text-decoration: none; }
+    button { margin: 4px 6px 4px 0; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .secondary { background: transparent; border-color: #465149; }
+    .ok { color: #c7e3a8; }
+    .warn { color: #f0d59c; }
+    .error { color: #ffb6a9; }
+    .small { font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="label">Collect Everything!</p>
+    <h1>App update check</h1>
+    <p>This phone-only check compares the service worker saved in this browser with the live worker on the site. It does not read or change your collection data.</p>
+
+    <section class="card" aria-live="polite">
+      <p class="label">Result</p>
+      <p id="status" class="status">Checking this browser…</p>
+    </section>
+
+    <section class="card">
+      <p class="label">Live worker on the site</p>
+      <pre id="live">Checking…</pre>
+    </section>
+
+    <section class="card">
+      <p class="label">Worker saved in this browser</p>
+      <pre id="device">Checking…</pre>
+    </section>
+
+    <button id="check" type="button">Check and request update</button>
+    <button id="activate" type="button" hidden>Activate downloaded update</button>
+    <p><a class="link secondary" href="./">Open Collect Everything!</a></p>
+    <p class="small">If the active worker still differs from the live worker after the check, take a screenshot of this page and send it here. Please don’t clear website data; that can remove locally stored collection data.</p>
+  </main>
+  <script>
+    (() => {
+      const status = document.getElementById('status');
+      const live = document.getElementById('live');
+      const device = document.getElementById('device');
+      const checkButton = document.getElementById('check');
+      const activateButton = document.getElementById('activate');
+      const baseUrl = new URL('./', window.location.href);
+      const workerUrl = new URL('sw.js', baseUrl);
+      let registration = null;
+      let liveBuildId = null;
+
+      function setStatus(message, kind) {
+        status.textContent = message;
+        status.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      function readWorkerBuildId(worker) {
+        if (!worker || typeof MessageChannel === 'undefined') return Promise.resolve(null);
+        return new Promise((resolve) => {
+          const channel = new MessageChannel();
+          const timeout = window.setTimeout(() => {
+            channel.port1.close();
+            channel.port2.close();
+            resolve(null);
+          }, 2500);
+          channel.port1.onmessage = (event) => {
+            window.clearTimeout(timeout);
+            channel.port1.close();
+            channel.port2.close();
+            resolve(typeof event.data?.buildId === 'string' ? event.data.buildId : null);
+          };
+          try {
+            worker.postMessage({ type: 'GET_BUILD_ID' }, [channel.port2]);
+          } catch {
+            window.clearTimeout(timeout);
+            channel.port1.close();
+            channel.port2.close();
+            resolve(null);
+          }
+        });
+      }
+
+      async function readLiveBuildId() {
+        const url = new URL(workerUrl.href);
+        url.searchParams.set('__update_diagnostic', String(Date.now()));
+        const response = await fetch(url.href, { cache: 'no-store', credentials: 'same-origin' });
+        if (!response.ok) throw new Error('The live worker request returned HTTP ' + response.status + '.');
+        const source = await response.text();
+        const match = source.match(/const\s+BUILD_ID\s*=\s*['"]([^'"]+)['"]/);
+        if (!match || !match[1] || match[1] === '__APP_BUILD_ID__') {
+          throw new Error('The live worker response did not contain a production build ID.');
+        }
+        return match[1];
+      }
+
+      async function workerDescription(worker) {
+        if (!worker) return 'None';
+        const id = await readWorkerBuildId(worker);
+        return worker.state + ' | ' + worker.scriptURL + ' | build ' + (id || 'ID not reported');
+      }
+
+      async function inspect() {
+        liveBuildId = null;
+        try {
+          liveBuildId = await readLiveBuildId();
+          live.textContent = workerUrl.href + '\nBuild ' + liveBuildId;
+        } catch (error) {
+          live.textContent = workerUrl.href + '\nCould not read: ' + (error?.message || String(error));
+        }
+
+        try {
+          registration = await navigator.serviceWorker?.getRegistration(window.location.href) || null;
+          if (!registration) {
+            device.textContent = 'No service worker registration was found for this page.';
+            setStatus(liveBuildId ? 'The site is reachable, but this browser has no matching app worker registration.' : 'Could not inspect this browser and the live worker.', liveBuildId ? 'warn' : 'error');
+            return;
+          }
+          const activeText = await workerDescription(registration.active);
+          const waitingText = await workerDescription(registration.waiting);
+          const installingText = await workerDescription(registration.installing);
+          device.textContent = 'Scope: ' + registration.scope
+            + '\nActive: ' + activeText
+            + '\nWaiting: ' + waitingText
+            + '\nInstalling: ' + installingText;
+
+          const activeId = await readWorkerBuildId(registration.active);
+          if (registration.waiting) {
+            activateButton.hidden = false;
+            setStatus('A new worker is waiting. Use “Activate downloaded update” below.', 'warn');
+          } else if (liveBuildId && activeId === liveBuildId) {
+            activateButton.hidden = true;
+            setStatus('The active worker matches the live worker.', 'ok');
+          } else if (liveBuildId && activeId) {
+            activateButton.hidden = true;
+            setStatus('This browser’s active worker is older than the live worker.', 'warn');
+          } else {
+            activateButton.hidden = true;
+            setStatus('The browser registration was read, but its worker build could not be confirmed.', 'warn');
+          }
+        } catch (error) {
+          device.textContent = 'Could not read the service worker registration: ' + (error?.message || String(error));
+          setStatus('The browser blocked access to its service worker registration.', 'error');
+        }
+      }
+
+      async function waitForInstall(reg) {
+        const deadline = Date.now() + 15000;
+        while (Date.now() < deadline) {
+          if (reg.waiting || (reg.installing && reg.installing.state === 'installed' && reg.active)) return;
+          await new Promise((resolve) => window.setTimeout(resolve, 300));
+        }
+      }
+
+      checkButton.addEventListener('click', async () => {
+        checkButton.disabled = true;
+        activateButton.hidden = true;
+        setStatus('Requesting a fresh worker check…');
+        try {
+          if (!('serviceWorker' in navigator)) throw new Error('Service workers are not available in this browser.');
+          registration = await navigator.serviceWorker.register(workerUrl.href, { updateViaCache: 'none' });
+          registration.addEventListener('updatefound', () => {
+            const worker = registration.installing;
+            if (worker) worker.addEventListener('statechange', () => { void inspect(); });
+          });
+          await registration.update();
+          await waitForInstall(registration);
+          await inspect();
+          if (registration.installing) {
+            setStatus('A worker is still installing. Keep this page open briefly, then check again.', 'warn');
+          } else if (!registration.waiting && liveBuildId) {
+            const activeId = await readWorkerBuildId(registration.active);
+            if (activeId !== liveBuildId) setStatus('The update request finished, but this browser did not install the live worker. Send a screenshot of the two build IDs.', 'error');
+          }
+        } catch (error) {
+          await inspect();
+          setStatus('Update request failed: ' + (error?.message || String(error)), 'error');
+        } finally {
+          checkButton.disabled = false;
+        }
+      });
+
+      activateButton.addEventListener('click', async () => {
+        const waiting = registration?.waiting;
+        if (!waiting) {
+          await inspect();
+          return;
+        }
+        activateButton.disabled = true;
+        setStatus('Asking the waiting worker to activate…');
+        try {
+          waiting.postMessage({ type: 'SKIP_WAITING' });
+          await new Promise((resolve) => {
+            let finished = false;
+            const done = () => {
+              if (finished) return;
+              finished = true;
+              window.clearTimeout(timeout);
+              navigator.serviceWorker.removeEventListener('controllerchange', done);
+              resolve();
+            };
+            const timeout = window.setTimeout(done, 8000);
+            navigator.serviceWorker.addEventListener('controllerchange', done);
+          });
+          await inspect();
+          setStatus('Update activated. Tap “Open Collect Everything!” to load the current app.', 'ok');
+        } catch (error) {
+          setStatus('Could not activate the waiting worker: ' + (error?.message || String(error)), 'error');
+        } finally {
+          activateButton.disabled = false;
+        }
+      });
+
+      if (!('serviceWorker' in navigator)) {
+        live.textContent = workerUrl.href;
+        device.textContent = 'This browser does not support service workers.';
+        setStatus('Service workers are not available in this browser.', 'error');
+        checkButton.disabled = true;
+      } else {
+        void inspect();
+      }
+    })();
+  </script>
+</body>
+</html>
