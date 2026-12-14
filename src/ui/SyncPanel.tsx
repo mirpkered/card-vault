@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Cloud, Copy, Download, ExternalLink, RefreshCw, ShieldCheck, Smartphone, Unplug } from 'lucide-react';
+import { SYNC_ENABLED_APP_URL } from '../cloudSync';
 import type { useCloudSync } from '../useCloudSync';
 
 type Controller = ReturnType<typeof useCloudSync>;
@@ -87,7 +88,7 @@ export function SyncPanel({ sync }: { sync: Controller }) {
       <div><strong>{labels[sync.status]}</strong><p>{sync.message}</p></div>
     </div>
 
-    {sync.configured === false && <div className="sync-note"><ShieldCheck size={16}/><p>This copy is in local-only mode. Your collection still saves on this device, and JSON backups remain available. Private sync becomes available after its Worker and private data repository are configured.</p></div>}
+    {sync.configured === false && <div className="sync-note sync-local-only-note"><ShieldCheck size={16}/><div><p>This copy is in local-only mode. GitHub connection is available in the sync-enabled app. Each app address keeps a separate device copy, so your collection will not appear there automatically. Download a current device copy below before switching.</p><a className="button outline full" href={SYNC_ENABLED_APP_URL} target="_blank" rel="noreferrer"><ExternalLink size={15}/> Open sync-enabled app</a></div></div>}
 
     {sync.configured !== false && !connected && <>
       <p className="sync-explainer">GitHub is the master copy. Connect to load the latest vault on this device. Changes you make in the app save back to the private repository, and other connected devices pick them up.</p>
