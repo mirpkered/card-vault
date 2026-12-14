@@ -266,7 +266,7 @@
 @media(max-width:380px){.collection-row{min-height:66px;grid-template-columns:6px minmax(0,1fr) 76px 10px;gap:6px;padding:8px}.collection-row-copy>strong{font-size:11px}.collection-row-copy .cover-tag{font-size:6px}.collection-row-copy .cover-sub{font-size:6px}.collection-row-progress>strong{font-size:7px}}
 
 /* Keep the mobile overview's flexible controls inside the safe viewport width. */
-html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
+html,body,#root{width:100%;max-width:100%;overflow-x:clip}
 .app-shell{width:100%;min-width:0;overflow-x:clip}
 .main-content{min-width:0}
 .content-wrap{width:100%;min-width:0}
