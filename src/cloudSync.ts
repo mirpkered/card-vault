@@ -7,6 +7,10 @@ export type RemoteRevision = Pick<RemoteVault, 'exists' | 'revision'>;
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/i;
 
+// GitHub Pages is intentionally local-only because the sync API and its
+// authentication cookie are served from the same-origin Worker application.
+export const SYNC_ENABLED_APP_URL = 'https://collect-everything-private-sync.mirpkered.workers.dev/';
+
 export class CloudRequestError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string, readonly retryAfterMs?: number) {
     super(message);
