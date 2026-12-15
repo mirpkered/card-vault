@@ -42,7 +42,7 @@ describe('private sync origin handoff', () => {
     expect(screen.getByText(/each app address keeps a separate device copy/i)).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Open sync-enabled app' });
     expect(link).toHaveAttribute('href', SYNC_ENABLED_APP_URL);
-    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('target', '_self');
     expect(link).toHaveAttribute('rel', 'noreferrer');
     expect(screen.queryByRole('button', { name: 'Connect with GitHub' })).not.toBeInTheDocument();
   });
