@@ -21,8 +21,15 @@ const labels: Record<Controller['status'], string> = {
   failed: 'Could not confirm',
 };
 
+function isStandaloneApp() {
+  const appleNavigator = navigator as Navigator & { standalone?: boolean };
+  return appleNavigator.standalone === true
+    || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+}
+
 export function SyncPanel({ sync }: { sync: Controller }) {
   const [copied, setCopied] = useState(false);
+  const [syncAppAddressCopied, setSyncAppAddressCopied] = useState(false);
   const [recoveryError, setRecoveryError] = useState('');
   const [backupNotice, setBackupNotice] = useState('');
   const [recoveryCopies, setRecoveryCopies] = useState<Awaited<ReturnType<Controller['getRecoveryCopies']>>>([]);
@@ -37,6 +44,16 @@ export function SyncPanel({ sync }: { sync: Controller }) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch { setCopied(false); }
+  }
+
+  async function copySyncAppAddress() {
+    try {
+      await navigator.clipboard.writeText(SYNC_ENABLED_APP_URL);
+      setSyncAppAddressCopied(true);
+      window.setTimeout(() => setSyncAppAddressCopied(false), 1800);
+    } catch {
+      setSyncAppAddressCopied(false);
+    }
   }
 
   function downloadCopy(filename: string, data: unknown) {
@@ -88,7 +105,7 @@ export function SyncPanel({ sync }: { sync: Controller }) {
       <div><strong>{labels[sync.status]}</strong><p>{sync.message}</p></div>
     </div>
 
-    {sync.configured === false && <div className="sync-note sync-local-only-note"><ShieldCheck size={16}/><div><p>This copy is in local-only mode. GitHub connection is available in the sync-enabled app. Each app address keeps a separate device copy, so your collection will not appear there automatically. Download a current device copy below before switching.</p><a className="button outline full" href={SYNC_ENABLED_APP_URL} target="_blank" rel="noreferrer"><ExternalLink size={15}/> Open sync-enabled app</a></div></div>}
+    {sync.configured === false && <div className="sync-note sync-local-only-note"><ShieldCheck size={16}/><div><p>This copy is in local-only mode. GitHub connection is available in the sync-enabled app. Each app address keeps a separate device copy, so your collection will not appear there automatically. Download a current device copy below before switching.</p>{isStandaloneApp() ? <><p>To use the sync-enabled app as your Home Screen app, copy its address, open it in Safari, then choose Share → Add to Home Screen. Launch the new icon next time; this installed copy cannot switch origins in place.</p><button className="button outline full" type="button" onClick={() => void copySyncAppAddress()}><Copy size={15}/>{syncAppAddressCopied ? 'Address copied' : 'Copy sync-enabled app address'}</button><code className="sync-app-address">{SYNC_ENABLED_APP_URL}</code></> : <a className="button outline full" href={SYNC_ENABLED_APP_URL} target="_self" rel="noreferrer"><ExternalLink size={15}/> Open sync-enabled app</a>}</div></div>}
 
     {sync.configured !== false && !connected && <>
       <p className="sync-explainer">GitHub is the master copy. Connect to load the latest vault on this device. Changes you make in the app save back to the private repository, and other connected devices pick them up.</p>

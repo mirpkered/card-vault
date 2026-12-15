@@ -6,3 +6,4 @@
 .sync-recovery summary{cursor:pointer;color:#cbd5c5;font-size:11px;font-weight:650;list-style-position:inside}.recovery-copy-list{display:flex;flex-direction:column;gap:7px;max-height:32vh;overflow:auto}.sync-recovery .recovery-copy-list .button{min-height:40px;justify-content:flex-start;text-align:left;font-size:10px}
 .merge-difference{display:block;margin:6px 0 2px;color:#d3d9ce;font-size:9px;line-height:1.45}
 .sync-local-only-note>div{min-width:0;flex:1}.sync-local-only-note .button{margin-top:10px;text-decoration:none}
+.sync-app-address{display:block;margin-top:8px;color:#bdc8b7;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
