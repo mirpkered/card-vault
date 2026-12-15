@@ -48,6 +48,7 @@ export default function App() {
   // Start on the collection overview after a fresh launch. Selection stays in
   // component state, so returning to this still-running app/tab keeps context.
   const [setId, setSetId] = useState('');
+  const [selectedCollectionId, setSelectedCollectionId] = useState('');
   const [releaseSetId, setReleaseSetId] = useState('');
   const [activeCategory, setActiveCategory] = useState<CollectionCategory>('cards');
   const [view, setView] = useState<View>('gallery');
@@ -263,7 +264,7 @@ export default function App() {
   const trackedCards = getTrackedCards(vault.catalog);
   const categoryTrackedSets = trackedNavigationSets.filter((set) => categorySeries.some((series) => series.id === set.seriesId));
   const selectedSet = navigationSets.find((x) => x.id === setId && seriesCategory(x.seriesId) === activeCategory);
-  const selectedSeries = selectedSet ? seriesMap.get(selectedSet.seriesId) : undefined;
+  const selectedSeries = selectedSet ? seriesMap.get(selectedSet.seriesId) : seriesMap.get(selectedCollectionId);
   const selectedReleaseSet = visibleSets.find((set) => set.id === releaseSetId && set.parentSetId === selectedSet?.id && set.setKind === 'release');
   const bulkCollectionCards = selectedSeries ? trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === selectedSeries.id) : [];
   useEffect(() => { setCharacterFilter(''); setSportFilter(''); setHoloFilter('all'); setMtgRarityFilter(''); setMtgColorFilter(''); setMtgTreatmentFilter(''); setMtgGameFilter(''); setMtgProductFilter(''); }, [selectedSet?.id]);
@@ -374,7 +375,9 @@ export default function App() {
       setSetId(id);
       setReleaseSetId('');
     } else if (!tracked && setId === id && !target.parentSetId) {
-      setSetId(navigationSets.find((set) => set.seriesId === target.seriesId && set.id !== id && set.tracked)?.id ?? '');
+      const nextSet = navigationSets.find((set) => set.seriesId === target.seriesId && set.id !== id && set.tracked);
+      setSetId(nextSet?.id ?? '');
+      if (!nextSet) setSelectedCollectionId(target.seriesId);
       setReleaseSetId('');
     } else if (!tracked && releaseSetId === id) {
       setReleaseSetId('');
@@ -383,10 +386,29 @@ export default function App() {
 
   function selectCategory(category: CollectionCategory) {
     setActiveCategory(category);
+    setSelectedCollectionId('');
     setReleaseSetId('');
     setManageSetsSearchCollapsed(new Set());
     const firstSet = trackedNavigationSets.find((set) => seriesCategory(set.seriesId) === category);
     setSetId(firstSet?.id ?? '');
+  }
+
+  function openCollection(seriesId: string) {
+    const seriesSets = navigationSets.filter((set) => set.seriesId === seriesId);
+    const trackedSet = seriesSets.find((set) => set.tracked);
+    setActiveCategory(seriesCategory(seriesId));
+    setSelectedCollectionId(seriesId);
+    setReleaseSetId('');
+    if (trackedSet) {
+      setSetId(trackedSet.id);
+      setModal(null);
+    } else if (seriesSets.length) {
+      setSetId('');
+      setModal(null);
+    } else {
+      setSetId('');
+      setModal('add-set');
+    }
   }
 
   function updateManageSetsSearch(value: string) {
@@ -812,9 +834,9 @@ export default function App() {
     }
   }
 
-  const goHome = () => { setSetId(''); setReleaseSetId(''); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const goHome = () => { setSetId(''); setSelectedCollectionId(''); setReleaseSetId(''); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const returnToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  const activeName = selectedSet ? `${selectedSeries?.name ?? 'Collection'} ${displaySetName(selectedReleaseSet ?? selectedSet)}` : categoryLabel(activeCategory);
+  const activeName = selectedSet ? `${selectedSeries?.name ?? 'Collection'} ${displaySetName(selectedReleaseSet ?? selectedSet)}` : selectedSeries?.name ?? categoryLabel(activeCategory);
 
   if (!ready) return <div className="app-shell app-loading" aria-busy="true">
     <main className="main-content"><header className="topbar" aria-label="Primary navigation"><div className="mobile-brand"><img src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/></div><span className="crumb">COLLECTIONS <span>/</span> <b>LOCAL VAULT</b></span></header>
@@ -827,7 +849,7 @@ export default function App() {
       <div className="brand"><img className="brand-wordmark" src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/><small>EVERYTHING, COLLECTED.</small></div>
       <button className="nav-item active"><Grid2X2 size={18} /> Overview</button>
       <div className="sidebar-label">YOUR COLLECTIONS <button aria-label="Add a collection" className="icon-button small" onClick={() => setModal('add-collection')}><Plus size={15} /></button></div>
-      {vault.catalog.series.map((series) => { const sets = navigationSets.filter((set) => set.seriesId === series.id); const selectedSets = sets.filter((set) => set.tracked); const seriesCards = trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === series.id); const done = completion(seriesCards, vault.catalog.ownership); const kind = seriesCategory(series.id); return <button className={`collection-nav ${series.id === selectedSeries?.id ? 'chosen' : ''}`} key={series.id} onClick={() => { setActiveCategory(kind); setReleaseSetId(''); if (selectedSets[0]) setSetId(selectedSets[0].id); else if (sets.length) { setSetId(''); setModal('manage-sets'); } else setModal('add-set'); }}><span className={`collection-dot ${kind === 'cards' ? 'lime' : kind === 'media' ? 'blue' : 'purple'}`}></span><span>{series.name}<small>{categoryLabel(kind)}</small></span><span className="nav-count">{done.owned}/{done.total}</span></button>; })}
+      {vault.catalog.series.map((series) => { const seriesCards = trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === series.id); const done = completion(seriesCards, vault.catalog.ownership); const kind = seriesCategory(series.id); return <button className={`collection-nav ${series.id === selectedSeries?.id ? 'chosen' : ''}`} key={series.id} onClick={() => openCollection(series.id)}><span className={`collection-dot ${kind === 'cards' ? 'lime' : kind === 'media' ? 'blue' : 'purple'}`}></span><span>{series.name}<small>{categoryLabel(kind)}</small></span><span className="nav-count">{done.owned}/{done.total}</span></button>; })}
       <div className="sidebar-foot"><div className="local-badge"><span className="pulse"></span>{cloudSync.status === 'synced' ? 'Synced vault' : 'Local vault'} <span>●</span></div><p>{cloudSync.status === 'synced' ? 'Private backup is connected.' : 'Your collection stays on this device.'}</p><button className="nav-item" onClick={() => setModal('help')}><CircleHelp size={17} /> How it works</button></div>
     </aside>
 
@@ -855,7 +877,7 @@ export default function App() {
           <div className="section-heading"><div><div className="eyebrow">THE ARCHIVE</div><h2>Your collections <span className="heading-count">{categorySeries.length.toString().padStart(2, '0')}</span></h2></div><div className="heading-actions"><button className="button outline" onClick={() => { setManageSetsSearch(''); setModal('manage-sets'); }}>Manage sets</button><button className="button outline" onClick={() => setModal('add-collection')}><Plus size={16}/> Add collection</button></div></div>
            {categorySeries.length ? <div className="collection-list">{categorySeries.map((series, index) => {
               const allSets = navigationSets.filter((s) => s.seriesId === series.id); const sets = allSets.filter((s) => s.tracked); const seriesCards = trackedCards.filter((c) => vault.catalog.sets.find((set) => set.id === c.setId)?.seriesId === series.id); const done = completion(seriesCards, vault.catalog.ownership); const kind = seriesCategory(series.id); const accent = kind === 'cards' ? (index === 0 ? 'cover-naruto' : 'cover-blue') : kind === 'media' ? 'cover-blue' : 'cover-purple'; const releaseCount = visibleSets.filter((s) => allSets.some((root) => root.id === s.parentSetId)).length; const setSummary = series.id === SRG_SERIES_ID ? `${sets.length} platforms · ${releaseCount} releases` : sets.length ? `${sets.length} tracked · ${allSets.length} available` : `${allSets.length} sets available · none tracked`;
-              return <button className={`collection-row ${accent}`} key={series.id} onClick={() => { setActiveCategory(kind); setReleaseSetId(''); if (sets[0]) setSetId(sets[0].id); else if (allSets.length) { setSetId(''); setModal('manage-sets'); } else setModal('add-set'); }}>
+              return <button className={`collection-row ${accent}`} key={series.id} onClick={() => openCollection(series.id)}>
                 <span className={`collection-row-dot ${kind}`} aria-hidden="true"/>
                 <span className="collection-row-copy"><span className="cover-tag">{categoryLabel(kind).toUpperCase()}</span><strong>{series.name}</strong><small className="cover-sub">{setSummary}</small></span>
                 <span className="collection-row-progress"><strong>{done.owned} / {done.total}</strong><small>{done.total ? `${itemsLabel(kind).toUpperCase()} · ${done.percent}%` : 'READY TO TRACK'}</small><span className="mini-progress"><i style={{ width: `${done.percent}%` }}/></span></span>
@@ -864,7 +886,7 @@ export default function App() {
           })}</div> : <div className="empty-state category-empty"><div className="empty-art"><Archive size={27}/><span>✦</span></div><h3>No {categoryLabel(activeCategory).toLowerCase()} collections yet</h3><p>Start a collection here, or choose another category.</p><button className="button primary" onClick={() => setModal('add-collection')}><Plus size={16}/> Add a {categoryLabel(activeCategory).toLowerCase()} collection</button></div>}
         </section>
 
-        {selectedSet ? <section className="cards-section">
+        {selectedSeries && !selectedSet ? <section className="cards-section"><div className="empty-state"><div className="empty-art"><Archive size={27}/><span>✦</span></div><h3>No sets are tracked for {selectedSeries.name}</h3><p>{navigationSets.filter((set) => set.seriesId === selectedSeries.id).length} available sets are kept in your vault. Choose which ones to show in your collection.</p><button className="button primary" onClick={() => { setManageSetsSearch(selectedSeries.name); setManageSetsSearchCollapsed(new Set()); setModal('manage-sets'); }}>Choose sets to track</button></div></section> : selectedSet ? <section className="cards-section">
           <div className="section-heading cards-heading"><div><div className="eyebrow">{categoryLabel(activeCategory).toUpperCase()} CATALOG</div><h2>{displaySetName(selectedReleaseSet ?? selectedSet)} <span className="heading-count">{cards.length.toString().padStart(2, '0')}</span></h2></div><div className="heading-actions">{selectedSeries && trackedNavigationSets.filter((set) => set.seriesId === selectedSeries.id).length > 1 && <label className="set-picker-label"><span>{selectedSeries.id === SRG_SERIES_ID ? 'PLATFORM' : 'SET'}</span><select aria-label={selectedSeries.id === SRG_SERIES_ID ? 'Select platform' : 'Select set'} value={selectedSet.id} onChange={(e) => { setSetId(e.target.value); setReleaseSetId(''); }} >{(selectedSeries.id === 'series:final-fantasy-tcg' ? sortFinalFantasySets(trackedNavigationSets.filter((set) => set.seriesId === selectedSeries.id)) : trackedNavigationSets.filter((set) => set.seriesId === selectedSeries.id)).map((set) => <option key={set.id} value={set.id}>{displaySetName(set)}</option>)}</select></label>}{selectedSeries?.id === SRG_SERIES_ID && <label className="set-picker-label release-picker-label"><span>RELEASE</span><select aria-label="Select Super Rare Games release" value={selectedReleaseSet?.id ?? ''} onChange={(e) => setReleaseSetId(e.target.value)}><option value="">All releases</option>{sortSrgReleaseSets(visibleSets.filter((set) => set.parentSetId === selectedSet.id && set.setKind === 'release' && set.tracked)).map((set) => <option key={set.id} value={set.id}>{displaySetName(set)}</option>)}</select></label>}{selectedSeries?.id === SRG_SERIES_ID && <><button className="button outline" onClick={() => void checkForSrgReleases()} disabled={srgDiscoveryLoading}><RefreshCw size={15} className={srgDiscoveryLoading ? 'spin' : ''}/> Check for New Releases</button><button className="button outline" onClick={() => { setError(''); setModal('add-srg-release'); }}><Plus size={16}/> Add New Card Set</button></>}{selectedSeries && selectedSeries.id !== SRG_SERIES_ID && <button className="button outline" onClick={() => setModal('add-set')}><Plus size={16}/> Add set or list</button>}{selectedSeries?.id !== SRG_SERIES_ID && <button className="button primary" onClick={() => setModal('add-card')}><Plus size={16}/> Add {currentItemLabel}</button>}</div></div>
           <div className="toolbar"><div className="search-box"><Search size={16}/><input aria-label={`Search ${itemPlural}`} placeholder={activeCategory === 'cards' ? 'Find a card, number, rarity…' : `Find a ${currentItemLabel}, title, or ID…`} value={query} onChange={(e) => setQuery(e.target.value)}/>{query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={14}/></button>}</div><div className="tool-right"><button className={`button subtle ${showFilters ? 'selected' : ''}`} onClick={() => setShowFilters(!showFilters)}><SlidersHorizontal size={15}/> Filters {(filter !== 'all' || characterFilter || sportFilter || holoFilter !== 'all' || mtgRarityFilter || mtgColorFilter || mtgTreatmentFilter || mtgGameFilter || mtgProductFilter) && <i className="filter-dot"/>}</button><div className="view-switch" aria-label={`${categoryLabel(activeCategory)} view`}>{(['gallery', 'list', 'checklist'] as View[]).map((v) => <button key={v} className={view === v ? 'active' : ''} aria-label={`${v} view`} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'gallery' ? <Grid2X2 size={15}/> : v === 'list' ? <List size={16}/> : <Check size={16}/>}</button>)}</div></div></div>
           {selectedSeries && bulkCollectionCards.length > 0 && <div className="bulk-ownership-action"><div className="bulk-ownership-buttons"><button className="button outline" onClick={() => setModal('bulk-ownership')}>Bulk ownership</button><button className="button outline" onClick={exportMissingChecklist} aria-label="Download missing checklist"><Download size={14}/> Missing checklist</button></div><span>Across {bulkCollectionCards.length} items in tracked {selectedSeries.name} sets</span></div>}
