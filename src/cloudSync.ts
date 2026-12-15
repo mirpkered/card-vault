@@ -6,6 +6,7 @@ export type RemoteVault = { exists: boolean; data: VaultData | null; revision: s
 export type RemoteRevision = Pick<RemoteVault, 'exists' | 'revision'>;
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/i;
+const CLOUD_REQUEST_TIMEOUT_MS = 30_000;
 
 // GitHub Pages is intentionally local-only because the sync API and its
 // authentication cookie are served from the same-origin Worker application.
@@ -41,8 +42,24 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
     headers.set('X-Collect-Everything-Request', '1');
   }
-  const response = await fetch(path, { ...init, headers, credentials: 'same-origin', cache: 'no-store' });
-  const body = await response.json().catch(() => null) as unknown;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), CLOUD_REQUEST_TIMEOUT_MS);
+  let response: Response;
+  let body: unknown;
+  try {
+    response = await fetch(path, { ...init, headers, credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+    body = await response.json().catch((cause: unknown) => {
+      if (controller.signal.aborted) throw cause;
+      return null;
+    });
+  } catch (cause) {
+    if (controller.signal.aborted) {
+      throw new CloudRequestError('The private sync request timed out. Retry when the service responds.', 504, 'request_timeout');
+    }
+    throw cause;
+  } finally {
+    window.clearTimeout(timeout);
+  }
   if (!response.ok) {
     const record = isObject(body) ? body : null;
     const message = typeof record?.message === 'string' ? record.message : `Private sync is unavailable (HTTP ${response.status}).`;

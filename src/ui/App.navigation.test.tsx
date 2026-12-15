@@ -55,7 +55,7 @@ describe('persistent primary navigation', () => {
     await screen.findByRole('heading', { name: /Your collections/ });
     const header = screen.getByRole('banner', { name: 'Primary navigation' });
     expect(within(header).getByRole('button', { name: 'Home' })).toBeInTheDocument();
-    expect(within(header).getByRole('button', { name: 'Return to top' })).toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Return to top' })).not.toBeInTheDocument();
     expect(within(header).getByRole('button', { name: /Private sync/ })).toBeInTheDocument();
     expect(within(header).getByText('Local')).toBeInTheDocument();
     expect(header).toHaveClass('topbar');
@@ -70,13 +70,8 @@ describe('persistent primary navigation', () => {
     fireEvent.change(search, { target: { value: 'Synthetic Missing' } });
     expect(screen.getByRole('article')).toHaveTextContent('Synthetic Missing Card');
 
-    fireEvent.click(within(header).getByRole('button', { name: 'Return to top' }));
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-    expect(screen.getByRole('heading', { name: /NREA02/ })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Search cards' })).toHaveValue('Synthetic Missing');
-    expect(screen.getByRole('article')).toHaveTextContent('Synthetic Missing Card');
-
     fireEvent.click(within(header).getByRole('button', { name: 'Home' }));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
     await screen.findByRole('heading', { name: /Your collections/ });
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     const saved = await loadVault();
@@ -88,6 +83,19 @@ describe('persistent primary navigation', () => {
     fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Kayou Naruto/ }));
     await waitFor(() => expect(screen.getByRole('article')).toHaveTextContent('Synthetic Missing Card'));
     expect(screen.getByRole('textbox', { name: 'Search cards' })).toHaveValue('Synthetic Missing');
+  });
+
+  it('keeps the sync dialog interactive and prevents background scrolling until it closes', async () => {
+    render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    fireEvent.click(screen.getByRole('button', { name: /Private sync/ }));
+    expect(screen.getByRole('dialog', { name: 'Private sync' })).toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(screen.getByRole('button', { name: 'Download current device copy' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+    expect(screen.queryByRole('dialog', { name: 'Private sync' })).not.toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('');
   });
 
   it('updates Super Rare Games standard and Holo checkboxes independently during navigation', async () => {

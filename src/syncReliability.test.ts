@@ -8,6 +8,7 @@ describe('private sync error classification and bounded retries', () => {
     expect(classifySyncFailure(new TypeError('fetch failed'), false)).toMatchObject({ kind: 'device-offline', retryable: false });
     expect(classifySyncFailure(new CloudRequestError('Unavailable', 503), true)).toMatchObject({ kind: 'service-unavailable', retryable: true });
     expect(classifySyncFailure(new CloudRequestError('Upstream failed', 502), true)).toMatchObject({ kind: 'service-unavailable', retryable: true });
+    expect(classifySyncFailure(new CloudRequestError('Request timed out', 504, 'request_timeout'), true)).toMatchObject({ kind: 'service-unavailable', retryable: true });
   });
 
   it('keeps authentication, configuration, revision, and invalid-response errors separate', () => {
