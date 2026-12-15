@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
-import { Archive, ArrowUp, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, Home, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
+import { Archive, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, Home, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
 import { APP_BUILD_ID, applyAvailableUpdate, canApplyAppUpdate, checkForAppUpdate, dismissAvailableUpdate, useAppUpdateSnapshot } from '../appUpdates';
 import { addSrgRelease, buildMissingChecklist, cardStatus, compareSrgWorkbook, completion, decodeHtmlAmpersands, filterCards, findConflicts, formatSrgReleaseLabel, getCardsInSet, getTrackedCards, indexOwnership, initialVault, isHoloOwned, isSrgHoloEligible, mergeSrgWorkbookReviewDecisions, migrateVault, migrationWarningId, MTG_COLORLESS_FILTER_VALUE, parseCsv, recordSrgWorkbookObservations, setOwnedForCards, sortCardsByNumber, sortSrgCards, sortSrgReleaseSets, SRG_DEFAULT_CARD_STRUCTURE, SRG_HOLO_VARIANT_ID, SRG_PLATFORM_SET_IDS, SRG_SERIES_ID, SRG_SWITCH2_SET_ID, srgCardStructureForRelease, superRareFullCompletion, unresolvedMigrationWarnings, updateSrgWorkbookReview, validateInventoryRows, type CardDefinition, type CardSet, type CardVariant, type CollectionCategory, type ImageSource, type MigrationWarning, type Ownership, type OwnershipFinish, type OwnershipMigrationBackup, type Series, type SrgPlatformId, type SrgWorkbookAuditEntry, type SrgWorkbookComparison, type SrgWorkbookReviewStatus, type VaultData } from '../domain';
 import { loadPricingCache, loadVault, savePricingCache, saveVault } from '../storage';
@@ -835,7 +835,6 @@ export default function App() {
   }
 
   const goHome = () => { setSetId(''); setSelectedCollectionId(''); setReleaseSetId(''); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const returnToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const activeName = selectedSet ? `${selectedSeries?.name ?? 'Collection'} ${displaySetName(selectedReleaseSet ?? selectedSet)}` : selectedSeries?.name ?? categoryLabel(activeCategory);
 
   if (!ready) return <div className="app-shell app-loading" aria-busy="true">
@@ -854,7 +853,7 @@ export default function App() {
     </aside>
 
     <main className="main-content">
-      <header className="topbar" aria-label="Primary navigation"><div className="crumb">COLLECTIONS <span>/</span> <b>{activeName.toUpperCase()}</b></div><div className="mobile-brand"><img src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/></div><div className="top-actions"><button className="topbar-icon-button" onClick={() => setModal('help')} aria-label="Settings"><Settings2 size={16}/></button><button className="topbar-icon-button" onClick={goHome} aria-label="Home"><Home size={16}/></button><button className="topbar-icon-button" onClick={returnToTop} aria-label="Return to top" title="Return to top"><ArrowUp size={16}/></button><label className="topbar-icon-button" htmlFor="vault-import-file" aria-label="Import backup or CSV" title="Import backup or CSV"><Upload size={16}/></label><span className="account-id" title={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login || 'Local'}</span><button className={`sync-trigger ${cloudSync.status}`} onClick={() => setModal('sync')} aria-label={`Private sync: ${syncButtonLabel(cloudSync.status)}`}><Cloud size={15}/><span>{syncButtonLabel(cloudSync.status)}</span></button><button className="avatar" aria-label={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login ? cloudSync.login.slice(0, 1).toUpperCase() : 'V'}</button></div></header>
+      <header className="topbar" aria-label="Primary navigation"><div className="crumb">COLLECTIONS <span>/</span> <b>{activeName.toUpperCase()}</b></div><div className="mobile-brand"><img src={`${import.meta.env.BASE_URL}collect-wordmark.svg`} alt="Collect!"/></div><div className="top-actions"><button className="topbar-icon-button" onClick={() => setModal('help')} aria-label="Settings"><Settings2 size={16}/></button><button className="topbar-icon-button" onClick={goHome} aria-label="Home"><Home size={16}/></button><label className="topbar-icon-button" htmlFor="vault-import-file" aria-label="Import backup or CSV" title="Import backup or CSV"><Upload size={16}/></label><span className="account-id" title={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login || 'Local'}</span><button className={`sync-trigger ${cloudSync.status}`} onClick={() => setModal('sync')} aria-label={`Private sync: ${syncButtonLabel(cloudSync.status)}`}><Cloud size={15}/><span>{syncButtonLabel(cloudSync.status)}</span></button><button className="avatar" aria-label={cloudSync.login ? `GitHub account ${cloudSync.login}` : 'Local profile'}>{cloudSync.login ? cloudSync.login.slice(0, 1).toUpperCase() : 'V'}</button></div></header>
       <input id="vault-import-file" className="file-picker-input" type="file" accept=".json,.csv,application/json,text/csv" onChange={(e) => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void importFile(file); }}/>
       <div className="content-wrap">
         {ready && migrationWarnings.length > 0 && <section className="ownership-migration-notice" aria-label="Ownership migration warnings"><div><strong>{migrationWarnings.length} older ownership item{migrationWarnings.length === 1 ? '' : 's'} need review.</strong><p>Review each item and acknowledge it. Dismissing a warning never changes ownership; original migration records remain in your JSON backup.</p><div className="migration-warning-list">{migrationWarnings.map((warning) => <article key={warning.id}><div><b>{warning.seriesName} · {warning.setName}</b><strong>{warning.cardName}{warning.cardNumber ? ` · ${warning.cardNumber}` : ''}</strong><small>{warning.explanation}</small></div><div className="migration-warning-actions"><button className="button subtle" onClick={() => reviewMigrationWarning(warning)}>Review item</button><button className="button outline" onClick={() => { setWarningToDismiss(warning); setModal('migration-warning'); }}>Confirm &amp; Dismiss</button></div></article>)}</div></div><button className="button outline migration-backup" onClick={exportJson}><Download size={14}/> Download backup</button></section>}
@@ -1082,7 +1081,20 @@ function CollectibleImage({ sources, alt, loading, fallbackLabel }: { sources: s
     if (retrySrc) navigator.serviceWorker?.controller?.postMessage({ type: 'REMOTE_IMAGE_LOADED', sourceUrl: activeSource, retryUrl: retrySrc });
   }}/>;
 }
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) { return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-heading"><h2 id="modal-title">{title}</h2><button className="modal-close" aria-label="Close dialog" onClick={onClose}><X size={18}/></button></div>{children}</section></div>; }
+function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    const htmlOverflow = document.documentElement.style.overflow;
+    const bodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = htmlOverflow;
+      document.body.style.overflow = bodyOverflow;
+    };
+  }, []);
+
+  return <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-heading"><h2 id="modal-title">{title}</h2><button className="modal-close" aria-label="Close dialog" onClick={onClose}><X size={18}/></button></div>{children}</section></div>;
+}
 
 function SrgWorkbookComparisonView({ comparison, onOpenCard, onReview, onReopen }: {
   comparison: SrgWorkbookComparison;
