@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
 import { fetchPrivateArtwork, type PrivateArtwork } from './personalCatalogArtwork';
 
-export function usePersonalCatalogArtwork(login: string, relevantCollection: boolean, checkingSession: boolean): PrivateArtwork | null {
-  const [loaded, setLoaded] = useState<{ login: string; data: PrivateArtwork | null } | null>(null);
+export function usePersonalCatalogArtwork(login: string, relevantCollection: boolean): PrivateArtwork | null {
+  const [loaded, setLoaded] = useState<{ login: string; data: PrivateArtwork } | null>(null);
   useEffect(() => {
     if (!login) {
       if (loaded) setLoaded(null);
       return;
     }
-    if (!relevantCollection || checkingSession || loaded?.login === login) return;
+    if (!relevantCollection || loaded?.login === login) return;
     let active = true;
     let controller: AbortController | undefined;
     let retry: number | undefined;
     let failures = 0;
     const request = () => {
-      if (controller || !navigator.onLine) return;
+      if (controller) return;
       const attempt = new AbortController();
       controller = attempt;
       const timeout = window.setTimeout(() => attempt.abort(), 12_000);
@@ -27,15 +27,18 @@ export function usePersonalCatalogArtwork(login: string, relevantCollection: boo
         }
       }).finally(() => { window.clearTimeout(timeout); controller = undefined; });
     };
+    const resumeWhenVisible = () => { if (!document.hidden) request(); };
     request();
     window.addEventListener('online', request);
+    document.addEventListener('visibilitychange', resumeWhenVisible);
     return () => {
       active = false;
       controller?.abort();
       window.clearTimeout(retry);
       window.removeEventListener('online', request);
+      document.removeEventListener('visibilitychange', resumeWhenVisible);
     };
-  }, [login, relevantCollection, checkingSession, loaded]);
+  }, [login, relevantCollection, loaded]);
 
   return login && login === loaded?.login ? loaded.data : null;
 }

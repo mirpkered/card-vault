@@ -79,7 +79,8 @@ describe('private sync access and response isolation', () => {
       return `collect_everything_session=${Buffer.concat([iv, Buffer.from(cipher)]).toString('base64url')}`;
     };
     const photo = { format: 'ce-private-superchargers-photos-v1', images: [{ name: 'Only a fixture', url: 'https://skylanderscharacterlist.com/wp-content/uploads/2020/01/fixture.png' }] };
-    const fetchMock = vi.fn(async () => Response.json(photo));
+    const encoded = Buffer.from(JSON.stringify(photo), 'utf8');
+    const fetchMock = vi.fn(async () => Response.json({ type: 'file', size: encoded.length, encoding: 'base64', content: encoded.toString('base64').replace(/.{60}/g, '$&\n'), download_url: 'https://private.example/not-returned' }));
     vi.stubGlobal('crypto', webcrypto);
     vi.stubGlobal('fetch', fetchMock);
     try {

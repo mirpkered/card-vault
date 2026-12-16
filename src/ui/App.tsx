@@ -326,8 +326,7 @@ export default function App() {
     ? groupSkylandersItemTypes(visibleCards, skylandersContext.superchargers, vault.catalog.sets)
     : null, [skylandersContext, visibleCards, vault.catalog.sets]);
   const personalArtwork = usePersonalCatalogArtwork(cloudSync.login,
-    !!skylandersContext?.superchargers || selectedSeries?.id === 'series:union-arena-tcg',
-    cloudSync.status === 'checking' || cloudSync.status === 'syncing');
+    !!skylandersContext?.superchargers || selectedSeries?.id === 'series:union-arena-tcg');
   const getPersonalCatalogPhoto = (card: CardDefinition) => skylandersContext?.superchargers
     ? personalSkylandersPhotos.get(photoKey(card.name)) ?? personalArtwork?.superchargers.get(photoKey(card.name)) : undefined;
   const getPersonalCardFallback = (card: CardDefinition) => personalArtwork?.unionArena.get(card.id);

@@ -81,7 +81,7 @@ describe('main collection navigation', () => {
     }
   });
 
-  it('automatically displays owner-only SuperChargers photos on an existing set without touching ownership', async () => {
+  it('automatically displays owner-only SuperChargers photos before vault sync finishes without touching ownership', async () => {
     const vault = await loadVault();
     const seriesId = 'series:misc:skylanders';
     const game = 'set:misc:skylanders:superchargers';
@@ -95,7 +95,7 @@ describe('main collection navigation', () => {
       switch (path) {
         case '/api/health': return Response.json({ ok: true, configured: true });
         case '/api/session': return Response.json({ authenticated: true, login: 'test-owner', expiresAt: Date.now() + 600_000 });
-        case '/api/data': return Response.json({ exists: true, data: await loadVault(), revision: 'a'.repeat(40), commitSha: 'b'.repeat(40), updatedAt: null });
+        case '/api/data': return new Promise<Response>(() => {});
         case '/api/personal-catalog-artwork': return Response.json({ format: 'ce-private-superchargers-photos-v1', images: [{ name: 'Fixture Photo Figure', url: picture }] });
         default: return Response.json({}, { status: 404 });
       }

@@ -52,12 +52,20 @@ export default {
         const { owner, repository, branch } = repositoryConfig(env);
         const response = await fetch(`https://api.github.com/repos/${owner}/${repository}/contents/${privateArtworkPath}?ref=${encodeURIComponent(branch)}`, {
           redirect: 'error',
-          headers: { Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${session.accessToken}`, 'User-Agent': 'CollectEverything/0.1', 'X-GitHub-Api-Version': API_VERSION },
+          headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${session.accessToken}`, 'User-Agent': 'CollectEverything/0.1', 'X-GitHub-Api-Version': API_VERSION },
         });
         if (response.status === 404) return json({ error: 'artwork_not_configured' }, 404);
         if (!response.ok) throw await githubResponseError(response);
         try {
-          const raw = JSON.stringify(await readJsonLimited<unknown>(response, photoPackMaxBytes));
+          // The normal Contents response carries inline base64 for small files.
+          // Do not follow download URLs or pass any GitHub metadata to the browser.
+          const file = await readJsonLimited<{ type?: unknown; size?: unknown; encoding?: unknown; content?: unknown }>(response, photoPackMaxBytes * 2);
+          if (file.type !== 'file' || file.encoding !== 'base64' || typeof file.size !== 'number'
+            || !Number.isSafeInteger(file.size) || file.size < 1 || file.size > photoPackMaxBytes
+            || typeof file.content !== 'string') throw new Error('Unexpected artwork file.');
+          const bytes = Uint8Array.from(atob(file.content.replace(/\s/g, '')), value => value.charCodeAt(0));
+          if (bytes.length !== file.size) throw new Error('Unexpected artwork file size.');
+          const raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
           parsePrivateArtwork(raw);
           return new Response(raw, { status: 200, headers: jsonHeaders() });
         } catch {

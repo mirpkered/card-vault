@@ -22,9 +22,8 @@ export function parsePrivateArtwork(raw: string): PrivateArtwork {
   return { superchargers, unionArena: cards };
 }
 
-export async function fetchPrivateArtwork(signal: AbortSignal): Promise<PrivateArtwork | null> {
+export async function fetchPrivateArtwork(signal: AbortSignal): Promise<PrivateArtwork> {
   const response = await fetch(privateArtworkRoute, { credentials: 'same-origin', cache: 'no-store', signal, headers: { Accept: 'application/json' } });
-  if (response.status === 404) return null;
   if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/json')) throw new Error('Could not load personal artwork.');
   if (Number(response.headers.get('Content-Length')) > photoPackMaxBytes) throw new Error('Personal artwork is too large.');
   return parsePrivateArtwork(await response.text());
