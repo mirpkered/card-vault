@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { webcrypto } from 'node:crypto';
 import { emptyVault, srgWorkbookDiscrepancyId } from '../../src/domain';
 import worker, { assertExpectedRevision, githubResponseError, migrateRemoteSnapshot, serializeCanonicalSnapshot, type Env } from './index';
 
@@ -57,7 +58,7 @@ describe('private sync access and response isolation', () => {
   };
 
   it('requires an authenticated session for private reads and does not cache or disclose request data', async () => {
-    for (const path of ['/api/session', '/api/data', '/api/revision']) {
+    for (const path of ['/api/session', '/api/data', '/api/revision', '/api/personal-catalog-artwork']) {
       const response = await worker.fetch(new Request('https://collect.example' + path), env);
       const body = await response.text();
       expect(response.status).toBe(401);
@@ -67,6 +68,36 @@ describe('private sync access and response isolation', () => {
       expect(body).not.toContain('synthetic-client-secret');
       expect(response.headers.get('Set-Cookie')).toBeNull();
     }
+  });
+
+  it('reads only the dedicated artwork file for a valid owner session and serves it without caching', async () => {
+    const keyHash = await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(env.SESSION_ENCRYPTION_KEY));
+    const key = await webcrypto.subtle.importKey('raw', keyHash, 'AES-GCM', false, ['encrypt']);
+    const cookieFor = async (login: string, accessExpiresAt: number) => {
+      const iv = webcrypto.getRandomValues(new Uint8Array(12));
+      const cipher = await webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ login, accessToken: 'synthetic-session', refreshToken: 'synthetic-refresh', accessExpiresAt, refreshExpiresAt: Date.now() + 360_000 })));
+      return `collect_everything_session=${Buffer.concat([iv, Buffer.from(cipher)]).toString('base64url')}`;
+    };
+    const photo = { format: 'ce-private-superchargers-photos-v1', images: [{ name: 'Only a fixture', url: 'https://skylanderscharacterlist.com/wp-content/uploads/2020/01/fixture.png' }] };
+    const fetchMock = vi.fn(async () => Response.json(photo));
+    vi.stubGlobal('crypto', webcrypto);
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const request = async (login: string, accessExpiresAt: number) => new Request('https://collect.example/api/personal-catalog-artwork', { headers: { Cookie: await cookieFor(login, accessExpiresAt) } });
+      expect((await worker.fetch(await request('other-user', Date.now() + 120_000), env)).status).toBe(401);
+      expect((await worker.fetch(await request('synthetic-user', Date.now() - 120_000), env)).status).toBe(401);
+      expect(fetchMock).not.toHaveBeenCalled();
+      const response = await worker.fetch(await request('synthetic-user', Date.now() + 120_000), env);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+      await expect(response.json()).resolves.toEqual(photo);
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith('https://api.github.com/repos/synthetic-owner/synthetic-private-data/contents/catalog-artwork/personal-photo-references.v1.json?ref=main', expect.objectContaining({ redirect: 'error' }));
+      fetchMock.mockResolvedValueOnce(Response.json({ unexpected: 'do not disclose' }));
+      const invalid = await worker.fetch(await request('synthetic-user', Date.now() + 120_000), env);
+      expect(invalid.status).toBe(502);
+      expect(await invalid.text()).not.toContain('do not disclose');
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it('rejects a private write without a session before contacting GitHub', async () => {

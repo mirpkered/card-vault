@@ -81,6 +81,42 @@ describe('main collection navigation', () => {
     }
   });
 
+  it('automatically displays owner-only SuperChargers photos on an existing set without touching ownership', async () => {
+    const vault = await loadVault();
+    const seriesId = 'series:misc:skylanders';
+    const game = 'set:misc:skylanders:superchargers';
+    const id = game + ':fixture';
+    vault.catalog.series.push({ id: seriesId, category: 'misc', name: 'Skylanders' });
+    vault.catalog.sets.push({ id: game, seriesId, name: 'SuperChargers', tracked: true });
+    vault.catalog.cards.push({ id, setId: game, number: 'fixture', name: 'Fixture Photo Figure' });
+    await saveVault(vault);
+    const picture = 'https://skylanderscharacterlist.com/wp-content/uploads/2020/01/synthetic-figure.png';
+    const fetcher = vi.fn(async (path: string) => {
+      switch (path) {
+        case '/api/health': return Response.json({ ok: true, configured: true });
+        case '/api/session': return Response.json({ authenticated: true, login: 'test-owner', expiresAt: Date.now() + 600_000 });
+        case '/api/data': return Response.json({ exists: true, data: await loadVault(), revision: 'a'.repeat(40), commitSha: 'b'.repeat(40), updatedAt: null });
+        case '/api/personal-catalog-artwork': return Response.json({ format: 'ce-private-superchargers-photos-v1', images: [{ name: 'Fixture Photo Figure', url: picture }] });
+        default: return Response.json({}, { status: 404 });
+      }
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const { container } = render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    expect(fetcher.mock.calls.some(([path]) => path === '/api/personal-catalog-artwork')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /^Misc$/i }));
+    fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Skylanders/ }));
+    const img = await screen.findByRole('img', { name: 'Fixture Photo Figure' });
+    expect(img).toHaveAttribute('src', picture);
+    expect(within(img.closest('article')!).getByRole('checkbox', { name: 'Owned' })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: /Open .*Fixture Photo Figure/ }));
+    expect(within(screen.getByRole('dialog')).getByRole('img', { name: 'Fixture Photo Figure' })).toHaveAttribute('src', picture);
+    const stored = await loadVault();
+    expect(stored.catalog.ownership).toEqual(vault.catalog.ownership);
+    expect(JSON.stringify(stored)).not.toContain(picture);
+    expect(localStorage.getItem('ce-personal-superchargers-photos-v1')).toBeNull();
+  });
+
   it('opens existing nested Skylanders categories without moving catalog rows', async () => {
     const vault = await loadVault();
     const seriesId = 'series:misc:skylanders';

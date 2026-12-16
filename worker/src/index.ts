@@ -1,3 +1,5 @@
+import { parsePrivateArtwork, privateArtworkPath, privateArtworkRoute } from '../../src/personalCatalogArtwork';
+import { photoPackMaxBytes } from '../../src/personalSkylandersPhotos';
 import { migrateVault, type VaultData } from '../../src/domain';
 import { parseSrgShopifyProducts, SRG_ALL_PRODUCTS_FEED_URL } from '../../src/srgCatalog';
 
@@ -35,7 +37,7 @@ export default {
     try {
       if (url.pathname === '/api/health' && request.method === 'GET') return json({ ok: true, configured: isConfigured(env) });
       if (url.pathname === '/api/catalog/srg/releases' && request.method === 'GET') return await discoverSrgReleases(request);
-      const protectedRoutes = ['/api/auth/device/start', '/api/auth/device/poll', '/api/auth/sign-out', '/api/session', '/api/data', '/api/revision'];
+      const protectedRoutes = ['/api/auth/device/start', '/api/auth/device/poll', '/api/auth/sign-out', '/api/session', '/api/data', '/api/revision', privateArtworkRoute];
       if (protectedRoutes.includes(url.pathname) && !isConfigured(env)) return json({ error: 'sync_not_configured', message: 'Private sync needs its GitHub App and encrypted session secrets configured on the Worker.' }, 503);
       if (url.pathname === '/api/auth/device/start' && request.method === 'POST') return await startDeviceFlow(request, env);
       if (url.pathname === '/api/auth/device/poll' && request.method === 'POST') return await pollDeviceFlow(request, env);
@@ -43,6 +45,24 @@ export default {
       if (url.pathname === '/api/session' && request.method === 'GET') {
         const { session, cookie } = await getSession(request, env);
         return json({ authenticated: true, login: session.login, expiresAt: session.accessExpiresAt }, 200, cookie);
+      }
+      if (url.pathname === privateArtworkRoute && request.method === 'GET') {
+        // Optional artwork must not race the vault's normal token refresh.
+        const { session } = await getSession(request, env, false);
+        const { owner, repository, branch } = repositoryConfig(env);
+        const response = await fetch(`https://api.github.com/repos/${owner}/${repository}/contents/${privateArtworkPath}?ref=${encodeURIComponent(branch)}`, {
+          redirect: 'error',
+          headers: { Accept: 'application/vnd.github.raw+json', Authorization: `Bearer ${session.accessToken}`, 'User-Agent': 'CollectEverything/0.1', 'X-GitHub-Api-Version': API_VERSION },
+        });
+        if (response.status === 404) return json({ error: 'artwork_not_configured' }, 404);
+        if (!response.ok) throw await githubResponseError(response);
+        try {
+          const raw = JSON.stringify(await readJsonLimited<unknown>(response, photoPackMaxBytes));
+          parsePrivateArtwork(raw);
+          return new Response(raw, { status: 200, headers: jsonHeaders() });
+        } catch {
+          throw new ServiceError('The personal artwork configuration could not be loaded.', 502, 'invalid_personal_artwork');
+        }
       }
       if (url.pathname === '/api/data' && request.method === 'GET') {
         const { session, cookie } = await getSession(request, env);
@@ -228,14 +248,15 @@ async function establishSession(token: TokenResponse, env: Env) {
   return { login: user.login, expiresAt, cookie };
 }
 
-async function getSession(request: Request, env: Env): Promise<{ session: AuthSession; cookie?: string }> {
+async function getSession(request: Request, env: Env, refresh = true): Promise<{ session: AuthSession; cookie?: string }> {
   const value = readCookie(request, COOKIE);
   if (!value) throw new ServiceError('Sign in with GitHub to reach the private backup.', 401, 'unauthorized');
   let session: AuthSession;
   try { session = await unseal<AuthSession>(value, env.SESSION_ENCRYPTION_KEY!); }
   catch { throw new ServiceError('The encrypted session expired. Sign in again.', 401, 'unauthorized'); }
   if (!env.GITHUB_ALLOWED_LOGIN || session.login.toLowerCase() !== env.GITHUB_ALLOWED_LOGIN.toLowerCase()) throw new ServiceError('This account is not allowed to use this private collection.', 401, 'unauthorized');
-  if (session.accessExpiresAt > Date.now() + 60_000) return { session };
+  if (session.accessExpiresAt > Date.now() + (refresh ? 60_000 : 0)) return { session };
+  if (!refresh) throw new ServiceError('Wait for private sync to renew your session.', 401, 'unauthorized');
   if (session.refreshExpiresAt <= Date.now()) throw new ServiceError('GitHub authorization expired. Sign in again.', 401, 'reauthorization_required');
   const refreshed = await tokenRequest(new URLSearchParams({ client_id: env.GITHUB_APP_CLIENT_ID!, client_secret: env.GITHUB_APP_CLIENT_SECRET!, refresh_token: session.refreshToken }), 'refresh_token');
   session = { ...session, accessToken: refreshed.access_token, refreshToken: refreshed.refresh_token, accessExpiresAt: Date.now() + (Number(refreshed.expires_in) || 28_800) * 1000, refreshExpiresAt: Date.now() + (Number(refreshed.refresh_token_expires_in) || 15_897_600) * 1000 };
@@ -347,7 +368,7 @@ async function tokenRequest(body: URLSearchParams, grant: 'device_code' | 'refre
   return token as TokenResponse;
 }
 
-async function readJsonLimited<T>(request: Request, maxBytes: number): Promise<T> {
+async function readJsonLimited<T>(request: Pick<Request, 'body'>, maxBytes: number): Promise<T> {
   const reader = request.body?.getReader();
   if (!reader) throw new ServiceError('A JSON request body is required.', 400, 'invalid_request');
   const parts: Uint8Array[] = [];

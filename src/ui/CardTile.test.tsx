@@ -79,6 +79,18 @@ describe('Boolean ownership controls across views', () => {
     expect(within(tile).queryByText(/&amp;/)).not.toBeInTheDocument();
   });
 
+  it('keeps official art first and moves to an exact private fallback after its retry fails', () => {
+    const fallback = 'https://cdn.example.com/exact-printing.png';
+    render(<CardTile card={card} personalCardFallback={fallback} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
+    const article = screen.getByRole('article');
+    const primary = within(article).getByRole('img', { name: 'Sample Hero · Normal' });
+    expect(primary).toHaveAttribute('src', 'https://example.com/normal.jpg');
+    fireEvent.error(primary);
+    fireEvent.error(within(article).getByRole("img"));
+    expect(within(article).getByRole('img')).toHaveAttribute('src', fallback);
+    expect(within(article).getByRole('checkbox', { name: 'Owned' })).not.toBeChecked();
+  });
+
   it('retries an unavailable remote card image once and then shows an accessible placeholder', () => {
     render(<CardTile card={card} inventory={[]} variants={variants} sets={sets} view="gallery" itemLabel="card" onOpen={vi.fn()} onOwnershipChange={vi.fn()}/>);
     const image = screen.getByRole('img', { name: 'Sample Hero · Normal' });
