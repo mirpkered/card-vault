@@ -115,7 +115,7 @@ describe('main collection navigation', () => {
     fireEvent.change(categoryPicker, { target: { value: vehicle } });
     expect(screen.queryByText('Unclassified fixture')).not.toBeInTheDocument();
     expect(screen.getByText('Vehicle fixture')).toBeInTheDocument();
-    expect(within(screen.getByRole('article')).getByRole('checkbox', { name: 'Owned' })).toBeChecked();
+    expect(within(screen.getByText('Vehicle fixture').closest('article')!).getByRole('checkbox', { name: 'Owned' })).toBeChecked();
     fireEvent.change(gamePicker, { target: { value: next } });
     expect(screen.getByRole('combobox', { name: 'Select Skylanders category' })).toHaveValue('');
     expect(screen.getByText('Crystal fixture')).toBeInTheDocument();
@@ -123,6 +123,31 @@ describe('main collection navigation', () => {
     const persisted = await loadVault();
     for (const record of records) expect(persisted.catalog.cards.find(card => card.id === record.id)).toEqual(record);
     expect(persisted.catalog.ownership.find(row => row.cardId === owned.cardId)).toEqual(owned);
+  });
+
+  it('fills an existing empty SuperChargers set without creating ownership records', async () => {
+    const vault = await loadVault();
+    const seriesId = 'series:misc:skylanders';
+    const game = { id: seriesId + ':my-existing-game', name: 'SuperChargers', seriesId, tracked: true };
+    vault.catalog.series.push({ id: seriesId, category: 'misc', name: 'Skylanders' });
+    vault.catalog.sets.push(game);
+    await saveVault(vault);
+    const { container } = render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    fireEvent.click(screen.getByRole('button', { name: /^Misc$/i }));
+    fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Skylanders/ }));
+    const picker = await screen.findByRole('combobox', { name: 'Select Skylanders category' });
+    expect(within(picker).getAllByRole('option').map(option => option.textContent)).toEqual(['All categories', 'Figures', 'Variants', 'Vehicles', 'Trophies']);
+    fireEvent.change(picker, { target: { value: game.id + ':superchargers-vehicles' } });
+    expect(screen.getByText('Dark Hot Streak')).toBeInTheDocument();
+    expect(screen.queryByText('Deep Dive Gill Grunt')).not.toBeInTheDocument();
+    await waitFor(async () => {
+      const saved = await loadVault();
+      expect(saved.catalog.sets.filter(set => set.id === game.id)).toEqual([game]);
+      expect(saved.catalog.cards.filter(card => card.setId.startsWith(game.id + ':'))).toHaveLength(78);
+      expect(saved.catalog.ownership).toEqual(vault.catalog.ownership);
+      expect(validateVault(saved)).toBe(true);
+    });
   });
 
   it('displays Naruto cards by rarity scheme and keeps PR cards at the bottom', async () => {

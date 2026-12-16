@@ -1,3 +1,4 @@
+import { getSuperchargersFlatCategoryItems, withSuperchargersChecklist } from '../skylandersSuperchargers';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { Archive, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, Home, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
 import { APP_BUILD_ID, applyAvailableUpdate, canApplyAppUpdate, checkForAppUpdate, dismissAvailableUpdate, useAppUpdateSnapshot } from '../appUpdates';
@@ -272,11 +273,17 @@ export default function App() {
   const selectedReleaseSet = selectedSkylanders
     ? skylandersCategories.find((set) => set.id === releaseSetId)
     : visibleSets.find((set) => set.id === releaseSetId && set.parentSetId === selectedSet?.id && set.setKind === 'release');
+  const skylandersGameId = selectedSkylanders ? selectedSet?.id : undefined;
+  useEffect(() => {
+    // Let initial private sync settle before adding the checklist to this device.
+    if (!ready || !skylandersGameId || cloudSync.updateInProgress || cloudSync.mergeReview) return;
+    setVault((current) => withSuperchargersChecklist(current, skylandersGameId));
+  }, [ready, vault.catalog, skylandersGameId, cloudSync.updateInProgress, cloudSync.mergeReview]);
   const bulkCollectionCards = selectedSeries ? trackedCards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === selectedSeries.id) : [];
   useEffect(() => { setCharacterFilter(''); setSportFilter(''); setHoloFilter('all'); setMtgRarityFilter(''); setMtgColorFilter(''); setMtgTreatmentFilter(''); setMtgGameFilter(''); setMtgProductFilter(''); }, [selectedSet?.id]);
   const cards = useMemo(() => {
     const inSet = selectedReleaseSet
-      ? (selectedSkylanders ? getCardsInSet(vault.catalog, selectedReleaseSet.id, true) : vault.catalog.cards.filter((card) => card.setId === selectedReleaseSet.id))
+      ? (selectedSkylanders ? [...getCardsInSet(vault.catalog, selectedReleaseSet.id, true), ...getSuperchargersFlatCategoryItems(vault.catalog, selectedReleaseSet.parentSetId ?? '', selectedReleaseSet.id)] : vault.catalog.cards.filter((card) => card.setId === selectedReleaseSet.id))
       : selectedSet ? getCardsInSet(vault.catalog, selectedSet.id, true) : trackedCards;
     return selectedSeries?.id === SRG_SERIES_ID ? sortSrgCards(inSet, vault.catalog.sets)
       : selectedSeries?.id === 'series:kayou-naruto' ? sortNarutoCards(inSet, selectedSet?.rarityScheme)
