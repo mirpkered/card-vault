@@ -93,11 +93,18 @@ describe('private sync access and response isolation', () => {
       expect(response.headers.get('Cache-Control')).toBe('no-store');
       expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
       await expect(response.json()).resolves.toEqual(photo);
-      expect(fetchMock).toHaveBeenCalledExactlyOnceWith('https://api.github.com/repos/synthetic-owner/synthetic-private-data/contents/catalog-artwork/personal-photo-references.v1.json?ref=main', expect.objectContaining({ redirect: 'error' }));
+      expect(fetchMock).toHaveBeenCalledExactlyOnceWith('https://api.github.com/repos/synthetic-owner/synthetic-private-data/contents/catalog-artwork/personal-photo-references.v1.json?ref=main', expect.objectContaining({ redirect: 'manual' }));
       fetchMock.mockResolvedValueOnce(Response.json({ unexpected: 'do not disclose' }));
       const invalid = await worker.fetch(await request('synthetic-user', Date.now() + 120_000), env);
       expect(invalid.status).toBe(502);
       expect(await invalid.text()).not.toContain('do not disclose');
+      fetchMock.mockResolvedValueOnce(new Response(null, { status: 302, headers: { Location: 'https://private.example/not-returned' } }));
+      const redirected = await worker.fetch(await request('synthetic-user', Date.now() + 120_000), env);
+      expect(redirected.status).toBe(502);
+      expect(redirected.headers.get('Location')).toBeNull();
+      await expect(redirected.json()).resolves.toMatchObject({ error: 'artwork_redirect' });
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+
     } finally { vi.unstubAllGlobals(); }
   });
 

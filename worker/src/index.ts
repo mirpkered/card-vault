@@ -51,9 +51,13 @@ export default {
         const { session } = await getSession(request, env, false);
         const { owner, repository, branch } = repositoryConfig(env);
         const response = await fetch(`https://api.github.com/repos/${owner}/${repository}/contents/${privateArtworkPath}?ref=${encodeURIComponent(branch)}`, {
-          redirect: 'error',
+          // This Worker's compatibility date does not support redirect:'error'.
+          // Manual mode keeps the credential on api.github.com and permits us
+          // to reject unexpected redirects without sending their locations.
+          redirect: 'manual',
           headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${session.accessToken}`, 'User-Agent': 'CollectEverything/0.1', 'X-GitHub-Api-Version': API_VERSION },
         });
+        if (response.status >= 300 && response.status < 400) throw new ServiceError('The personal artwork file redirected unexpectedly.', 502, 'artwork_redirect');
         if (response.status === 404) return json({ error: 'artwork_not_configured' }, 404);
         if (!response.ok) throw await githubResponseError(response);
         try {
