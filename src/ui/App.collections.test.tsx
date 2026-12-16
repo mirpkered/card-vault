@@ -209,6 +209,24 @@ describe('main collection navigation', () => {
     expect(chase.nextElementSibling).toHaveTextContent('Patina Burn-Cycle');
     expect(trophies.previousElementSibling).toHaveTextContent('Patina Shield Striker');
     expect(trophies.nextElementSibling).toHaveTextContent('Kaos Trophy');
+    const photoUrl = 'https://skylanderscharacterlist.com/wp-content/uploads/2015/11/SyntheticFixture.png';
+    const photoPack = JSON.stringify({format: 'ce-private-superchargers-photos-v1', images: [{name: 'Patina Shield Striker', url: photoUrl}]});
+    const photoFile = new File([photoPack], 'photos.json', {type:'application/json'});
+    Object.defineProperty(photoFile, 'text', {value: async () => photoPack});
+    fireEvent.click(screen.getByRole('button', {name: 'Settings'}));
+    fireEvent.change(screen.getByLabelText('Load SuperChargers photo pack', {selector: 'input'}), {target: {files: [photoFile]}});
+    expect(await screen.findByText('1 photo references loaded on this device.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Close dialog'}));
+    const shield = screen.getByRole('button', {name: 'Open item: Patina Shield Striker'});
+    expect(within(shield).getByRole('img')).toHaveAttribute('src', photoUrl);
+    fireEvent.click(shield);
+    expect(within(screen.getByRole('dialog')).getByRole('img', {name: 'Patina Shield Striker'})).toHaveAttribute('src', photoUrl);
+    fireEvent.click(screen.getByRole('button', {name: 'Close item detail'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Settings'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Remove photo pack from this device'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Close dialog'}));
+    expect(within(shield).queryByRole('img', {name: 'Patina Shield Striker'})).not.toBeInTheDocument();
+
     fireEvent.change(screen.getByRole('textbox', { name: 'Search items' }), { target: { value: 'Kaos Trophy' } });
     expect(screen.getByRole('heading', { name: /Trophies 1 item/ })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Chase Vehicle Variants/ })).not.toBeInTheDocument();
