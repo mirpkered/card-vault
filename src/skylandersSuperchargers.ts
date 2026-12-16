@@ -1,4 +1,4 @@
-import { getCardsInSet, type CardDefinition, type CardSet, type Catalog, type VaultData } from './domain';
+import { getCardsInSet, type CardDefinition, type CardSet, type Catalog, type Series, type VaultData } from './domain';
 
 // Physical pieces from the SuperChargers checklist, not compatible figures from
 // other games. The Eon's Elite collection is separate. Bundles are not rows.
@@ -174,8 +174,29 @@ const displayCategoryNames = new Map([
   ['trap', 'Traps'], ['creationcrystal', 'Creation Crystals'], ['levelexpansion', 'Level Expansions'],
 ]);
 
-export function groupSkylandersItemTypes(cards: CardDefinition[], game: CardSet, sets: CardSet[]) {
-  const isSuperchargers = ['superchargers', 'skylanderssuperchargers'].includes(key(game.name));
+const mentionsSkylanders = (value: string) => /\bskylanders\b/i.test(value);
+const mentionsSuperchargers = (value: string) => /\bsuper[\s-]*chargers\b/i.test(value);
+
+export function skylandersDisplayContext(series: Series | undefined, game: CardSet, cards: CardDefinition[]) {
+  const labels = [series?.name ?? '', series?.id ?? '', game.name, game.id];
+  const namedGame = labels.some(mentionsSuperchargers);
+  const namedSeries = labels.some(mentionsSkylanders);
+  // Older catalog imports can put these rows in a generic collection or use
+  // different set names. Require recognizable names AND their stored types.
+  const signatures = new Set<string>();
+  for (const card of cards) {
+    const kind = superchargersDisplayType.get(key(card.name));
+    const storedKind = key(card.category ?? '');
+    if (kind === 'Trophies' && ['magicitem', 'trophy', 'trophies'].includes(storedKind)) signatures.add('trophy');
+    if (kind === 'Chase Vehicle Variants' && ['chasevehiclevariant', 'chasevehiclevariants'].includes(storedKind)) signatures.add('chase vehicle');
+    if (kind === 'Vehicle Variants' && ['vehiclevariant', 'vehiclevariants', 'ingamevehiclevariant'].includes(storedKind)) signatures.add('vehicle variant');
+  }
+  const legacy = series?.category === 'misc' && signatures.size >= 2;
+  const superchargers = legacy || (namedGame && (namedSeries || series?.category === 'misc'));
+  return { show: namedSeries || superchargers, superchargers };
+}
+
+export function groupSkylandersItemTypes(cards: CardDefinition[], isSuperchargers: boolean, sets: CardSet[]) {
   const setsById = new Map(sets.map(set => [set.id, set]));
   const groups: { label: string; items: CardDefinition[] }[] = [];
   for (const card of cards) {

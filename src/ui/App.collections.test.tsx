@@ -185,6 +185,38 @@ describe('main collection navigation', () => {
     expect(saved.catalog.ownership).toEqual(vault.catalog.ownership);
   });
 
+  it('shows type dividers in generic legacy imports without adding any checklist rows', async () => {
+    const vault = await loadVault();
+    const seriesId = 'series:misc:toys-legacy';
+    const gameId = 'set:misc:legacy-collection';
+    vault.catalog.series.push({ id: seriesId, category: 'misc', name: 'Toys to Life' });
+    vault.catalog.sets.push({ id: gameId, name: 'My imports', seriesId, tracked: true });
+    const originals = [
+      { id: 'legacy:burn', setId: gameId, number: 'one', name: 'Patina Burn-Cycle', category: 'Chase Vehicle Variant' },
+      { id: 'legacy:shield', setId: gameId, number: 'two', name: 'Patina Shield Striker', category: 'Chase Vehicle Variant' },
+      { id: 'legacy:kaos', setId: gameId, number: 'three', name: 'Kaos Trophy', category: 'Magic Item' },
+      { id: 'legacy:land', setId: gameId, number: 'four', name: 'Land Trophy', category: 'Magic Item' },
+    ];
+    vault.catalog.cards.push(...originals);
+    await saveVault(vault);
+    const { container } = render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    fireEvent.click(screen.getByRole('button', { name: /^Misc$/i }));
+    fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Toys to Life/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'list view' }));
+    const chase = screen.getByRole('heading', { name: /Chase Vehicle Variants 2 items/ });
+    const trophies = screen.getByRole('heading', { name: /Trophies 2 items/ });
+    expect(chase.nextElementSibling).toHaveTextContent('Patina Burn-Cycle');
+    expect(trophies.previousElementSibling).toHaveTextContent('Patina Shield Striker');
+    expect(trophies.nextElementSibling).toHaveTextContent('Kaos Trophy');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search items' }), { target: { value: 'Kaos Trophy' } });
+    expect(screen.getByRole('heading', { name: /Trophies 1 item/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Chase Vehicle Variants/ })).not.toBeInTheDocument();
+    const saved = await loadVault();
+    expect(saved.catalog.cards.filter(card => card.setId === gameId)).toEqual(originals);
+    expect(saved.catalog.ownership).toEqual(vault.catalog.ownership);
+  });
+
   it('displays Naruto cards by rarity scheme and keeps PR cards at the bottom', async () => {
     const vault = await loadVault();
     const setId = 'set:kayou-naruto-nrea02';

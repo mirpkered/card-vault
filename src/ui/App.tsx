@@ -1,4 +1,4 @@
-import { getSuperchargersFlatCategoryItems, groupSkylandersItemTypes, withSuperchargersChecklist } from '../skylandersSuperchargers';
+import { getSuperchargersFlatCategoryItems, groupSkylandersItemTypes, skylandersDisplayContext, withSuperchargersChecklist } from '../skylandersSuperchargers';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from 'react';
 import { Archive, ArrowUpFromLine, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Download, ExternalLink, Grid2X2, Home, ImagePlus, List, Plus, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, X } from 'lucide-react';
 import { APP_BUILD_ID, applyAvailableUpdate, canApplyAppUpdate, checkForAppUpdate, dismissAvailableUpdate, useAppUpdateSnapshot } from '../appUpdates';
@@ -316,9 +316,11 @@ export default function App() {
       ...(mtgProductFilter ? { productAssociation: mtgProductFilter } : {}),
     } } : {}),
   }, vault.catalog.sets, ownershipLookup), [cards, filter, query, vault.catalog.ownership, ownershipLookup, vault.catalog.sets, showMarioSportsFacets, characterFilter, sportFilter, selectedSeries?.id, holoFilter, showMtgFacets, mtgRarityFilter, mtgColorFilter, mtgTreatmentFilter, mtgGameFilter, mtgProductFilter]);
-  const skylandersTypeGroups = useMemo(() => selectedSkylanders && selectedSet
-    ? groupSkylandersItemTypes(visibleCards, selectedSet, vault.catalog.sets) : null,
-  [selectedSkylanders, selectedSet, visibleCards, vault.catalog.sets]);
+  const skylandersTypeGroups = useMemo(() => {
+    if (!selectedSet) return null;
+    const context = skylandersDisplayContext(selectedSeries, selectedSet, cards);
+    return context.show ? groupSkylandersItemTypes(visibleCards, context.superchargers, vault.catalog.sets) : null;
+  }, [selectedSeries, selectedSet, cards, visibleCards, vault.catalog.sets]);
   const progress = completion(cards, vault.catalog.ownership);
   const srgFullProgress = selectedSeries?.id === SRG_SERIES_ID ? superRareFullCompletion(cards, vault.catalog.ownership, vault.catalog.sets) : null;
   const mtgSeriesCards = showMtgFacets ? vault.catalog.cards.filter((card) => vault.catalog.sets.find((set) => set.id === card.setId)?.seriesId === MTG_FINAL_FANTASY_SERIES_ID) : [];
