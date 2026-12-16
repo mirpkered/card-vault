@@ -294,3 +294,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:clip}
 .app-loading .main-content{min-height:100vh;margin-left:0}.app-loading .topbar{position:relative}.local-vault-loading{display:flex;align-items:flex-start;gap:13px;max-width:560px;margin:clamp(42px,12vh,120px) auto;padding:18px;border:1px solid #343c36;border-radius:10px;background:#1a201c;color:var(--lime)}.local-vault-loading>div{color:#e3e9de}.local-vault-loading strong{font-size:14px}.local-vault-loading p{margin:7px 0 0;color:#9aa397;font-size:12px;line-height:1.55}.local-vault-loading .button{margin-top:13px}
 
 .overlay{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.form-modal,.detail-modal{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* Full-width dividers read as sections in gallery, list, and checklist. */
+.skylanders-type-divider{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:9px 0 0;padding:9px 12px;border:1px solid #3c4936;border-inline-start:3px solid #c4eb76;border-radius:7px;background:#222923;color:#e3eddd;font-size:14px;line-height:1.35;font-weight:700}
+.skylanders-type-divider:first-child{margin-top:0}
+.skylanders-type-divider small{flex:none;color:#aeb9a8;font-size:11px;font-weight:500;white-space:nowrap}

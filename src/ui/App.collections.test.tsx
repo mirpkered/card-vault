@@ -150,6 +150,41 @@ describe('main collection navigation', () => {
     });
   });
 
+  it('shows a divider exactly between the existing chase vehicles and trophies in every view', async () => {
+    const vault = await loadVault();
+    const seriesId = 'series:misc:skylanders';
+    const gameId = 'set:misc:my-superchargers';
+    vault.catalog.series.push({ id: seriesId, category: 'misc', name: 'Skylanders' });
+    vault.catalog.sets.push({ id: gameId, name: 'SuperChargers', seriesId, tracked: true });
+    const originals = [
+      { id: 'legacy:patina', setId: gameId, number: 'one', name: 'Patina Shield Striker', category: 'Chase Vehicle Variant' },
+      { id: 'legacy:trophy', setId: gameId, number: 'two', name: 'Kaos Trophy', category: 'Magic Item' },
+    ];
+    vault.catalog.cards.push(...originals);
+    await saveVault(vault);
+    const { container } = render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    fireEvent.click(screen.getByRole('button', { name: /^Misc$/i }));
+    fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Skylanders/ }));
+    await screen.findByRole('combobox', { name: 'Select Skylanders category' });
+    for (const view of ['gallery', 'list', 'checklist']) {
+      fireEvent.click(screen.getByRole('button', { name: view + ' view' }));
+      const patina = screen.getByText('Patina Shield Striker').closest('article');
+      const trophy = screen.getByText('Kaos Trophy').closest('article');
+      const divider = trophy?.previousElementSibling;
+      expect(divider?.tagName).toBe('H3');
+      expect(divider).toHaveTextContent('Trophies');
+      expect(divider?.previousElementSibling).toBe(patina);
+      expect(patina?.previousElementSibling).toHaveTextContent('Chase Vehicle Variants');
+    }
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search items' }), { target: { value: 'Kaos Trophy' } });
+    expect(screen.queryByRole('heading', { name: /Chase Vehicle Variants/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Trophies/ })).toBeInTheDocument();
+    const saved = await loadVault();
+    expect(saved.catalog.cards.filter(card => card.id.startsWith('legacy:'))).toEqual(originals);
+    expect(saved.catalog.ownership).toEqual(vault.catalog.ownership);
+  });
+
   it('displays Naruto cards by rarity scheme and keeps PR cards at the bottom', async () => {
     const vault = await loadVault();
     const setId = 'set:kayou-naruto-nrea02';

@@ -156,3 +156,38 @@ export function getSuperchargersFlatCategoryItems(catalog: Catalog, gameId: stri
     return item.setId === gameId && counts.get(name) === 1 && category !== undefined && key(category) === key(child.name);
   });
 }
+
+// Presentation only: honor the existing order and break at each type change.
+const superchargersDisplayType = new Map<string, string>();
+for (const [category, names] of categories) {
+  names.forEach((name, index) => {
+    const label = category === 'Variants' ? (index < 14 ? 'Figure Variants' : 'Chase Figure Variants')
+      : category === 'Vehicles' ? (index < 20 ? 'Vehicles' : index < 33 ? 'Vehicle Variants' : 'Chase Vehicle Variants')
+      : category;
+    superchargersDisplayType.set(key(name), label);
+  });
+}
+const displayCategoryNames = new Map([
+  ['figure', 'Figures'], ['variant', 'Variants'], ['vehicle', 'Vehicles'], ['vehiclevariant', 'Vehicle Variants'],
+  ['chasevehiclevariant', 'Chase Vehicle Variants'], ['figurevariant', 'Figure Variants'],
+  ['chasefigurevariant', 'Chase Figure Variants'], ['trophy', 'Trophies'], ['magicitem', 'Magic Items'],
+  ['trap', 'Traps'], ['creationcrystal', 'Creation Crystals'], ['levelexpansion', 'Level Expansions'],
+]);
+
+export function groupSkylandersItemTypes(cards: CardDefinition[], game: CardSet, sets: CardSet[]) {
+  const isSuperchargers = ['superchargers', 'skylanderssuperchargers'].includes(key(game.name));
+  const setsById = new Map(sets.map(set => [set.id, set]));
+  const groups: { label: string; items: CardDefinition[] }[] = [];
+  for (const card of cards) {
+    const matchingType = isSuperchargers ? superchargersDisplayType.get(key(card.name)) : undefined;
+    const category = card.category?.trim();
+    const set = setsById.get(card.setId);
+    const meaningfulCategory = category && key(category) !== 'item' ? category : undefined;
+    const label = matchingType ?? (meaningfulCategory ? displayCategoryNames.get(key(meaningfulCategory)) ?? meaningfulCategory
+      : set?.parentSetId ? set.name : 'Other Items');
+    const previous = groups.at(-1);
+    if (previous && key(previous.label) === key(label)) previous.items.push(card);
+    else groups.push({ label, items: [card] });
+  }
+  return groups;
+}
