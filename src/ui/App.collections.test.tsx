@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { emptyVault } from '../domain';
+import { emptyVault, validateVault } from '../domain';
 import { loadVault, saveVault } from '../storage';
 import App from './App';
 
@@ -40,6 +40,89 @@ describe('main collection navigation', () => {
     expect(rows[0]).toHaveTextContent('Kayou Naruto');
     expect(rows[0].querySelector('.collection-row-progress')).not.toBeNull();
     expect(within(collectionList as HTMLElement).queryByRole('button', { name: /SNL DVDs/ })).not.toBeInTheDocument();
+  });
+
+  it('restores backup-only sets and artwork when catalog definitions conflict', async () => {
+    const current = await loadVault();
+    const existingSet = current.catalog.sets.find(set => set.id === 'set:kayou-naruto-nrea02')!;
+    const backup = structuredClone(current);
+    backup.catalog.sets.find(set => set.id === existingSet.id)!.name = 'Old Naruto set name';
+    const seriesId = 'series:misc:restore-fixture';
+    const set = { id: 'set:misc:restore-fixture', seriesId, name: 'Backup-only set', tracked: true };
+    const card = { id: set.id + ':1', setId: set.id, number: '1', name: 'Backup-only collectible' };
+    const variant = { id: card.id + ':default', cardId: card.id, name: 'Default', imageUrls: [{ url: 'https://example.com/fixture-image.jpg', source: 'user-provided' as const }] };
+    const owned = { cardId: card.id, owned: true, updatedAt: '2026-12-07T00:00:00.000Z' };
+    backup.catalog.series.push({ id: seriesId, category: 'misc', name: 'Synthetic backup' });
+    backup.catalog.sets.push(set);
+    backup.catalog.cards.push(card);
+    backup.catalog.variants.push(variant);
+    backup.catalog.ownership.push(owned);
+    expect(validateVault(backup)).toBe(true);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    try {
+      const { container } = render(<App/>);
+      await screen.findByRole('heading', { name: /Your collections/ });
+      const file = new File([''], 'synthetic.json', { type: 'application/json' });
+      Object.defineProperty(file, 'text', { value: async () => JSON.stringify(backup) });
+      fireEvent.change(container.querySelector('#vault-import-file')!, { target: { files: [file] } });
+      await screen.findByText(/Backup restored using this app/);
+      expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/differ from this app/));
+      await waitFor(async () => {
+        const restored = await loadVault();
+        expect(restored.catalog.sets.filter(value => value.id === set.id)).toEqual([set]);
+        expect(restored.catalog.cards.find(value => value.id === card.id)).toEqual(card);
+        expect(restored.catalog.variants.find(value => value.id === variant.id)).toEqual(variant);
+        expect(restored.catalog.ownership.find(value => value.cardId === card.id)).toEqual(owned);
+        expect(restored.catalog.sets.find(value => value.id === existingSet.id)?.name).toBe(existingSet.name);
+        expect(validateVault(restored)).toBe(true);
+      });
+    } finally {
+      confirm.mockRestore();
+    }
+  });
+
+  it('opens existing nested Skylanders categories without moving catalog rows', async () => {
+    const vault = await loadVault();
+    const seriesId = 'series:misc:skylanders';
+    const game = 'set:misc:skylanders:superchargers';
+    const next = 'set:misc:skylanders:imaginators';
+    const vehicle = game + ':vehicles';
+    const hidden = game + ':hidden';
+    const crystal = next + ':crystals';
+    vault.catalog.series.push({ id: seriesId, category: 'misc', name: 'Skylanders' });
+    vault.catalog.sets.push({ id: game, seriesId, name: 'SuperChargers', tracked: true }, { id: next, seriesId, name: 'Imaginators', tracked: true }, { id: vehicle, seriesId, name: 'Vehicles', parentSetId: game, tracked: true }, { id: hidden, seriesId, name: 'Hidden', parentSetId: game, tracked: false }, { id: crystal, seriesId, name: 'Crystals', parentSetId: next, tracked: true });
+    const records = [
+      { id: 'fixture:vehicle', setId: vehicle, number: '1', name: 'Vehicle fixture' },
+      { id: 'fixture:unclassified', setId: game, number: '2', name: 'Unclassified fixture' },
+      { id: 'fixture:hidden', setId: hidden, number: '3', name: 'Hidden fixture' },
+      { id: 'fixture:crystal', setId: crystal, number: '4', name: 'Crystal fixture' },
+    ];
+    vault.catalog.cards.push(...records);
+    const owned = { cardId: records[0].id, owned: true, updatedAt: '2026-12-07T00:00:00.000Z' };
+    vault.catalog.ownership.push(owned);
+    await saveVault(vault);
+    const { container } = render(<App/>);
+    await screen.findByRole('heading', { name: /Your collections/ });
+    fireEvent.click(screen.getByRole('button', { name: /^Misc$/i }));
+    fireEvent.click(within(container.querySelector('.collection-list') as HTMLElement).getByRole('button', { name: /Skylanders/ }));
+    const gamePicker = await screen.findByRole('combobox', { name: 'Select Skylanders game' });
+    fireEvent.change(gamePicker, { target: { value: game } });
+    const categoryPicker = screen.getByRole('combobox', { name: 'Select Skylanders category' });
+    expect(categoryPicker).toHaveValue('');
+    expect(within(categoryPicker).queryByRole('option', { name: 'Hidden' })).not.toBeInTheDocument();
+    expect(screen.getByText('Unclassified fixture')).toBeInTheDocument();
+    expect(screen.queryByText('Hidden fixture')).not.toBeInTheDocument();
+    fireEvent.change(categoryPicker, { target: { value: vehicle } });
+    expect(screen.queryByText('Unclassified fixture')).not.toBeInTheDocument();
+    expect(screen.getByText('Vehicle fixture')).toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByRole('checkbox', { name: 'Owned' })).toBeChecked();
+    fireEvent.change(gamePicker, { target: { value: next } });
+    expect(screen.getByRole('combobox', { name: 'Select Skylanders category' })).toHaveValue('');
+    expect(screen.getByText('Crystal fixture')).toBeInTheDocument();
+    expect(screen.queryByText('Vehicle fixture')).not.toBeInTheDocument();
+    const persisted = await loadVault();
+    for (const record of records) expect(persisted.catalog.cards.find(card => card.id === record.id)).toEqual(record);
+    expect(persisted.catalog.ownership.find(row => row.cardId === owned.cardId)).toEqual(owned);
   });
 
   it('displays Naruto cards by rarity scheme and keeps PR cards at the bottom', async () => {
