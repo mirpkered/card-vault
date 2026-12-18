@@ -139,6 +139,7 @@ self.addEventListener('message', (event) => {
     event.waitUntil((async () => {
       const pair = remoteImageRetryPair(event.data.sourceUrl, event.data.retryUrl);
       if (!pair) return;
+      await pendingSkylandersCacheWrites.get(pair.retry.href);
       const cache = await caches.open(CACHE);
       const response = await cache.match(pair.retry.href);
       if (response) {
@@ -149,12 +150,57 @@ self.addEventListener('message', (event) => {
   }
 });
 
+const pendingSkylandersCacheWrites = new Map();
+
+function isSkylandersArtwork(url) {
+  return url.protocol === 'https:' && !url.port && (
+    (url.hostname === 'skylanderscharacterlist.com' && /^\/wp-content\/uploads\/\d{4}\/\d{2}\//.test(url.pathname)) ||
+    (url.hostname === 'www.nintendo.com' && /^\/eu\/media\/images\/05_packshots\/amiibo_1\/CI(?:16)?_Skylanders/.test(url.pathname))
+  );
+}
+
+function serveSkylandersArtwork(event, request, url) {
+  const retry = url.searchParams.has('__ce_image_retry');
+  const lookup = caches.open(CACHE).then(cache => matchAppRequest(cache, request)).catch(() => undefined);
+  let cacheCopy;
+  const picture = (async () => {
+    let timer;
+    const hit = await Promise.race([lookup, new Promise(resolve => { timer = setTimeout(resolve, 150); })]);
+    clearTimeout(timer);
+    if (hit) return hit;
+    const response = retry ? await fetch(request, { cache: 'reload' }) : await fetch(request);
+    if (response.ok || response.type === 'opaque') cacheCopy = response.clone();
+    return response;
+  })();
+  event.respondWith(picture);
+  const write = picture.then(async () => {
+    if (!cacheCopy) return;
+    const cache = await caches.open(CACHE);
+    const keys = await cache.keys();
+    const remoteImages = keys.filter(key => new URL(key.url).origin !== self.location.origin);
+    if (remoteImages.length >= 60) await cache.delete(remoteImages[0]);
+    await cache.put(request, cacheCopy);
+  }).catch(() => { /* A cache failure never blocks a photo. */ });
+  if (retry) {
+    pendingSkylandersCacheWrites.set(url.href, write);
+    void write.finally(() => {
+      if (pendingSkylandersCacheWrites.get(url.href) === write) pendingSkylandersCacheWrites.delete(url.href);
+    });
+  }
+  event.waitUntil(write);
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   if (url.origin !== self.location.origin && !request.destination.includes('image')) return;
+
+  if (request.destination === 'image' && isSkylandersArtwork(url)) {
+    serveSkylandersArtwork(event, request, url);
+    return;
+  }
 
   // An image load failure can mean an older cache entry is an opaque error
   // response. A one-time cache-busted retry must bypass that entry and reload

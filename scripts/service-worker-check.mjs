@@ -55,15 +55,15 @@ function setupWorker({ buildId, cacheStorage, activeScriptURL = null, fetcher } 
     return new MockResponse();
   });
   const workerSource = workerTemplate.replace("const BUILD_ID = '__APP_BUILD_ID__';", `const BUILD_ID = ${JSON.stringify(buildId)};`);
-  vm.runInNewContext(workerSource, { self, caches, fetch, URL, Response: MockResponse, Promise });
+  vm.runInNewContext(workerSource, { self, caches, fetch, URL, Response: MockResponse, Promise, setTimeout, clearTimeout });
   return {
     self, caches, calls,
-    async dispatch(type, detail = {}) {
+    async dispatch(type, detail = {}, ignoreBackground = false) {
       const waits = [];
       let responsePromise;
       const event = { ...detail, waitUntil(promise) { waits.push(promise); }, respondWith(promise) { responsePromise = Promise.resolve(promise); } };
       events.get(type)(event);
-      await Promise.all(waits);
+      if (!ignoreBackground) await Promise.all(waits);
       return responsePromise ? responsePromise : undefined;
     },
   };
@@ -173,4 +173,46 @@ test('private sync API responses bypass service worker caching', async () => {
   assert.equal(upstreamCalls, 0, 'the page network stack handles private API requests directly');
   const cache = await worker.caches.open('collect-everything-app-sync-api-no-cache');
   assert.equal((await cache.keys()).some((request) => request.url.includes('/api/')), false);
+});
+
+test('a hanging image cache write must not delay the network image', async () => {
+  const mainCache = new MockCache();
+  await mainCache.put('https://vault.example/card-vault/index.html', new MockResponse('<script src="/card-vault/assets/app.js"></script>'));
+  await mainCache.put('https://vault.example/card-vault/assets/app.js', new MockResponse('shell'));
+  mainCache.put = () => new Promise(() => {});
+  const cacheStorage = new MockCacheStorage({
+    'collect-everything-app-photo-fixture': mainCache,
+  });
+  const worker = setupWorker({ buildId: 'photo-fixture', cacheStorage, fetcher: async () => new MockResponse('visible thumbnail', { type: 'opaque' }) });
+  const eventHandler = worker.dispatch('fetch', {request:{method:'GET',url:'https://skylanderscharacterlist.com/wp-content/uploads/2015/07/Astroblast.png',destination:'image'}}, true);
+  const result = await Promise.race([eventHandler, new Promise(resolve => setTimeout(() => resolve(null), 100))]);
+  assert.equal(result?.body, 'visible thumbnail');
+});
+
+test('a stuck Skylanders cache read falls back to the network', async () => {
+  const active = new MockCache();
+  active.match = () => new Promise(() => {});
+  const worker = setupWorker({
+    buildId: 'photo-fixture',
+    cacheStorage: new MockCacheStorage({ 'collect-everything-app-photo-fixture': active }),
+    fetcher: async () => new MockResponse('network figure', { type: 'opaque' }),
+  });
+  const request = { method: 'GET', url: 'https://skylanderscharacterlist.com/wp-content/uploads/2015/07/Astroblast.png', destination: 'image' };
+  const result = await Promise.race([
+    worker.dispatch('fetch', { request }, true),
+    new Promise(resolve => setTimeout(() => resolve(null), 500)),
+  ]);
+  assert.equal(result?.body, 'network figure');
+});
+
+test('a cached Skylanders photo remains available offline', async () => {
+  const active = new MockCache();
+  const request = { method: 'GET', url: 'https://www.nintendo.com/eu/media/images/05_packshots/amiibo_1/CI16_SkylandersSuperChargers_Bowser.jpg', destination: 'image' };
+  await active.put(request, new MockResponse('cached figure', { type: 'opaque' }));
+  const worker = setupWorker({
+    buildId: 'photo-fixture',
+    cacheStorage: new MockCacheStorage({ 'collect-everything-app-photo-fixture': active }),
+    fetcher: async () => { throw new Error('Offline'); },
+  });
+  assert.equal((await worker.dispatch('fetch', { request })).body, 'cached figure');
 });

@@ -327,8 +327,13 @@ export default function App() {
     : null, [skylandersContext, visibleCards, vault.catalog.sets]);
   const personalArtwork = usePersonalCatalogArtwork(cloudSync.login,
     !!skylandersContext?.superchargers || selectedSeries?.id === 'series:union-arena-tcg');
-  const getPersonalCatalogPhoto = (card: CardDefinition) => skylandersContext?.superchargers
-    ? personalSkylandersPhotos.get(photoKey(card.name)) ?? personalArtwork?.superchargers.get(photoKey(card.name)) : undefined;
+  const getPersonalCatalogPhoto = (card: CardDefinition) => {
+    if (!skylandersContext?.superchargers) return undefined;
+    const key = photoKey(card.name);
+    const legacyKey = key === 'snowbritestormbladeemployeeedition' ? 'snowbritestormblade' : key;
+    return personalSkylandersPhotos.get(key) ?? personalSkylandersPhotos.get(legacyKey)
+      ?? personalArtwork?.superchargers.get(key) ?? personalArtwork?.superchargers.get(legacyKey);
+  };
   const getPersonalCardFallback = (card: CardDefinition) => personalArtwork?.unionArena.get(card.id);
   const progress = completion(cards, vault.catalog.ownership);
   const srgFullProgress = selectedSeries?.id === SRG_SERIES_ID ? superRareFullCompletion(cards, vault.catalog.ownership, vault.catalog.sets) : null;
@@ -1052,7 +1057,7 @@ export function CardTile({ card, personalCatalogPhoto, personalCardFallback, inv
   const treatmentSources = selectedVariant?.imageUrls ?? [];
   const sources = selectedVariant ? [...treatmentSources, ...variants.filter((variant) => !variant.treatment).flatMap((variant) => variant.imageUrls)] : variants.flatMap((variant) => variant.imageUrls);
   const imageCandidates = imageSourceCandidates(sources);
-  if (!sources.length && personalCatalogPhoto) imageCandidates.push(personalCatalogPhoto);
+  if (personalCatalogPhoto && !imageCandidates.includes(personalCatalogPhoto)) imageCandidates.push(personalCatalogPhoto);
   if (personalCardFallback && !imageCandidates.includes(personalCardFallback)) imageCandidates.push(personalCardFallback);
   const image = imageCandidates[0];
   const physicallyOwned = inventory.some((item) => item.owned);
@@ -1098,7 +1103,7 @@ function CardDetail({ card, personalCatalogPhoto, personalCardFallback, inventor
   const sources = imageVariants.flatMap((variant) => variant.imageUrls);
   const faceSources = sources.filter((source) => !source.face || source.face === selectedFace);
   const imageCandidates = imageSourceCandidates(faceSources);
-  if (selectedFace === 'front' && !faceSources.length && personalCatalogPhoto) imageCandidates.push(personalCatalogPhoto);
+  if (selectedFace === 'front' && personalCatalogPhoto && !imageCandidates.includes(personalCatalogPhoto)) imageCandidates.push(personalCatalogPhoto);
   if (selectedFace === 'front' && personalCardFallback && !imageCandidates.includes(personalCardFallback)) imageCandidates.push(personalCardFallback);
   const image = imageCandidates[0];
   const hasBackFace = !!card.mtg?.backImageUrl;
